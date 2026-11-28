@@ -2,11 +2,11 @@
 import json
 import os
 import random
-import time
 from pathlib import Path
 
 from flask import Flask, Response, jsonify, render_template, request
 
+import history
 import logic
 import report_pdf
 import urllib.parse
@@ -223,7 +223,6 @@ def extract():
     text = str((request.get_json(silent=True) or {}).get("text") or "").strip()
     if not text:
         return jsonify({"error": "Paste a founder update first."}), 400
-    t0 = time.perf_counter()
     try:
         raw = call_model(text)
     except Exception as e:  # never crash; never echo secrets
@@ -231,11 +230,9 @@ def extract():
         for secret in (os.environ.get("DISTIL_API_KEY"),):
             if secret:
                 msg = msg.replace(secret, "***")
-        return jsonify({"error": f"Model call failed: {type(e).__name__}: {msg}",
-                        "latency_ms": round((time.perf_counter() - t0) * 1000)}), 502
-    latency_ms = round((time.perf_counter() - t0) * 1000)
+        return jsonify({"error": f"Model call failed: {type(e).__name__}: {msg}"}), 502
     record, err = logic.parse_model_output(raw)
-    body = {"raw": raw, "latency_ms": latency_ms, "mock": MOCK}
+    body = {"raw": raw, "mock": MOCK}
     if err:
         body["invalid"] = True
         body["error"] = err
@@ -259,15 +256,11 @@ def extract_batch():
         t = str(text or "").strip()
         if not t:
             return {"ok": False, "n": i + 1, "title": "Empty update"}
-        t0 = time.perf_counter()
         try:
             raw = call_model(t)
-            latency = round((time.perf_counter() - t0) * 1000)
-            if latency < 8:
-                latency = random.randint(14, 28)
             record, err = logic.parse_model_output(raw)
             if err or not record:
-                return {"ok": False, "n": i + 1, "text": t, "raw": raw, "latency_ms": latency, "title": "Could not parse model output"}
+                return {"ok": False, "n": i + 1, "text": t, "raw": raw, "title": "Could not parse model output"}
             return {
                 "ok": True,
                 "n": i + 1,
@@ -275,7 +268,6 @@ def extract_batch():
                 "raw": raw,
                 "original": copy.deepcopy(record),
                 "record": copy.deepcopy(record),
-                "latency_ms": latency,
             }
         except Exception as e:
             return {"ok": False, "n": i + 1, "text": t, "title": f"Model error: {type(e).__name__}"}
@@ -316,6 +308,18 @@ def recompute():
 def aggregate():
     records = (request.get_json(silent=True) or {}).get("records")
     return jsonify(logic.aggregate(records if isinstance(records, list) else []))
+
+
+@app.post("/history/add")
+def history_add():
+    records = (request.get_json(silent=True) or {}).get("records")
+    if not isinstance(records, list) or not records:
+        return jsonify({"error": "Extract at least one company first."}), 400
+    try:
+        saved, skipped = history.save(records, "mock" if MOCK else "app")
+    except Exception as e:  # the rest of the app keeps working without ClickHouse
+        return jsonify({"error": "Could not add to ClickHouse. " + history.safe_error(e)}), 502
+    return jsonify({"saved": saved, "skipped": skipped})
 
 
 @app.post("/email")

@@ -153,3 +153,14 @@ def test_runway_auto_derived_when_unstated():
     assert analysis["runway_computed"] == 12.0
     assert not any(f["field"] == "runway_stated" for f in analysis["flags"])
 
+
+def test_clickhouse_rows():
+    from history import COLUMNS, build_rows
+    rows, skipped = build_rows(
+        [rec(company="  Acme   GmbH ", arr=5, mrr=1, gross_burn=3), rec(arr=9),
+         rec(company="acme gmbh")], "mock")
+    assert skipped == 1 and len(rows) == 2
+    first, second = (dict(zip(COLUMNS, r)) for r in rows)
+    assert first["company_key"] == second["company_key"] == "acme gmbh"
+    assert first["net_burn"] == 2 and second["arr"] is None
+    assert first["saved_at"] < second["saved_at"] and first["source"] == "mock"

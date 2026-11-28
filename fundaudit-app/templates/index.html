@@ -862,8 +862,7 @@
     <button id="lockBtn" class="btn-lock" title="Lock Portal &amp; Re-authenticate">Lock</button>
   </div>
 
-  <button id="newAuditBtn" hidden>New Audit Batch</button>
-  <button id="ingestBtn">Input New Updates</button>
+  <button id="addBtn" hidden>Add Updates</button>
   <button id="reportBtn" class="btn-primary" title="Open institutional quarterly report in a new tab" disabled>
     Generate Quarterly Report
   </button>
@@ -896,6 +895,11 @@
         <button type="button" id="browseFilesBtn">Browse Files</button>
       </div>
     </div>
+
+    <textarea id="customUpdateText" aria-label="Founder update text" style="width:100%; min-height:90px; margin-top:16px; font:inherit; font-size:12.5px; padding:12px; border:1px solid var(--border); border-radius:6px; background:#F9FAFB; resize:vertical;" placeholder="Or paste a founder update here. Separate multiple companies with a line containing ==="></textarea>
+    <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+      <button id="ingestRunBtn" class="btn-primary">Execute Audit</button>
+    </div>
   </div>
 
   <!-- Loading State -->
@@ -922,7 +926,6 @@
     <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px;">
       <input id="company" class="company-title-input" placeholder="Company Name">
       <span id="triage" class="status-tag"></span>
-      <span id="latency" style="font-size:11.5px; color:var(--ink-secondary); background:#F3F4F6; padding:3px 8px; border-radius:4px; font-weight:500;"></span>
     </div>
 
     <!-- 6 Input Fields -->
@@ -983,24 +986,6 @@
   </div>
 </main>
 
-<!-- Ingest Raw Update Modal -->
-<div class="modal-overlay" id="ingestModal" hidden>
-  <div class="modal-window">
-    <div class="modal-header">
-      <h3>Input New Updates</h3>
-      <button id="ingestCloseBtn" style="padding:4px 8px;">✕</button>
-    </div>
-    <p style="color:var(--ink-muted); font-size:12.5px; margin:0 0 12px;">
-      Enter an informal founder email or text update. Separate multiple companies with <b>===</b>.
-    </p>
-    <textarea id="customUpdateText" style="width:100%; min-height:200px; font-size:12.5px; padding:12px; border:1px solid var(--border); border-radius:6px; background:#F9FAFB;" placeholder="Paste or type founder update here..."></textarea>
-    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
-      <button id="ingestCancelBtn">Cancel</button>
-      <button id="ingestRunBtn" class="btn-primary">Execute Audit</button>
-    </div>
-  </div>
-</div>
-
 <!-- Benchmark Modal -->
 <div class="modal-overlay" id="benchModal" hidden>
   <div class="modal-window">
@@ -1032,7 +1017,7 @@
       <b style="color:var(--ink-primary);">Measured Model Improvements:</b><br>
       • <b>Discrepancy Catching:</b> Detects when founders report 10 months based on uncommitted grants; computes verified hard cash runway.<br>
       • <b>Omission Detection:</b> Flags unmentioned cash balances with deterministic <code>is_missing: true</code> instead of hallucinating values.<br>
-      • <b>Zero Cloud Leakage:</b> Runs in 18ms completely on-premise, preserving absolute LP client confidentiality under European banking standards.
+      • <b>Zero Cloud Leakage:</b> Runs completely on-premise, preserving absolute LP client confidentiality under European banking standards.
     </div>
   </div>
 </div>
@@ -1155,7 +1140,9 @@ async function api(path, body) {
 }
 
 function banner(html, cls = "err") {
-  $("banner").innerHTML = html ? `<div style="background:var(--status-burgundy-bg); border:1px solid var(--status-burgundy-border); color:var(--status-burgundy-ink); padding:10px 14px; border-radius:6px; margin-bottom:16px; font-size:13px; font-weight:600;">${html}</div>` : "";
+  const tone = cls === "ok" ? "background:#E8F3EC; border:1px solid #A8D5BA; color:#1B5E3A"
+    : "background:var(--status-burgundy-bg); border:1px solid var(--status-burgundy-border); color:var(--status-burgundy-ink)";
+  $("banner").innerHTML = html ? `<div style="${tone}; padding:10px 14px; border-radius:6px; margin-bottom:16px; font-size:13px; font-weight:600;">${html}</div>` : "";
 }
 
 // Modals
@@ -1163,27 +1150,17 @@ $("benchBtn").onclick = () => { $("benchModal").hidden = false; };
 $("benchCloseBtn").onclick = () => { $("benchModal").hidden = true; };
 $("benchModal").onclick = e => { if (e.target === $("benchModal")) $("benchModal").hidden = true; };
 
-$("ingestBtn").onclick = () => { $("ingestModal").hidden = false; };
-$("ingestCloseBtn").onclick = $("ingestCancelBtn").onclick = () => { $("ingestModal").hidden = true; };
-$("ingestModal").onclick = e => { if (e.target === $("ingestModal")) $("ingestModal").hidden = true; };
-
-$("newAuditBtn").onclick = () => {
-  $("dropzoneView").hidden = false;
-  $("portfolio").hidden = true;
-  $("card").hidden = true;
-  $("newAuditBtn").hidden = true;
-  $("reportBtn").disabled = true;
-};
 
 const SEP = /^[ \t]*={3,}[ \t]*$/m;
 const splitUpdates = t => t.split(SEP).map(x => x.trim()).filter(Boolean);
 
 $("ingestRunBtn").onclick = () => {
   const texts = splitUpdates($("customUpdateText").value);
-  if (!texts.length) return;
-  $("ingestModal").hidden = true;
-  runExtraction(texts);
+  if (texts.length) runExtraction(texts, true);
 };
+
+// A file dropped outside the drop area must not replace the page (and lose the audit).
+["dragover", "drop"].forEach(n => window.addEventListener(n, e => e.preventDefault()));
 
 // INITIALIZE DEMO LANDING & LOAD SAMPLES
 window.addEventListener("DOMContentLoaded", async () => {
@@ -1319,6 +1296,7 @@ $("browseFilesBtn").onclick = e => {
 
 $("fileInput").onchange = async e => {
   const files = Array.from(e.target.files);
+  e.target.value = "";  // allow choosing the same file again
   e.target.value = "";
   if (files.length) await processUploadedFiles(files);
 };
@@ -1378,39 +1356,114 @@ async function processUploadedFiles(files) {
   }
 }
 
-async function runExtraction(texts) {
-  const mine = ++batch;
-  $("reportBtn").disabled = true;
-  $("dropzoneView").hidden = true;
-  $("loading").hidden = false;
-  $("portfolio").hidden = true;
-  $("card").hidden = true;
-  items = []; state = null; banner(""); activeFlagFilter = null;
+let busy = false;
 
-  $("loadingMsg").textContent = `Auditing ${texts.length} portfolio companies with on-premise SLM...`;
+// The input panel is on screen only before the first audit, or after "Add Updates".
+function showInput(open) {
+  $("dropzoneView").hidden = !open;
+  $("addBtn").hidden = items.length === 0;
+  $("addBtn").textContent = open ? "Close" : "Add Updates";
+}
 
+$("addBtn").onclick = async () => {
+  if (!$("dropzoneView").hidden) { showInput(false); return; }
+  if ($("portfolio").hidden) await showPortfolio();
+  showInput(true);
+  window.scrollTo(0, 0);
+};
+
+// ClickHouse history is saved automatically, one request at a time and in order.
+let saveQueue = Promise.resolve();
+function saveToHistory(list) {
+  const records = list.map(it => structuredClone(it.record));
+  const result = saveQueue.then(async () => {
+    if (!records.length) return null;
+    let d;
+    try { d = await api("/history/add", { records }); }
+    catch (e) { d = { error: "Could not reach the app server to save to ClickHouse." }; }
+    if (d.error) return { ok: false, text: d.error };
+    return { ok: true, text: `Saved ${d.saved} to ClickHouse.` +
+      (d.skipped ? ` Skipped ${d.skipped} without a company name.` : "") };
+  });
+  saveQueue = result.catch(() => {});
+  return result;
+}
+
+// A finished edit (not each keystroke) is saved as the company's newest version.
+async function saveEdit() {
+  const it = state;
+  if (!it) return;
+  if (it.savedName && companyKey(it) !== it.savedName) {
+    banner("Renamed companies are not saved to ClickHouse, so their ARR is not counted twice. The dashboard keeps the earlier name and figures.");
+    return;
+  }
+  const saved = await saveToHistory([it]);
+  if (saved && state === it) banner(esc(saved.text), saved.ok ? "ok" : "err");
+}
+$("metrics").addEventListener("change", e => { if (!Number.isNaN(parseNum(e.target.value))) saveEdit(); });
+$("company").addEventListener("change", saveEdit);
+
+const companyKey = it => ((it.ok && it.record.company) || "").trim().replace(/\s+/g, " ").toLowerCase();
+
+// New uploads are added. Only an earlier entry for the same company (or the same
+// text) is replaced, so nothing is counted twice and other companies stay as they are.
+function mergeItems(incoming) {
+  const replaced = [];
+  incoming.forEach(next => {
+    const key = companyKey(next);
+    items = items.filter(old => {
+      const sameCompany = key !== "" && companyKey(old) === key;
+      const sameText = old.text === next.text && (next.ok || !old.ok);
+      if (sameCompany && old.text !== next.text) replaced.push(next.record.company);
+      return !(sameCompany || sameText);
+    });
+    items.push(next);
+  });
+  items.forEach((it, i) => { it.n = i + 1; });
+  return [...new Set(replaced)];
+}
+
+function setBusy(on) {
+  busy = on;
+  ["ingestRunBtn", "browseFilesBtn", "customUpdateText"].forEach(id => { $(id).disabled = on; });
+  $("loading").hidden = !on;
+  const none = on || !items.some(x => x.ok);
+  $("reportBtn").disabled = none;
+  $("addBtn").disabled = on;
+}
+
+async function runExtraction(texts, fromTextBox = false) {
+  if (busy) { banner("Please wait for the current audit to finish, then add more."); return; }
+  banner("");
+  setBusy(true);
+  showInput(false);
+  $("loadingMsg").textContent = `Auditing ${texts.length} update(s) with the SLM...`;
+
+  let results = null;
   try {
     const res = await api("/extract_batch", { texts });
-    if (res.results && Array.isArray(res.results)) {
-      items = res.results;
-    } else {
-      banner("Batch extraction failed. Please try again.");
-      $("loading").hidden = true;
-      $("dropzoneView").hidden = false;
-      return;
-    }
-  } catch (err) {
-    banner("Could not connect to model engine.");
-    $("loading").hidden = true;
-    $("dropzoneView").hidden = false;
+    if (Array.isArray(res.results)) results = res.results;
+  } catch (err) { /* reported below */ }
+
+  if (!results) {
+    setBusy(false);
+    showInput(true);
+    banner("Audit failed. Your earlier results are unchanged.");
     return;
   }
 
-  if (mine !== batch) return;
-  $("loading").hidden = true;
-  $("newAuditBtn").hidden = false;
-  $("reportBtn").disabled = !items.some(x => x.ok);
-  showPortfolio();
+  batch++;
+  activeFlagFilter = null;
+  const replaced = mergeItems(results);
+  if (fromTextBox && results.every(x => x.ok)) $("customUpdateText").value = "";
+  setBusy(false);
+  await showPortfolio();
+  const fresh = results.filter(it => it.ok);
+  fresh.forEach(it => { it.savedName = companyKey(it); });
+  const notes = replaced.length ? [`Replaced the earlier entry for: ${replaced.map(esc).join(", ")}.`] : [];
+  if (notes.length) banner(notes[0], "ok");
+  const saved = await saveToHistory(fresh);
+  if (saved) banner([...notes, esc(saved.text)].join(" "), saved.ok ? "ok" : "err");
 }
 
 // Order of priority: Critical first, Needs Monitoring, Healthy last
@@ -1418,7 +1471,8 @@ const TIERS = [["CRITICAL", "Critical Attention"], ["NEEDS_MONITORING", "Monitor
 
 async function showPortfolio() {
   state = null;
-  $("card").hidden = true;
+  state = null;
+  showInput(items.length === 0);
   banner("");
   const good = items.filter(x => x.ok), failed = items.filter(x => !x.ok);
   const p = await api("/aggregate", { records: good.map(x => x.record) });
@@ -1522,7 +1576,6 @@ async function showPortfolio() {
           <span class="row-num">#${pos + 1}</span>
           <div>
             <div class="co-name">${esc(r.company || "Company " + it.n)}</div>
-            <div class="co-sub">${it.latency_ms}ms on-device latency • verified</div>
           </div>
           <div class="metric-cell">
             ${runway}
@@ -1621,6 +1674,7 @@ async function showPortfolio() {
 }
 
 async function openItem(i) {
+  $("dropzoneView").hidden = true;
   const it = items[i];
   $("portfolio").hidden = true;
   banner("");
@@ -1641,7 +1695,6 @@ $("backBtn").onclick = () => showPortfolio();
 function renderCard(d) {
   $("card").hidden = false;
   $("company").value = state.record.company || "";
-  $("latency").textContent = `${state.latency_ms} ms local execution`;
   
   $("metrics").innerHTML = NUMS.map(([k, label]) =>
     `<div class="metric-field" id="f_${k}">
@@ -1780,7 +1833,6 @@ $("reportBtn").onclick = async () => {
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
     $("benchModal").hidden = true;
-    $("ingestModal").hidden = true;
   }
 });
 </script>

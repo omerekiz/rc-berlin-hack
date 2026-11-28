@@ -66,6 +66,14 @@ unknown last), then fewer flags. Totals add figures as stated with **no currency
 conversion**; net burn sums only companies that are burning cash. Failed
 extractions are listed but not ranked or totalled.
 
+## ClickHouse dashboard (optional)
+
+Set the three `CLICKHOUSE_*` values in `.env`, run `python history.py` to test the
+connection. The app then saves **automatically** after each audit and after each
+finished number edit (renames are not saved). It sends company names, figures and
+triage (not the update text) to ClickHouse Cloud. Mock-mode rows are
+tagged `mock`. Build the dashboard from the queries in `dashboard.sql`.
+
 ## Rules
 
 | Item | Rule |
