@@ -386,11 +386,15 @@
     background: #F9FAFB;
   }
 
-  /* Thin Burgundy Outline for Critical / Urgent Rows */
-  .rank-row.is-critical button {
-    border: 1px solid #FECDD3 !important;
-    border-left: 5px solid var(--status-burgundy-ink) !important;
+  /* Clean Burgundy Highlight for Critical / Urgent Rows without clipping */
+  .rank-row.is-critical {
     background: #FFFDFD !important;
+    border-left: 4px solid var(--status-burgundy-ink) !important;
+    box-shadow: inset 0 0 0 1px #FECDD3;
+  }
+  .rank-row.is-critical button {
+    border: none !important;
+    background: transparent !important;
   }
   .rank-row.is-critical button:hover {
     background: #FFF5F5 !important;
@@ -550,6 +554,8 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
+    padding: 4px 6px;
+    margin: -4px -6px;
   }
   .flag-badge {
     font-size: 13px;
@@ -565,8 +571,9 @@
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
   }
   .flag-badge.active-filter {
-    outline: 2px solid #111827;
-    outline-offset: 1px;
+    box-shadow: 0 0 0 2px #111827;
+    border-color: #111827;
+    transform: scale(1.02);
   }
   .flag-badge.critical {
     background: var(--status-burgundy-bg);
