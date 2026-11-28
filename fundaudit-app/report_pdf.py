@@ -3,39 +3,29 @@ Format: Vertical A4 (Portrait) conforming to ILPA and European Private Wealth st
 Engineered with a symmetrical 180mm Swiss typographic grid and unified obsidian palette.
 """
 import io
-from datetime import datetime, timezone
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
-from reportlab.platypus import HRFlowable, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 import logic
 
-# Unified High Finance Palette (Pure Carbon Obsidian, Cool Slate, No Navy)
+# Unified Institutional Accounting Palette (Pure Carbon Black, Charcoal, Dark Navy & Dark Burgundy)
 COLOR_INK_DARK = colors.HexColor("#111827")
-COLOR_INK_MUTED = colors.HexColor("#4B5563")
-COLOR_INK_FAINT = colors.HexColor("#9CA3AF")
-COLOR_BORDER = colors.HexColor("#E5E7EB")
-COLOR_BORDER_HAIRLINE = colors.HexColor("#F3F4F6")
-COLOR_TH_BG = colors.HexColor("#F9FAFB")
-COLOR_ROW_ALT = colors.HexColor("#F9FAFB")
+COLOR_INK_MUTED = colors.HexColor("#374151")
+COLOR_INK_FAINT = colors.HexColor("#6B7280")
+COLOR_BORDER = colors.HexColor("#111827")
+COLOR_BORDER_HAIRLINE = colors.HexColor("#E5E7EB")
+COLOR_SURFACE_WHITE = colors.HexColor("#FFFFFF")
+COLOR_HEADER_TINT = colors.HexColor("#F9FAFB")
 
-# Restrained Fiduciary Status Colors
+# Traditional Financial Status Colors (No Bright Blue)
 COLOR_BURGUNDY_DARK = colors.HexColor("#881337")
-COLOR_BURGUNDY_TINT = colors.HexColor("#FFF1F2")
-COLOR_AZURE_DARK = colors.HexColor("#0284C7")
-COLOR_AZURE_TINT = colors.HexColor("#F0F9FF")
-COLOR_SLATE_DARK = colors.HexColor("#475467")
-COLOR_SLATE_TINT = colors.HexColor("#F9FAFB")
-
-TIER_COLORS = {
-    "CRITICAL": (COLOR_BURGUNDY_DARK, COLOR_BURGUNDY_TINT),
-    "NEEDS_MONITORING": (COLOR_AZURE_DARK, COLOR_AZURE_TINT),
-    "HEALTHY": (COLOR_SLATE_DARK, COLOR_SLATE_TINT),
-}
+COLOR_NAVY_DARK = colors.HexColor("#1E3A8A")
+COLOR_SLATE_DARK = colors.HexColor("#111827")
 
 TIER_DISPLAY_NAMES = {
     "CRITICAL": "Critical Attention",
@@ -55,8 +45,8 @@ STYLE_TITLE = ParagraphStyle(
     "DocTitle",
     parent=base_styles["Normal"],
     fontName="Helvetica-Bold",
-    fontSize=16,
-    leading=20,
+    fontSize=15,
+    leading=19,
     textColor=COLOR_INK_DARK,
 )
 
@@ -66,7 +56,7 @@ STYLE_MEMO_HEADER_LEFT = ParagraphStyle(
     fontName="Helvetica-Bold",
     fontSize=8,
     leading=11,
-    textColor=COLOR_INK_MUTED,
+    textColor=COLOR_INK_DARK,
     alignment=0,
 )
 
@@ -76,7 +66,7 @@ STYLE_MEMO_HEADER_RIGHT = ParagraphStyle(
     fontName="Helvetica-Bold",
     fontSize=8,
     leading=11,
-    textColor=COLOR_INK_MUTED,
+    textColor=COLOR_INK_DARK,
     alignment=2,
 )
 
@@ -86,7 +76,7 @@ STYLE_LETTER_BODY = ParagraphStyle(
     fontName="Helvetica",
     fontSize=8.5,
     leading=13.5,
-    textColor=colors.HexColor("#1F2937"),
+    textColor=COLOR_INK_DARK,
 )
 
 STYLE_LETTER_SIGN = ParagraphStyle(
@@ -102,8 +92,8 @@ STYLE_H2 = ParagraphStyle(
     "SectionH2",
     parent=base_styles["Normal"],
     fontName="Helvetica-Bold",
-    fontSize=11.5,
-    leading=15,
+    fontSize=11,
+    leading=14,
     textColor=COLOR_INK_DARK,
 )
 
@@ -123,7 +113,7 @@ STYLE_TH_LEFT = ParagraphStyle(
     fontName="Helvetica-Bold",
     fontSize=7,
     leading=9,
-    textColor=COLOR_INK_MUTED,
+    textColor=COLOR_INK_DARK,
     alignment=0,
 )
 
@@ -133,7 +123,7 @@ STYLE_TH_RIGHT = ParagraphStyle(
     fontName="Helvetica-Bold",
     fontSize=7,
     leading=9,
-    textColor=COLOR_INK_MUTED,
+    textColor=COLOR_INK_DARK,
     alignment=2,
 )
 
@@ -245,7 +235,7 @@ def format_flag_human(flag):
 def _flags_formatted(result):
     flags = [f for f in (result.get("flags") or []) if f.get("code") != "CASHFLOW_POSITIVE"]
     if not flags:
-        return Paragraph("<font color='#9CA3AF'>-</font>", STYLE_TD_LEFT)
+        return Paragraph("<font color='#6B7280'>-</font>", STYLE_TD_LEFT)
     items = []
     for f in flags:
         human_text = format_flag_human(f)
@@ -253,7 +243,7 @@ def _flags_formatted(result):
         if sev in ("CRITICAL", "HIGH"):
             items.append(f"<font color='#881337'><b>{escape(human_text)}</b></font>")
         elif sev == "MEDIUM":
-            items.append(f"<font color='#0284C7'>{escape(human_text)}</font>")
+            items.append(f"<font color='#1E3A8A'>{escape(human_text)}</font>")
         else:
             items.append(escape(human_text))
     return Paragraph(", ".join(items), STYLE_TD_LEFT)
@@ -285,34 +275,33 @@ def get_priority_ranking(results):
 
 
 def build_pdf(records, failed=0, mock=False):
-    """Return institutional PDF bytes in Vertical A4 format."""
+    """Return institutional PDF bytes conforming strictly to European VC standards."""
     p = logic.aggregate(records)
-    now_utc = datetime.now(timezone.utc).strftime("%d %B %Y • %H:%M UTC")
 
     story = []
 
     # ==================== PAGE 1: COVER & GP PARTNER MEMORANDUM ====================
-    # Symmetrical 180mm Memo Header Bar
+    # Perfectly Aligned 180mm Memo Header Bar with Native Bottom Divider Line
     memo_top = [
         [
             Paragraph("<b>RC BERLIN VENTURES</b> &nbsp;|&nbsp; EUROPEAN VENTURE FUND II, L.P.", STYLE_MEMO_HEADER_LEFT),
-            Paragraph(f"<b>REPORTING PERIOD:</b> Q3 2026 &nbsp;|&nbsp; {now_utc}", STYLE_MEMO_HEADER_RIGHT),
+            Paragraph("<b>REPORTING PERIOD:</b> Q3 2026", STYLE_MEMO_HEADER_RIGHT),
         ]
     ]
-    t_top = Table(memo_top, colWidths=[115 * mm, 65 * mm])
+    t_top = Table(memo_top, colWidths=[120 * mm, 60 * mm])
     t_top.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+        ("LINEBELOW", (0, 0), (-1, -1), 1.25, COLOR_INK_DARK),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
         ("TOPPADDING", (0, 0), (-1, -1), 0),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
     ]))
     story.append(t_top)
-    story.append(Spacer(1, 1 * mm))
-    story.append(HRFlowable(width=WIDTH, thickness=1.25, color=COLOR_INK_DARK, spaceBefore=0, spaceAfter=3 * mm))
+    story.append(Spacer(1, 3.5 * mm))
 
     story.append(Paragraph("Quarterly Portfolio Performance &amp; Capital Health Review", STYLE_TITLE))
-    story.append(Paragraph("Memorandum to the Limited Partners • ILPA Standard Attribution &amp; Capital Stewardship", STYLE_SUBTITLE))
+    story.append(Paragraph("Memorandum to the Limited Partners • ILPA Standard Performance Attribution", STYLE_SUBTITLE))
     story.append(Spacer(1, 3.5 * mm))
 
     # Executive Partner Letter
@@ -357,7 +346,7 @@ def build_pdf(records, failed=0, mock=False):
     story.append(Spacer(1, 4.5 * mm))
 
     # ==================== EXECUTIVE FUND PERFORMANCE SNAPSHOT ====================
-    # Exact 180mm Width (5 Columns x 36mm)
+    # Exact 180mm Width (5 Columns x 36mm) - Traditional Financial Statement Box
     t = p["totals"]
     kpi_cols = [
         ("PORTFOLIO ARR", f"${total_arr_str}", f"{t['arr']['count']} of {p['count']} reporting"),
@@ -381,9 +370,9 @@ def build_pdf(records, failed=0, mock=False):
 
     snapshot_table = Table([snapshot_cells], colWidths=[col_w] * 5)
     snapshot_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), COLOR_TH_BG),
+        ("BACKGROUND", (0, 0), (-1, -1), COLOR_HEADER_TINT),
         ("BOX", (0, 0), (-1, -1), 1, COLOR_INK_DARK),
-        ("INNERGRID", (0, 0), (-1, -1), 0.5, COLOR_BORDER),
+        ("INNERGRID", (0, 0), (-1, -1), 0.5, COLOR_BORDER_HAIRLINE),
         ("TOPPADDING", (0, 0), (-1, -1), 6),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
         ("LEFTPADDING", (0, 0), (-1, -1), 6),
@@ -394,7 +383,7 @@ def build_pdf(records, failed=0, mock=False):
 
     story.append(PageBreak())
 
-    # ==================== PAGE 2: AUDITED FINANCIAL ACCOUNTING TABLES ====================
+    # ==================== PAGE 2: CLASSICAL FINANCIAL ACCOUNTING TABLES ====================
     story.append(Paragraph("TABLE I: PORTFOLIO COMPANIES: AUDIT &amp; CAPITAL HEALTH REVIEW", STYLE_H2))
     story.append(Paragraph("Classified by capital urgency: holdings requiring immediate bridge financing or governance review are listed first.", STYLE_SUBTITLE))
     story.append(Spacer(1, 2.5 * mm))
@@ -403,7 +392,7 @@ def build_pdf(records, failed=0, mock=False):
     priority_order = get_priority_ranking(p["results"])
     ranked = [p["results"][i] for i in priority_order]
 
-    # Clean Financial Accounting Headers (Right-aligned monetary values)
+    # Clean Accounting Headers (No zebra colors, pure financial layout)
     table1_headers = [
         Paragraph("#", STYLE_TH_LEFT),
         Paragraph("PORTFOLIO COMPANY", STYLE_TH_LEFT),
@@ -415,16 +404,16 @@ def build_pdf(records, failed=0, mock=False):
         Paragraph("AUDIT OBSERVATIONS", STYLE_TH_LEFT),
     ]
 
-    # Exact 180mm Width Split: 8 + 37 + 21 + 21 + 21 + 17 + 22 + 33 = 180mm
+    # Exact 180mm Content Width: 8 + 37 + 21 + 21 + 21 + 17 + 22 + 33 = 180mm
     table1_widths = [8 * mm, 37 * mm, 21 * mm, 21 * mm, 21 * mm, 17 * mm, 22 * mm, 33 * mm]
     table1_rows = []
     t1_styles = [
         ("LINEABOVE", (0, 0), (-1, 0), 1, COLOR_INK_DARK),
         ("LINEBELOW", (0, 0), (-1, 0), 0.5, COLOR_INK_DARK),
-        ("BACKGROUND", (0, 0), (-1, 0), COLOR_TH_BG),
+        ("BACKGROUND", (0, 0), (-1, 0), COLOR_HEADER_TINT),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 4.5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
         ("LEFTPADDING", (0, 0), (-1, -1), 3),
         ("RIGHTPADDING", (0, 0), (-1, -1), 3),
     ]
@@ -441,27 +430,22 @@ def build_pdf(records, failed=0, mock=False):
         rw_str = _runway_str(a)
         status_str = TIER_DISPLAY_NAMES.get(triage, triage.replace("_", " ").title())
 
-        # Clean status formatting
+        # Clean status formatting: Dark Burgundy for Critical, Dark Navy for Monitoring, Black for On Track
         if is_crit:
             status_p = Paragraph(f"<font color='#881337'><b>{escape(status_str)}</b></font>", STYLE_TD_LEFT)
         elif triage == "NEEDS_MONITORING":
-            status_p = Paragraph(f"<font color='#0284C7'>{escape(status_str)}</font>", STYLE_TD_LEFT)
+            status_p = Paragraph(f"<font color='#1E3A8A'>{escape(status_str)}</font>", STYLE_TD_LEFT)
         else:
-            status_p = Paragraph(f"<font color='#475467'>{escape(status_str)}</font>", STYLE_TD_LEFT)
+            status_p = Paragraph(f"<font color='#111827'>{escape(status_str)}</font>", STYLE_TD_LEFT)
 
         row_idx = len(table1_rows) + 1  # 1-based index (header is 0)
 
-        # Alternating subtle row color
-        if row_idx % 2 == 0:
-            t1_styles.append(("BACKGROUND", (0, row_idx), (-1, row_idx), COLOR_ROW_ALT))
-
-        # Thin hairline divider between rows
+        # Hairline divider between rows (Classic financial statement style)
         t1_styles.append(("LINEBELOW", (0, row_idx), (-1, row_idx), 0.25, COLOR_BORDER_HAIRLINE))
 
-        # Critical row highlight: dark burgundy left indicator bar
+        # Critical row highlight: dark burgundy indicator bar
         if is_crit:
-            t1_styles.append(("LINEBEFORE", (0, row_idx), (0, row_idx), 3, COLOR_BURGUNDY_DARK))
-            t1_styles.append(("BACKGROUND", (0, row_idx), (-1, row_idx), colors.HexColor("#FFFDFD")))
+            t1_styles.append(("LINEBEFORE", (0, row_idx), (0, row_idx), 2.5, COLOR_BURGUNDY_DARK))
 
         table1_rows.append([
             Paragraph(f"{n}", STYLE_TD_LEFT),
@@ -474,7 +458,7 @@ def build_pdf(records, failed=0, mock=False):
             _flags_formatted(a),
         ])
 
-    # Bottom table rule
+    # Solid closing table rule
     t1_styles.append(("LINEBELOW", (0, len(table1_rows)), (-1, len(table1_rows)), 1, COLOR_INK_DARK))
 
     t1_final = Table([table1_headers] + table1_rows, colWidths=table1_widths, repeatRows=1)
@@ -489,23 +473,21 @@ def build_pdf(records, failed=0, mock=False):
             Paragraph("PORTFOLIO COMPANY", STYLE_TH_LEFT),
             Paragraph("STRATEGIC REQUEST &amp; SYNDICATE CO-INVESTMENT OPPORTUNITY", STYLE_TH_LEFT),
         ]
-        # Exact 180mm Width: 45mm + 135mm = 180mm
+        # Exact 180mm Content Width: 45mm + 135mm = 180mm
         t2_widths = [45 * mm, 135 * mm]
         t2_rows = []
         t2_styles = [
             ("LINEABOVE", (0, 0), (-1, 0), 1, COLOR_INK_DARK),
             ("LINEBELOW", (0, 0), (-1, 0), 0.5, COLOR_INK_DARK),
-            ("BACKGROUND", (0, 0), (-1, 0), COLOR_TH_BG),
+            ("BACKGROUND", (0, 0), (-1, 0), COLOR_HEADER_TINT),
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("TOPPADDING", (0, 0), (-1, -1), 4.5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
             ("LEFTPADDING", (0, 0), (-1, -1), 3),
             ("RIGHTPADDING", (0, 0), (-1, -1), 3),
         ]
 
         for idx, (co, req) in enumerate(asks, 1):
-            if idx % 2 == 0:
-                t2_styles.append(("BACKGROUND", (0, idx), (-1, idx), COLOR_ROW_ALT))
             t2_styles.append(("LINEBELOW", (0, idx), (-1, idx), 0.25, COLOR_BORDER_HAIRLINE))
             t2_rows.append([
                 Paragraph(f"<b>{escape(co)}</b>", STYLE_TD_BOLD),
