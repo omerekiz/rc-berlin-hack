@@ -852,7 +852,7 @@
       </div>
       <div class="drop-title">Drag &amp; drop founder updates or folder here</div>
 
-      <input type="file" id="fileInput" multiple hidden>
+      <input type="file" id="fileInput" multiple accept=".txt,.eml,.md,.json,.jsonl,text/*,*/*" hidden>
 
       <div style="margin-top:20px; display:flex; justify-content:center; align-items:center;">
         <button type="button" id="browseFilesBtn">Browse Files</button>
@@ -1129,10 +1129,20 @@ dropArea.addEventListener("drop", async e => {
   }
 });
 
-$("browseFilesBtn").onclick = () => $("fileInput").click();
+dropArea.onclick = e => {
+  if (e.target !== $("browseFilesBtn")) {
+    $("fileInput").click();
+  }
+};
+
+$("browseFilesBtn").onclick = e => {
+  e.stopPropagation();
+  $("fileInput").click();
+};
 
 $("fileInput").onchange = async e => {
   const files = Array.from(e.target.files);
+  e.target.value = "";
   if (files.length) await processUploadedFiles(files);
 };
 
@@ -1171,21 +1181,23 @@ async function getFilesFromDataTransfer(dataTransfer) {
 }
 
 async function processUploadedFiles(files) {
-  // Filter for text files
-  const textFiles = files.filter(f => !f.name.startsWith(".") && (f.name.endsWith(".txt") || f.name.endsWith(".eml") || f.name.endsWith(".md") || f.type.startsWith("text/")));
-  if (!textFiles.length) {
-    banner("No text or email update files found in the dropped folder.");
+  // Allow all readable non-system files
+  const validFiles = files.filter(f => !f.name.startsWith(".") && !f.name.startsWith("~") && f.size > 0);
+  if (!validFiles.length) {
+    banner("No readable update files selected.");
     return;
   }
-  const readPromises = textFiles.map(f => new Promise((resolve, reject) => {
+  const readPromises = validFiles.map(f => new Promise(resolve => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
+    reader.onerror = () => resolve(null);
     reader.readAsText(f);
   }));
-  const texts = (await Promise.all(readPromises)).filter(Boolean);
+  const texts = (await Promise.all(readPromises)).filter(t => t && typeof t === "string" && t.trim().length > 0);
   if (texts.length) {
     await runExtraction(texts);
+  } else {
+    banner("Could not read text content from selected file(s).");
   }
 }
 
