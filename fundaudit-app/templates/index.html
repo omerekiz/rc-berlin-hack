@@ -816,7 +816,7 @@
   <span class="spacer"></span>
 
   <button id="newAuditBtn" hidden>New Audit Batch</button>
-  <button id="ingestBtn">Paste Update</button>
+  <button id="ingestBtn">Input New Updates</button>
   <button id="reportBtn" class="btn-primary" title="Open institutional quarterly report in a new tab" disabled>
     Generate Quarterly Report
   </button>
@@ -946,13 +946,13 @@
 <div class="modal-overlay" id="ingestModal" hidden>
   <div class="modal-window">
     <div class="modal-header">
-      <h3>Ingest Portfolio Update</h3>
+      <h3>Input New Updates</h3>
       <button id="ingestCloseBtn" style="padding:4px 8px;">✕</button>
     </div>
     <p style="color:var(--ink-muted); font-size:12.5px; margin:0 0 12px;">
-      Paste an informal founder email or text update. Separate multiple companies with <b>===</b>.
+      Enter an informal founder email or text update. Separate multiple companies with <b>===</b>.
     </p>
-    <textarea id="customUpdateText" style="width:100%; min-height:200px; font-size:12.5px; padding:12px; border:1px solid var(--border); border-radius:6px; background:#F9FAFB;" placeholder="Paste raw update here..."></textarea>
+    <textarea id="customUpdateText" style="width:100%; min-height:200px; font-size:12.5px; padding:12px; border:1px solid var(--border); border-radius:6px; background:#F9FAFB;" placeholder="Paste or type founder update here..."></textarea>
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
       <button id="ingestCancelBtn">Cancel</button>
       <button id="ingestRunBtn" class="btn-primary">Execute Audit</button>
