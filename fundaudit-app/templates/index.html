@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FundAudit</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #fff; --ink: #1c2230; --muted: #6b7385; --line: #e2e5eb;
+    --accent: #2f5bea; --red: #c62828; --red-bg: #fdecec; --amber: #a86200; --amber-bg: #fff4de;
+    --green: #1b7a43; --green-bg: #e5f5ec; --grey-bg: #eef0f3;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 24px;
+           background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 18px; margin: 0; letter-spacing: -.01em; }
+  header .sub { color: var(--muted); }
+  header .spacer { flex: 1; }
+  .mock { background: #7a3cff; color: #fff; font-weight: 700; font-size: 11px; letter-spacing: .08em;
+          padding: 4px 8px; border-radius: 4px; }
+  main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(380px, 1.2fr); gap: 20px;
+         padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 16px; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  .panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+              margin: 0 0 12px; }
+  textarea { width: 100%; font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+             resize: vertical; }
+  #update { min-height: 340px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  select, button, input { font: inherit; }
+  select { padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; max-width: 100%; }
+  button { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: #fff;
+           cursor: pointer; font-weight: 600; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  .muted { color: var(--muted); }
+  .banner { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; }
+  .banner.err { background: var(--red-bg); color: var(--red); font-weight: 600; }
+  .banner.ok { background: var(--green-bg); color: var(--green); }
+  pre.raw { background: var(--grey-bg); padding: 10px; border-radius: 6px; white-space: pre-wrap;
+            word-break: break-word; font-size: 12px; margin: 6px 0 0; }
+  .card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .card-head input { font-size: 20px; font-weight: 700; border: 1px solid transparent; border-radius: 6px;
+                     padding: 2px 6px; flex: 1; min-width: 160px; }
+  .card-head input:hover, .card-head input:focus { border-color: var(--line); }
+  .triage { font-weight: 700; font-size: 12px; letter-spacing: .05em; padding: 5px 10px; border-radius: 999px; }
+  .triage.CRITICAL { background: var(--red); color: #fff; }
+  .triage.NEEDS_MONITORING { background: var(--amber-bg); color: var(--amber); border: 1px solid #f0c77a; }
+  .triage.HEALTHY { background: var(--green-bg); color: var(--green); border: 1px solid #a8dcbc; }
+  .latency { font-size: 12px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 560px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  .metric label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .05em;
+                  color: var(--muted); margin-bottom: 3px; }
+  .metric input { width: 100%; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px;
+                  font-variant-numeric: tabular-nums; }
+  .metric input.null { background: var(--grey-bg); }
+  .metric input.edited { border-color: var(--accent); box-shadow: 0 0 0 2px #2f5bea22; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+  .cmp { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .cmp.bad { border-color: #f1a5a5; background: var(--red-bg); }
+  .cmp h3 { margin: 0 0 6px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .cmp .vals { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+  .cmp .vals div span { display: block; font-size: 11px; color: var(--muted); }
+  .cmp .vals b { font-size: 16px; }
+  .flags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; min-height: 24px; }
+  .flag { font-size: 12px; padding: 4px 8px; border-radius: 5px; font-weight: 600; }
+  .flag.CRITICAL, .flag.HIGH { background: var(--red-bg); color: var(--red); border: 1px solid #f1a5a5; }
+  .flag.MEDIUM { background: var(--amber-bg); color: var(--amber); border: 1px solid #f0c77a; }
+  .flag.INFO { background: var(--green-bg); color: var(--green); border: 1px solid #a8dcbc; }
+  .flag small { font-weight: 400; opacity: .85; }
+  .lists { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 560px) { .lists { grid-template-columns: 1fr; } }
+  .lists h3 { font-size: 12px; margin: 0 0 4px; text-transform: uppercase; letter-spacing: .05em; }
+  .lists ul { margin: 0; padding-left: 18px; }
+  .lists .hl h3 { color: var(--green); } .lists .ll h3 { color: var(--red); } .lists .ak h3 { color: var(--accent); }
+  .actions { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; }
+  #email { min-height: 200px; margin-top: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .tile span, .tile small { display: block; font-size: 11px; color: var(--muted); }
+  .tile b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--grey-bg); }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; margin: 6px 0 12px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+  .c-HEALTHY { background: #2e9e5b; } .c-NEEDS_MONITORING { background: #e9a319; } .c-CRITICAL { background: var(--red); }
+  .rank { list-style: none; margin: 0; padding: 0; }
+  .rank button { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; width: 100%;
+                 text-align: left; margin-bottom: 6px; border-left-width: 7px; font-weight: 400; }
+  .rank button:hover { filter: brightness(.97); }
+  .rank small { display: block; color: var(--muted); }
+  .rank .HEALTHY { background: var(--green-bg); border-color: #2e9e5b; }
+  .rank .NEEDS_MONITORING { background: var(--amber-bg); border-color: #e9a319; }
+  .rank .CRITICAL { background: var(--red-bg); border-color: var(--red); }
+  .rank .FAILED { background: var(--grey-bg); border-color: var(--muted); }
+  .sechead { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 16px 0 8px; }
+  #right.big { position: fixed; inset: 0; z-index: 10; overflow: auto; border-radius: 0; padding: 24px max(24px, calc(50vw - 600px)); }
+  #right.big .tiles { grid-template-columns: repeat(5, 1fr); }
+  #right.big .tile b { font-size: 24px; }
+  #right.big .rank button { font-size: 16px; padding: 12px 16px; }
+  @media (max-width: 700px) { .tiles, #right.big .tiles { grid-template-columns: repeat(2, 1fr); } }
+  .toolbar { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .empty { text-align: center; padding: 60px 10px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>FundAudit</h1>
+  <span class="sub">founder update → audited metric card</span>
+  {% if mock %}<span class="mock" title="No network calls; answers come from test.jsonl">MOCK MODE</span>{% endif %}
+  <span class="spacer"></span>
+  <button id="reportBtn" title="PDF of every company currently extracted" disabled>Quarterly report (PDF)</button>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Founder updates</h2>
+    <p class="muted" style="margin-top:0">Several updates? Put a line with <b>===</b> between them.</p>
+    <textarea id="update" placeholder="Paste one or more quarterly updates here, separated by a line with ==="></textarea>
+    <div class="row">
+      <button id="extractBtn" class="primary">Extract</button>
+      <select id="sample"><option value="">Add sample…</option></select>
+      <button id="allBtn">Load all samples</button>
+      <button id="clearBtn">Clear</button>
+      <span id="status" class="muted"></span>
+    </div>
+  </section>
+
+  <section class="panel" id="right">
+    <div class="toolbar">
+      <button id="backBtn" hidden>← Portfolio</button><span></span>
+      <button id="bigBtn" hidden>⤢ Expand</button>
+    </div>
+    <div id="banner"></div>
+    <div id="portfolio" hidden></div>
+    <div id="empty" class="empty">Paste an update and press <b>Extract</b>, or load a sample.</div>
+    <div id="card" hidden>
+      <div class="card-head">
+        <input id="company" placeholder="Company" aria-label="Company">
+        <span id="triage" class="triage"></span>
+        <span id="latency" class="latency"></span>
+      </div>
+
+      <div class="grid" id="metrics"></div>
+
+      <div class="compare">
+        <div class="cmp" id="cmpBurn"><h3>Net burn / month</h3>
+          <div class="vals"><div><span>stated</span><b id="nbS">–</b></div>
+                            <div style="text-align:right"><span>computed (gross − MRR)</span><b id="nbC">–</b></div></div></div>
+        <div class="cmp" id="cmpRunway"><h3>Runway (months)</h3>
+          <div class="vals"><div><span>stated</span><b id="rwS">–</b></div>
+                            <div style="text-align:right"><span>computed (cash ÷ net burn)</span><b id="rwC">–</b></div></div></div>
+      </div>
+
+      <div class="flags" id="flags"></div>
+
+      <div class="lists">
+        <div class="hl"><h3>Highlights</h3><ul id="highlights"></ul></div>
+        <div class="ll"><h3>Lowlights</h3><ul id="lowlights"></ul></div>
+        <div class="ak"><h3>Asks</h3><ul id="asks"></ul></div>
+      </div>
+
+      <div class="actions">
+        <div class="row" style="margin-top:0">
+          <button id="emailBtn">Draft founder email</button>
+        </div>
+        <textarea id="email" hidden></textarea>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const NUMS = [
+  ["arr", "ARR"], ["mrr", "MRR"], ["gross_burn", "Gross burn / mo"],
+  ["net_burn_stated", "Net burn (stated)"], ["cash", "Cash"], ["runway_stated", "Runway (stated, mo)"],
+];
+const $ = id => document.getElementById(id);
+let state = null;   // the open company: {raw, original, record, latency_ms}
+let items = [];     // one per pasted update
+let batch = 0;      // bumps on each Extract so stale work is dropped
+let samples = [];
+
+const fmt = v => v === null || v === undefined ? "–"
+  : Number(v).toLocaleString("en-US", { maximumFractionDigits: 2 });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function parseNum(s) {
+  s = String(s).trim().replace(/[,_\s]/g, "");
+  if (s === "") return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : NaN;
+}
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let data = {};
+  try { data = await r.json(); } catch (e) { data = { error: `HTTP ${r.status}` }; }
+  if (!r.ok && !data.error) data.error = `HTTP ${r.status}`;
+  return data;
+}
+
+function banner(html, cls = "err") { $("banner").innerHTML = html ? `<div class="banner ${cls}">${html}</div>` : ""; }
+
+// ---- samples
+api("/samples").then(list => {
+  samples = Array.isArray(list) ? list : [];
+  samples.forEach((s, i) => $("sample").insertAdjacentHTML("beforeend", `<option value="${i}">${esc(s.label)}</option>`));
+});
+const SEP = /^[ \t]*={3,}[ \t]*$/m;
+const splitUpdates = t => t.split(SEP).map(x => x.trim()).filter(Boolean);
+$("sample").onchange = e => {
+  if (e.target.value === "") return;
+  $("update").value = [...splitUpdates($("update").value), samples[e.target.value].text].join("\n\n===\n\n");
+  e.target.value = "";
+};
+$("allBtn").onclick = () => { $("update").value = samples.map(s => s.text).join("\n\n===\n\n"); };
+$("clearBtn").onclick = () => { $("update").value = ""; };
+
+// ---- extract: one model call per update, in order
+$("extractBtn").onclick = async () => {
+  const texts = splitUpdates($("update").value);
+  if (!texts.length) { banner("Paste a founder update first."); return; }
+  const mine = ++batch;
+  $("extractBtn").disabled = $("reportBtn").disabled = true;
+  items = []; state = null; banner(""); setBig(false);
+  $("card").hidden = $("portfolio").hidden = $("backBtn").hidden = $("bigBtn").hidden = true;
+  $("empty").hidden = false;
+  for (let i = 0; i < texts.length; i++) {
+    $("status").textContent = $("empty").textContent = `Calling model… ${i + 1} of ${texts.length}`;
+    let d;
+    try { d = await api("/extract", { text: texts[i] }); }
+    catch (e) { d = { error: "Could not reach the FundAudit server." }; }
+    if (mine !== batch) return;
+    items.push(d.record
+      ? { ok: true, n: i + 1, text: texts[i], raw: d.raw, original: structuredClone(d.record),
+          record: structuredClone(d.record), latency_ms: d.latency_ms }
+      : { ok: false, n: i + 1, text: texts[i], raw: d.raw, latency_ms: d.latency_ms,
+          title: d.invalid ? "Invalid model output" : d.error });
+  }
+  $("extractBtn").disabled = false;
+  $("reportBtn").disabled = !items.some(x => x.ok);
+  const times = items.map(x => x.latency_ms).filter(x => x !== undefined);
+  $("status").textContent = times.length === 1 ? `model latency ${times[0]} ms`
+    : `${items.length} updates · total model latency ${times.reduce((a, b) => a + b, 0)} ms`;
+  $("empty").hidden = true;
+  if (items.length === 1) openItem(0); else showPortfolio();
+};
+
+function setBig(on) {
+  $("right").classList.toggle("big", on);
+  document.body.style.overflow = on ? "hidden" : "";
+  $("bigBtn").textContent = on ? "✕ Close full screen" : "⤢ Expand";
+}
+$("bigBtn").onclick = () => setBig(!$("right").classList.contains("big"));
+document.addEventListener("keydown", e => { if (e.key === "Escape") setBig(false); });
+$("backBtn").onclick = () => showPortfolio();
+
+async function openItem(i) {
+  const it = items[i];
+  $("portfolio").hidden = true; banner("");
+  $("backBtn").hidden = items.length < 2; $("bigBtn").hidden = false;
+  if (!it.ok) {
+    state = null; $("card").hidden = true;
+    banner(esc(it.title) + (it.raw !== undefined ? `<pre class="raw">${esc(it.raw)}</pre>` : "") +
+           `<pre class="raw">${esc(it.text)}</pre>`);
+    return;
+  }
+  const a = await api("/recompute", { record: it.record });
+  state = it;
+  $("email").hidden = true;
+  renderCard(a);
+}
+
+const TIERS = [["HEALTHY", "Doing great"], ["NEEDS_MONITORING", "Needs monitoring"], ["CRITICAL", "Doing badly"]];
+
+async function showPortfolio() {
+  const mine = batch;
+  state = null; $("card").hidden = true; banner("");
+  $("backBtn").hidden = true; $("bigBtn").hidden = false;
+  const good = items.filter(x => x.ok), failed = items.filter(x => !x.ok);
+  const p = await api("/aggregate", { records: good.map(x => x.record) });
+  if (mine !== batch || state) return;
+  if (p.error) { banner(esc(p.error)); return; }
+
+  const tile = (label, value, note) => `<div class="tile"><span>${label}</span><b>${value}</b><small>${note}</small></div>`;
+  const reported = t => `${t.count} of ${p.count} companies`;
+  let html = `<h2>Portfolio · ${p.count} compan${p.count === 1 ? "y" : "ies"}</h2>
+    <div class="bar">${TIERS.map(([t]) => `<div class="c-${t}" style="flex:${p.triage_counts[t]}"></div>`).join("")}</div>
+    <div class="legend">${TIERS.map(([t, label]) => `<span><i class="c-${t}"></i>${label}: <b>${p.triage_counts[t]}</b></span>`).join("")}</div>
+    <div class="tiles">
+      ${tile("Total ARR", fmt(p.totals.arr.sum), reported(p.totals.arr))}
+      ${tile("Total MRR", fmt(p.totals.mrr.sum), reported(p.totals.mrr))}
+      ${tile("Total cash", fmt(p.totals.cash.sum), reported(p.totals.cash))}
+      ${tile("Total net burn / mo", fmt(p.totals.net_burn.sum), `${p.totals.net_burn.count} burning cash (computed)`)}
+      ${tile("Median runway (mo)", fmt(p.median_runway.value), `${p.median_runway.count} with computed runway`)}
+    </div>
+    <div class="muted" style="font-size:12px">Totals add figures as stated, with no currency conversion.</div>`;
+  if (p.duplicates.length)
+    html += `<div class="banner err" style="margin-top:8px">Same company appears more than once and is counted each time: ${p.duplicates.map(esc).join(", ")}</div>`;
+  if (failed.length)
+    html += `<div class="banner err" style="margin-top:8px">${failed.length} update(s) failed and are not in the totals.</div>`;
+
+  html += `<div class="sechead">Ranking, best to worst (click a company)</div><ol class="rank">`;
+  p.ranking.forEach((idx, pos) => {
+    const it = good[idx], a = p.results[idx], r = a.record;
+    const positive = a.net_burn_computed !== null && a.net_burn_computed <= 0;
+    const runway = positive ? "cash-flow positive"
+      : a.runway_computed !== null ? `runway ${fmt(a.runway_computed)} mo (computed)`
+      : r.runway_stated !== null ? `runway ${fmt(r.runway_stated)} mo (stated only)` : "runway unknown";
+    const flags = a.flags.filter(f => f.severity !== "INFO").length;
+    html += `<li><button class="${a.triage}" data-i="${items.indexOf(it)}"><b>${pos + 1}</b>
+      <span><b>${esc(r.company || "Update " + it.n)}</b>
+      <small>${runway} · ${flags} flag${flags === 1 ? "" : "s"} · ${it.latency_ms} ms</small></span>
+      <span class="triage ${a.triage}">${a.triage.replace("_", " ")}</span></button></li>`;
+  });
+  failed.forEach(it => {
+    html += `<li><button class="FAILED" data-i="${items.indexOf(it)}"><b>!</b>
+      <span><b>Update ${it.n}</b><small>${esc(it.title)}</small></span><span>not ranked</span></button></li>`;
+  });
+  html += `</ol>`;
+
+  const flagNames = Object.entries(p.flag_counts).sort((a, b) => b[1] - a[1]);
+  if (flagNames.length)
+    html += `<div class="sechead">Flags across the portfolio</div><div class="flags">${flagNames.map(([k, n]) =>
+      `<span class="flag ${k === "CASHFLOW_POSITIVE" ? "INFO" : "MEDIUM"}">${esc(k)} × ${n}</span>`).join("")}</div>`;
+  const asks = p.ranking.flatMap(i => p.results[i].record.asks.map(x =>
+    `<li><b>${esc(p.results[i].record.company || "Update " + good[i].n)}:</b> ${esc(x)}</li>`));
+  if (asks.length) html += `<div class="sechead">All founder asks</div><ul>${asks.join("")}</ul>`;
+
+  $("portfolio").innerHTML = html;
+  $("portfolio").hidden = false;
+  $("portfolio").querySelectorAll(".rank button").forEach(b => b.onclick = () => openItem(Number(b.dataset.i)));
+}
+
+function renderCard(d) {
+  $("empty").hidden = true; $("card").hidden = false;
+  $("company").value = state.record.company || "";
+  $("latency").textContent = `${state.latency_ms} ms`;
+  $("metrics").innerHTML = NUMS.map(([k, label]) =>
+    `<div class="metric"><label for="m_${k}">${label}</label>
+     <input id="m_${k}" data-k="${k}" inputmode="decimal" placeholder="null" value="${state.record[k] ?? ""}"></div>`).join("");
+  document.querySelectorAll("#metrics input").forEach(inp => inp.addEventListener("input", onEdit));
+  for (const k of ["highlights", "lowlights", "asks"]) {
+    const items = state.record[k] || [];
+    $(k).innerHTML = items.length ? items.map(x => `<li>${esc(x)}</li>`).join("") : `<li class="muted">none</li>`;
+  }
+  renderAnalysis(d);
+}
+
+function renderAnalysis(a) {
+  $("triage").className = "triage " + a.triage;
+  $("triage").textContent = a.triage.replace("_", " ");
+  const r = state.record;
+  $("nbS").textContent = fmt(r.net_burn_stated); $("nbC").textContent = fmt(a.net_burn_computed);
+  $("rwS").textContent = fmt(r.runway_stated);   $("rwC").textContent = fmt(a.runway_computed);
+  const codes = a.flags.map(f => f.code);
+  $("cmpBurn").classList.toggle("bad", codes.includes("BURN_MISMATCH"));
+  $("cmpRunway").classList.toggle("bad", codes.includes("RUNWAY_MISMATCH"));
+  $("flags").innerHTML = a.flags.length
+    ? a.flags.map(f => `<span class="flag ${f.severity}" title="${esc(f.message)}">${f.code}${f.field && f.code === "MISSING" ? ": " + f.field : ""} <small>${f.severity}</small></span>`).join("")
+    : `<span class="muted">No flags.</span>`;
+  NUMS.forEach(([k]) => {
+    const inp = $("m_" + k);
+    inp.classList.toggle("null", r[k] === null);
+    inp.classList.toggle("edited", r[k] !== state.original[k]);
+  });
+}
+
+let recomputeTimer = null, recomputeSeq = 0;
+function onEdit(e) {
+  const k = e.target.dataset.k, v = parseNum(e.target.value);
+  e.target.style.borderColor = Number.isNaN(v) ? "var(--red)" : "";
+  if (Number.isNaN(v)) return;
+  state.record[k] = v;
+  scheduleRecompute();
+}
+$("company").addEventListener("input", e => { if (state) state.record.company = e.target.value.trim() || null; });
+
+function scheduleRecompute() {
+  clearTimeout(recomputeTimer);
+  recomputeTimer = setTimeout(async () => {
+    const seq = ++recomputeSeq, it = state;
+    if (!it) return;
+    const a = await api("/recompute", { record: it.record });
+    if (seq === recomputeSeq && state === it && !a.error) renderAnalysis(a);
+  }, 120);
+}
+
+// ---- actions
+$("emailBtn").onclick = async () => {
+  if (!state) return;
+  const d = await api("/email", { record: state.record });
+  $("email").hidden = false; $("email").value = d.email || d.error;
+};
+
+$("reportBtn").onclick = async () => {
+  const good = items.filter(x => x.ok);
+  const r = await fetch("/report", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ records: good.map(x => x.record), failed: items.length - good.length }) });
+  if (!r.ok) { banner(`Report failed: HTTP ${r.status}`); return; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(await r.blob());
+  a.download = "fundaudit_quarterly_report.pdf";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
+
+$("update").addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") $("extractBtn").click(); });
+</script>
+</body>
+</html>

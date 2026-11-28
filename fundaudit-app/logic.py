@@ -1,0 +1,246 @@
+"""Deterministic FundAudit logic: parsing, arithmetic, flags and triage.
+
+The model only extracts fields. Everything numeric happens here.
+"""
+import json
+import math
+import re
+
+FIELDS = ["company", "arr", "mrr", "gross_burn", "net_burn_stated", "cash",
+          "runway_stated", "highlights", "lowlights", "asks"]
+NUMBER_FIELDS = ["arr", "mrr", "gross_burn", "net_burn_stated", "cash", "runway_stated"]
+LIST_FIELDS = ["highlights", "lowlights", "asks"]
+
+# Burn mismatch tolerance: flag when the difference exceeds EITHER 10 percent
+# of the computed net burn or 2000 absolute.
+BURN_REL_TOL = 0.10
+BURN_ABS_TOL = 2000
+RUNWAY_TOL_MONTHS = 1.5
+
+MISSING_RULES = [  # field, severity
+    ("cash", "CRITICAL"),
+    ("runway_stated", "HIGH"),
+    ("arr", "MEDIUM"),
+]
+
+LABELS = {
+    "arr": "ARR",
+    "mrr": "MRR",
+    "gross_burn": "monthly gross burn",
+    "net_burn_stated": "monthly net burn",
+    "cash": "current cash in the bank",
+    "runway_stated": "runway in months",
+}
+
+
+# ---------------------------------------------------------------- parsing
+
+def to_number(value):
+    """Coerce a value to int/float or None. Never raises."""
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        # drop NaN / Infinity (ints are always finite)
+        return value if isinstance(value, int) or math.isfinite(value) else None
+    if isinstance(value, str):
+        s = value.strip().replace(",", "").replace("_", "")
+        if not s:
+            return None
+        try:
+            f = float(s)
+        except ValueError:
+            return None
+        if not math.isfinite(f):
+            return None
+        return int(f) if f.is_integer() else f
+    return None
+
+
+def normalize(obj):
+    """Return a record with exactly FIELDS, typed sanely."""
+    obj = obj if isinstance(obj, dict) else {}
+    rec = {}
+    company = obj.get("company")
+    rec["company"] = company.strip() if isinstance(company, str) else None
+    for k in NUMBER_FIELDS:
+        rec[k] = to_number(obj.get(k))
+    for k in LIST_FIELDS:
+        v = obj.get(k)
+        if isinstance(v, str):
+            v = [v] if v.strip() else []
+        if not isinstance(v, list):
+            v = []
+        rec[k] = [str(x).strip() for x in v if x is not None and str(x).strip()]
+    return rec
+
+
+def parse_model_output(raw):
+    """Parse the model reply. Returns (record or None, error or None)."""
+    if not isinstance(raw, str) or not raw.strip():
+        return None, "empty model output"
+    candidates = [raw.strip()]
+    m = re.search(r"\{.*\}", raw, re.DOTALL)  # first '{' to last '}'
+    if m:
+        candidates.append(m.group(0))
+    for c in candidates:
+        try:
+            obj = json.loads(c)
+        except (ValueError, TypeError):
+            continue
+        if isinstance(obj, dict):
+            return normalize(obj), None
+    return None, "invalid model output"
+
+
+# ---------------------------------------------------------------- analysis
+
+def _flag(code, severity, message, field=None):
+    return {"code": code, "severity": severity, "message": message, "field": field}
+
+
+def analyze(record):
+    """Compute derived metrics, flags and triage for a normalized record."""
+    rec = normalize(record)
+    gross, mrr, cash = rec["gross_burn"], rec["mrr"], rec["cash"]
+    nb_stated, rw_stated = rec["net_burn_stated"], rec["runway_stated"]
+
+    net_burn_computed = None
+    if gross is not None and mrr is not None:
+        net_burn_computed = gross - mrr
+
+    runway_computed = None
+    if cash is not None and net_burn_computed is not None and net_burn_computed > 0:
+        runway_computed = cash / net_burn_computed  # unrounded for thresholds
+
+    flags = []
+    for field, sev in MISSING_RULES:
+        if rec[field] is None:
+            flags.append(_flag("MISSING", sev, f"{LABELS[field]} not stated", field))
+
+    if nb_stated is not None and net_burn_computed is not None:
+        diff = abs(nb_stated - net_burn_computed)
+        tol = min(BURN_REL_TOL * abs(net_burn_computed), BURN_ABS_TOL)
+        if diff > tol:
+            flags.append(_flag(
+                "BURN_MISMATCH", "HIGH",
+                f"stated net burn {nb_stated:,} vs computed {net_burn_computed:,} "
+                f"(gross burn - MRR)", "net_burn_stated"))
+
+    if rw_stated is not None and runway_computed is not None:
+        if abs(rw_stated - runway_computed) > RUNWAY_TOL_MONTHS:
+            flags.append(_flag(
+                "RUNWAY_MISMATCH", "HIGH",
+                f"stated runway {rw_stated} mo vs computed {runway_computed:.2f} mo",
+                "runway_stated"))
+
+    if net_burn_computed is not None and net_burn_computed <= 0:
+        flags.append(_flag("CASHFLOW_POSITIVE", "INFO",
+                           "MRR covers gross burn (computed net burn <= 0)"))
+
+    if (runway_computed is not None and runway_computed < 6) or cash is None:
+        triage = "CRITICAL"
+    elif any(f["code"] in ("MISSING", "BURN_MISMATCH", "RUNWAY_MISMATCH") for f in flags):
+        triage = "NEEDS_MONITORING"
+    else:
+        triage = "HEALTHY"
+
+    return {
+        "record": rec,
+        "net_burn_computed": net_burn_computed,
+        "runway_computed": None if runway_computed is None else round(runway_computed, 2),
+        "flags": flags,
+        "triage": triage,
+    }
+
+
+# ---------------------------------------------------------------- portfolio
+
+TRIAGE_ORDER = {"HEALTHY": 0, "NEEDS_MONITORING": 1, "CRITICAL": 2}
+
+
+def _health_key(a):
+    """Sort key, best first: triage, then cash-flow positive, then longest runway.
+
+    Uses computed runway, else stated runway; unknown runway sorts last.
+    Ties go to the company with fewer problem flags.
+    """
+    positive = a["net_burn_computed"] is not None and a["net_burn_computed"] <= 0
+    runway = a["runway_computed"]
+    if runway is None:
+        runway = a["record"]["runway_stated"]
+    problems = sum(f["severity"] != "INFO" for f in a["flags"])
+    return (TRIAGE_ORDER[a["triage"]], not positive, runway is None,
+            -(runway or 0), problems, (a["record"]["company"] or "").lower())
+
+
+def aggregate(records):
+    """Portfolio summary. 'ranking' lists input positions from best to worst.
+
+    Totals are plain sums of the stated figures: the model returns no currency,
+    so nothing is converted.
+    """
+    results = [analyze(r) for r in records]
+    ranking = sorted(range(len(results)), key=lambda i: _health_key(results[i]))
+
+    def total(values):
+        known = [v for v in values if v is not None]
+        return {"sum": sum(known) if known else None, "count": len(known)}
+
+    totals = {k: total(a["record"][k] for a in results) for k in ("arr", "mrr", "cash")}
+    # Only companies that are burning cash; profits do not offset other burn.
+    totals["net_burn"] = total(
+        a["net_burn_computed"] if (a["net_burn_computed"] or 0) > 0 else None
+        for a in results)
+
+    runways = sorted(a["runway_computed"] for a in results if a["runway_computed"] is not None)
+    median = None
+    if runways:
+        mid = len(runways) // 2
+        median = runways[mid] if len(runways) % 2 else (runways[mid - 1] + runways[mid]) / 2
+
+    flag_counts = {}
+    for a in results:
+        for f in a["flags"]:
+            name = f["code"] + (f": {f['field']}" if f["code"] == "MISSING" else "")
+            flag_counts[name] = flag_counts.get(name, 0) + 1
+
+    names = [a["record"]["company"].lower() for a in results if a["record"]["company"]]
+    return {
+        "count": len(results),
+        "triage_counts": {t: sum(a["triage"] == t for a in results) for t in TRIAGE_ORDER},
+        "totals": totals,
+        "median_runway": {"value": median, "count": len(runways)},
+        "flag_counts": flag_counts,
+        "duplicates": sorted({a["record"]["company"] for a in results
+                              if a["record"]["company"]
+                              and names.count(a["record"]["company"].lower()) > 1}),
+        "ranking": ranking,
+        "results": results,
+    }
+
+
+# ---------------------------------------------------------------- outputs
+
+def draft_email(record):
+    rec = normalize(record)
+    missing = [k for k in NUMBER_FIELDS if rec[k] is None]
+    name = rec["company"] or "the team"
+    topic = "a few missing numbers" if missing else "thank you"
+    lines = [f"Subject: {name} quarterly update - {topic}", "",
+             "Hi,", "", f"Thanks for the quarterly update for {name}."]
+    if missing:
+        lines += ["To complete our fund report, could you send us the following:", ""]
+        lines += [f"- {LABELS[k]}" for k in missing]
+        lines += ["", "A single number for each is perfect (no ranges, please)."]
+    else:
+        lines += ["We have everything we need for this quarter's fund report."]
+    lines += ["", "Best regards"]
+    return "\n".join(lines)
+
+
+def fmt(v):
+    if v is None:
+        return "-"
+    if isinstance(v, float) and not v.is_integer():
+        return f"{v:,.2f}"
+    return f"{int(v):,}"

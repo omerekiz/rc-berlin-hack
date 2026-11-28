@@ -1,0 +1,72 @@
+# FundAudit
+
+Paste a founder's quarterly update, get an audited metric card. A hosted small
+language model only **extracts** fields; all arithmetic, flags and triage are
+deterministic Python (`logic.py`).
+
+## Run
+
+Needs Python 3.9+. Installing dependencies needs internet once.
+
+```sh
+cd fundaudit-app
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+pytest -q                      # tests
+MOCK=1 python app.py           # no network; open http://127.0.0.1:5050
+```
+
+Against the real model:
+
+```sh
+cp .env.example .env           # set DISTIL_API_KEY and DISTIL_ENDPOINT (model name)
+python app.py
+```
+
+`PORT` changes the port. The only outbound call is to
+`https://inference.distillabs.ai/v1`. The system prompt is read from
+`job_description.json` on each call.
+
+**Mock mode** returns the matching answer when the text is exactly a `test.jsonl`
+sample, and the answer from a *random* row for any other text. It is for UI work
+only.
+
+## Several updates at once
+
+Separate updates with a line containing `===`. The app makes one model call per
+update, then shows a portfolio view: totals, triage split, flag counts, founder
+asks and a ranking. Click a company to open and edit its card; **Expand** makes
+the right panel full screen.
+
+Ranking, best to worst: triage (Healthy, Needs monitoring, Critical), then
+cash-flow positive first, then longest runway (computed, else stated, else
+unknown last), then fewer flags. Totals add figures as stated with **no currency
+conversion**; net burn sums only companies that are burning cash. Failed
+extractions are listed but not ranked or totalled.
+
+## Rules
+
+| Item | Rule |
+|---|---|
+| Computed net burn | `gross_burn - mrr`, when both exist |
+| Computed runway | `cash / computed net burn`, when cash exists and burn > 0 |
+| `MISSING` | null `cash` (CRITICAL), `runway_stated` (HIGH), `arr` (MEDIUM) |
+| `BURN_MISMATCH` | stated vs computed differ by more than 10% of computed or more than 2000 (either one) |
+| `RUNWAY_MISMATCH` | stated vs computed differ by more than 1.5 months |
+| `CASHFLOW_POSITIVE` | computed net burn <= 0 |
+| Triage | `CRITICAL` if computed runway < 6 or cash is null; else `NEEDS_MONITORING` on any mismatch or missing flag; else `HEALTHY` |
+
+## Report
+
+**Quarterly report (PDF)** covers every company currently extracted on screen,
+including your edits: portfolio summary, colour-coded ranking, flag counts,
+company figures and founder asks. Repeated companies are counted each time, with
+a warning. Failed extractions are left out and their number is stated.
+
+Nothing is saved to disk. Refreshing the page or clicking **Extract** again
+replaces the on-screen results, so download the report first.
+
+Editing a number calls `/recompute`, so the browser has no second copy of the rules.
+The founder email asks for every one of the six numbers that is null.

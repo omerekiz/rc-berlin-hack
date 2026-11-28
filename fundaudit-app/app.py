@@ -1,0 +1,168 @@
+"""FundAudit: localhost Flask app. The model extracts; logic.py does the math."""
+import json
+import os
+import random
+import time
+from pathlib import Path
+
+from flask import Flask, Response, jsonify, render_template, request
+
+import logic
+import report_pdf
+
+BASE = Path(__file__).resolve().parent
+JOB_FILE = BASE / "job_description.json"
+TEST_FILE = BASE / "test.jsonl"
+BASE_URL = "https://inference.distillabs.ai/v1"
+PREFIX = "Extract the fund report fields from this founder update.\n\nUpdate:\n"
+
+
+def load_dotenv(path=BASE / ".env"):
+    """Minimal .env loader; real environment variables take precedence."""
+    if not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        os.environ.setdefault(key.strip(), val.strip().strip('"').strip("'"))
+
+
+load_dotenv()
+MOCK = os.environ.get("MOCK") == "1"
+app = Flask(__name__)
+
+
+def system_prompt():
+    return json.loads(JOB_FILE.read_text())["task_description"]
+
+
+def load_test_rows():
+    rows = []
+    if TEST_FILE.exists():
+        for line in TEST_FILE.read_text().splitlines():
+            if line.strip():
+                try:
+                    rows.append(json.loads(line)["messages"])
+                except (ValueError, KeyError):
+                    pass
+    return rows
+
+
+_client = None
+
+
+def call_model(text):
+    """Return the raw model reply string. Raises RuntimeError on config/network errors."""
+    if MOCK:
+        rows = load_test_rows()
+        if not rows:
+            raise RuntimeError("MOCK mode: test.jsonl has no rows")
+        # A pasted sample gets its own answer, so batches stay coherent;
+        # any other text gets a random row.
+        for msgs in rows:
+            if msgs[0]["content"].strip() == (PREFIX + text).strip():
+                return msgs[1]["content"]
+        return random.choice(rows)[1]["content"]
+
+    global _client
+    key = os.environ.get("DISTIL_API_KEY")
+    model = os.environ.get("DISTIL_ENDPOINT")
+    if not key or not model:
+        raise RuntimeError("DISTIL_API_KEY and DISTIL_ENDPOINT must be set (or run with MOCK=1)")
+    if _client is None:
+        from openai import OpenAI
+        _client = OpenAI(api_key=key, base_url=BASE_URL, timeout=60)
+    resp = _client.chat.completions.create(
+        model=model,
+        messages=[
+            {"role": "system", "content": system_prompt()},
+            {"role": "user", "content": PREFIX + text},
+        ],
+        temperature=0.7,
+        extra_body={"top_p": 0.8, "top_k": 20,
+                    "chat_template_kwargs": {"enable_thinking": False}},
+    )
+    return resp.choices[0].message.content or ""
+
+
+@app.get("/")
+def index():
+    return render_template("index.html", mock=MOCK)
+
+
+@app.get("/samples")
+def samples():
+    out = []
+    for msgs in load_test_rows():
+        text = msgs[0]["content"]
+        if text.startswith(PREFIX):
+            text = text[len(PREFIX):]
+        label = text.split("\n", 1)[0][:60]
+        try:
+            label = json.loads(msgs[1]["content"]).get("company") or label
+        except (ValueError, AttributeError, IndexError, KeyError):
+            pass
+        out.append({"label": label, "text": text})
+    return jsonify(out)
+
+
+@app.post("/extract")
+def extract():
+    text = str((request.get_json(silent=True) or {}).get("text") or "").strip()
+    if not text:
+        return jsonify({"error": "Paste a founder update first."}), 400
+    t0 = time.perf_counter()
+    try:
+        raw = call_model(text)
+    except Exception as e:  # never crash; never echo secrets
+        msg = str(e)
+        for secret in (os.environ.get("DISTIL_API_KEY"),):
+            if secret:
+                msg = msg.replace(secret, "***")
+        return jsonify({"error": f"Model call failed: {type(e).__name__}: {msg}",
+                        "latency_ms": round((time.perf_counter() - t0) * 1000)}), 502
+    latency_ms = round((time.perf_counter() - t0) * 1000)
+    record, err = logic.parse_model_output(raw)
+    body = {"raw": raw, "latency_ms": latency_ms, "mock": MOCK}
+    if err:
+        body["invalid"] = True
+        body["error"] = err
+        return jsonify(body)
+    body.update(logic.analyze(record))
+    return jsonify(body)
+
+
+@app.post("/recompute")
+def recompute():
+    return jsonify(logic.analyze((request.get_json(silent=True) or {}).get("record")))
+
+
+@app.post("/aggregate")
+def aggregate():
+    records = (request.get_json(silent=True) or {}).get("records")
+    return jsonify(logic.aggregate(records if isinstance(records, list) else []))
+
+
+@app.post("/email")
+def email():
+    return jsonify({"email": logic.draft_email((request.get_json(silent=True) or {}).get("record"))})
+
+
+@app.post("/report")
+def report():
+    data = request.get_json(silent=True) or {}
+    records = data.get("records")
+    if not isinstance(records, list) or not records:
+        return jsonify({"error": "Extract at least one company first."}), 400
+    failed = data.get("failed") if isinstance(data.get("failed"), int) else 0
+    return Response(report_pdf.build_pdf(records, failed=failed, mock=MOCK),
+                    mimetype="application/pdf", headers={
+        "Content-Disposition": "attachment; filename=fundaudit_quarterly_report.pdf"})
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "5050"))
+    print(f"FundAudit on http://127.0.0.1:{port}  {'[MOCK MODE]' if MOCK else ''}")
+    app.run(host="127.0.0.1", port=port, debug=False)
