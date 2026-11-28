@@ -159,7 +159,7 @@ def report():
     failed = data.get("failed") if isinstance(data.get("failed"), int) else 0
     return Response(report_pdf.build_pdf(records, failed=failed, mock=MOCK),
                     mimetype="application/pdf", headers={
-        "Content-Disposition": "attachment; filename=portiq_quarterly_report.pdf"})
+        "Content-Disposition": "inline; filename=portiq_quarterly_report.pdf"})
 
 
 if __name__ == "__main__":
