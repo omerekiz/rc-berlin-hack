@@ -1,35 +1,35 @@
 """PORTIQ: Institutional Quarterly Portfolio Report Generator (PDF)
-Designed to ILPA (Institutional Limited Partners Association) and European Private Wealth standards.
-Includes formal GP Memorandum, Executive Fund Snapshot, and Audited Financial Accounting Tables.
+Format: Vertical A4 (Portrait) conforming to ILPA and European Private Wealth standards.
+Engineered with a symmetrical 180mm Swiss typographic grid and unified obsidian palette.
 """
 import io
 from datetime import datetime, timezone
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import HRFlowable, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 import logic
 
-# High Finance Color Palette: Dark Obsidian, Institutional Slate, Dark Burgundy & Cool Azure
-COLOR_INK_DARK = colors.HexColor("#0F172A")
-COLOR_INK_MUTED = colors.HexColor("#475569")
-COLOR_INK_FAINT = colors.HexColor("#94A3B8")
-COLOR_BORDER = colors.HexColor("#CBD5E1")
-COLOR_BORDER_HAIRLINE = colors.HexColor("#E2E8F0")
-COLOR_SURFACE_ALT = colors.HexColor("#F8FAFC")
-COLOR_SURFACE_WHITE = colors.HexColor("#FFFFFF")
+# Unified High Finance Palette (Pure Carbon Obsidian, Cool Slate, No Navy)
+COLOR_INK_DARK = colors.HexColor("#111827")
+COLOR_INK_MUTED = colors.HexColor("#4B5563")
+COLOR_INK_FAINT = colors.HexColor("#9CA3AF")
+COLOR_BORDER = colors.HexColor("#E5E7EB")
+COLOR_BORDER_HAIRLINE = colors.HexColor("#F3F4F6")
+COLOR_TH_BG = colors.HexColor("#F9FAFB")
+COLOR_ROW_ALT = colors.HexColor("#F9FAFB")
 
-# Cold Status Tones
+# Restrained Fiduciary Status Colors
 COLOR_BURGUNDY_DARK = colors.HexColor("#881337")
 COLOR_BURGUNDY_TINT = colors.HexColor("#FFF1F2")
-COLOR_AZURE_DARK = colors.HexColor("#0369A1")
+COLOR_AZURE_DARK = colors.HexColor("#0284C7")
 COLOR_AZURE_TINT = colors.HexColor("#F0F9FF")
 COLOR_SLATE_DARK = colors.HexColor("#475467")
-COLOR_SLATE_TINT = colors.HexColor("#F8FAFC")
+COLOR_SLATE_TINT = colors.HexColor("#F9FAFB")
 
 TIER_COLORS = {
     "CRITICAL": (COLOR_BURGUNDY_DARK, COLOR_BURGUNDY_TINT),
@@ -43,7 +43,11 @@ TIER_DISPLAY_NAMES = {
     "HEALTHY": "On Track",
 }
 
-WIDTH = landscape(A4)[0] - 28 * mm  # ~269mm printable width
+# Vertical A4 Dimensions (210mm x 297mm)
+# Margins: 15mm left and right -> Exact 180mm Content Width
+PAGE_WIDTH, PAGE_HEIGHT = A4
+MARGIN = 15 * mm
+WIDTH = PAGE_WIDTH - 2 * MARGIN  # Exactly 180mm
 
 base_styles = getSampleStyleSheet()
 
@@ -51,35 +55,46 @@ STYLE_TITLE = ParagraphStyle(
     "DocTitle",
     parent=base_styles["Normal"],
     fontName="Helvetica-Bold",
-    fontSize=18,
-    leading=22,
+    fontSize=16,
+    leading=20,
     textColor=COLOR_INK_DARK,
 )
 
-STYLE_MEMO_HEADER = ParagraphStyle(
-    "MemoHeader",
+STYLE_MEMO_HEADER_LEFT = ParagraphStyle(
+    "MemoHeaderLeft",
     parent=base_styles["Normal"],
     fontName="Helvetica-Bold",
-    fontSize=8.5,
-    leading=12,
+    fontSize=8,
+    leading=11,
     textColor=COLOR_INK_MUTED,
+    alignment=0,
+)
+
+STYLE_MEMO_HEADER_RIGHT = ParagraphStyle(
+    "MemoHeaderRight",
+    parent=base_styles["Normal"],
+    fontName="Helvetica-Bold",
+    fontSize=8,
+    leading=11,
+    textColor=COLOR_INK_MUTED,
+    alignment=2,
 )
 
 STYLE_LETTER_BODY = ParagraphStyle(
     "LetterBody",
     parent=base_styles["Normal"],
     fontName="Helvetica",
-    fontSize=9.5,
-    leading=14.5,
-    textColor=colors.HexColor("#1E293B"),
+    fontSize=8.5,
+    leading=13.5,
+    textColor=colors.HexColor("#1F2937"),
 )
 
 STYLE_LETTER_SIGN = ParagraphStyle(
     "LetterSign",
     parent=base_styles["Normal"],
-    fontName="Helvetica-Oblique",
-    fontSize=9,
-    leading=14,
+    fontName="Helvetica",
+    fontSize=8.5,
+    leading=13,
     textColor=COLOR_INK_DARK,
 )
 
@@ -87,8 +102,8 @@ STYLE_H2 = ParagraphStyle(
     "SectionH2",
     parent=base_styles["Normal"],
     fontName="Helvetica-Bold",
-    fontSize=12.5,
-    leading=16,
+    fontSize=11.5,
+    leading=15,
     textColor=COLOR_INK_DARK,
 )
 
@@ -96,8 +111,8 @@ STYLE_SUBTITLE = ParagraphStyle(
     "DocSubtitle",
     parent=base_styles["Normal"],
     fontName="Helvetica",
-    fontSize=8.5,
-    leading=12,
+    fontSize=8,
+    leading=11,
     textColor=COLOR_INK_MUTED,
 )
 
@@ -106,8 +121,8 @@ STYLE_TH_LEFT = ParagraphStyle(
     "THLeft",
     parent=base_styles["Normal"],
     fontName="Helvetica-Bold",
-    fontSize=7.5,
-    leading=10,
+    fontSize=7,
+    leading=9,
     textColor=COLOR_INK_MUTED,
     alignment=0,
 )
@@ -116,8 +131,8 @@ STYLE_TH_RIGHT = ParagraphStyle(
     "THRight",
     parent=base_styles["Normal"],
     fontName="Helvetica-Bold",
-    fontSize=7.5,
-    leading=10,
+    fontSize=7,
+    leading=9,
     textColor=COLOR_INK_MUTED,
     alignment=2,
 )
@@ -127,8 +142,8 @@ STYLE_TD_LEFT = ParagraphStyle(
     "TDLeft",
     parent=base_styles["Normal"],
     fontName="Helvetica",
-    fontSize=8,
-    leading=11,
+    fontSize=7.5,
+    leading=10,
     textColor=COLOR_INK_DARK,
     alignment=0,
 )
@@ -137,8 +152,8 @@ STYLE_TD_BOLD = ParagraphStyle(
     "TDBold",
     parent=base_styles["Normal"],
     fontName="Helvetica-Bold",
-    fontSize=8,
-    leading=11,
+    fontSize=7.5,
+    leading=10,
     textColor=COLOR_INK_DARK,
     alignment=0,
 )
@@ -147,8 +162,8 @@ STYLE_TD_RIGHT = ParagraphStyle(
     "TDRight",
     parent=base_styles["Normal"],
     fontName="Helvetica",
-    fontSize=8,
-    leading=11,
+    fontSize=7.5,
+    leading=10,
     textColor=COLOR_INK_DARK,
     alignment=2,
 )
@@ -157,19 +172,19 @@ STYLE_TD_RIGHT_BOLD = ParagraphStyle(
     "TDRightBold",
     parent=base_styles["Normal"],
     fontName="Helvetica-Bold",
-    fontSize=8,
-    leading=11,
+    fontSize=7.5,
+    leading=10,
     textColor=COLOR_INK_DARK,
     alignment=2,
 )
 
-# Executive KPI Card Styles
+# Executive Snapshot Styles
 STYLE_KPI_CAT = ParagraphStyle(
     "KPICat",
     parent=base_styles["Normal"],
     fontName="Helvetica-Bold",
-    fontSize=7,
-    leading=9,
+    fontSize=6.5,
+    leading=8.5,
     textColor=COLOR_INK_MUTED,
     alignment=0,
 )
@@ -178,8 +193,8 @@ STYLE_KPI_NUM = ParagraphStyle(
     "KPINum",
     parent=base_styles["Normal"],
     fontName="Helvetica-Bold",
-    fontSize=14,
-    leading=17,
+    fontSize=12,
+    leading=15,
     textColor=COLOR_INK_DARK,
     alignment=0,
 )
@@ -188,8 +203,8 @@ STYLE_KPI_CTX = ParagraphStyle(
     "KPICtx",
     parent=base_styles["Normal"],
     fontName="Helvetica",
-    fontSize=7,
-    leading=9,
+    fontSize=6.5,
+    leading=8.5,
     textColor=COLOR_INK_FAINT,
     alignment=0,
 )
@@ -203,12 +218,8 @@ def _cap(s):
     return s[:1].upper() + s[1:]
 
 
-def _p(text, style=STYLE_TD_LEFT):
-    return Paragraph(escape(str(text)), style)
-
-
 def format_flag_human(flag):
-    """Convert developer codes (e.g. BURN_MISMATCH) into formal financial audit terms."""
+    """Convert developer codes into formal financial audit terms."""
     code = flag.get("code") or ""
     field = flag.get("field") or ""
 
@@ -234,7 +245,7 @@ def format_flag_human(flag):
 def _flags_formatted(result):
     flags = [f for f in (result.get("flags") or []) if f.get("code") != "CASHFLOW_POSITIVE"]
     if not flags:
-        return Paragraph("<font color='#94A3B8'>-</font>", STYLE_TD_LEFT)
+        return Paragraph("<font color='#9CA3AF'>-</font>", STYLE_TD_LEFT)
     items = []
     for f in flags:
         human_text = format_flag_human(f)
@@ -242,7 +253,7 @@ def _flags_formatted(result):
         if sev in ("CRITICAL", "HIGH"):
             items.append(f"<font color='#881337'><b>{escape(human_text)}</b></font>")
         elif sev == "MEDIUM":
-            items.append(f"<font color='#0369A1'>{escape(human_text)}</font>")
+            items.append(f"<font color='#0284C7'>{escape(human_text)}</font>")
         else:
             items.append(escape(human_text))
     return Paragraph(", ".join(items), STYLE_TD_LEFT)
@@ -254,7 +265,7 @@ def _runway_str(result):
     if result.get("runway_computed") is not None:
         return f"{logic.fmt(result['runway_computed'])} mo"
     stated = result["record"].get("runway_stated")
-    return "Unknown" if stated is None else f"{logic.fmt(stated)} mo (stated)"
+    return "Unknown" if stated is None else f"{logic.fmt(stated)} mo"
 
 
 def get_priority_ranking(results):
@@ -274,20 +285,21 @@ def get_priority_ranking(results):
 
 
 def build_pdf(records, failed=0, mock=False):
-    """Return institutional PDF bytes conforming strictly to European VC standards."""
+    """Return institutional PDF bytes in Vertical A4 format."""
     p = logic.aggregate(records)
     now_utc = datetime.now(timezone.utc).strftime("%d %B %Y • %H:%M UTC")
 
     story = []
 
     # ==================== PAGE 1: COVER & GP PARTNER MEMORANDUM ====================
+    # Symmetrical 180mm Memo Header Bar
     memo_top = [
         [
-            Paragraph("<b>RC BERLIN VENTURES</b> &nbsp;|&nbsp; EUROPEAN VENTURE FUND II, L.P.", STYLE_MEMO_HEADER),
-            Paragraph(f"<b>REPORTING DATE:</b> Q3 2026 &nbsp;|&nbsp; {now_utc}", ParagraphStyle("TopR", parent=STYLE_MEMO_HEADER, alignment=2)),
+            Paragraph("<b>RC BERLIN VENTURES</b> &nbsp;|&nbsp; EUROPEAN VENTURE FUND II, L.P.", STYLE_MEMO_HEADER_LEFT),
+            Paragraph(f"<b>REPORTING PERIOD:</b> Q3 2026 &nbsp;|&nbsp; {now_utc}", STYLE_MEMO_HEADER_RIGHT),
         ]
     ]
-    t_top = Table(memo_top, colWidths=[WIDTH * 0.65, WIDTH * 0.35])
+    t_top = Table(memo_top, colWidths=[115 * mm, 65 * mm])
     t_top.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
@@ -297,19 +309,19 @@ def build_pdf(records, failed=0, mock=False):
     ]))
     story.append(t_top)
     story.append(Spacer(1, 1 * mm))
-    story.append(HRFlowable(width="100%", thickness=1.5, color=COLOR_INK_DARK, spaceBefore=0, spaceAfter=3 * mm))
+    story.append(HRFlowable(width=WIDTH, thickness=1.25, color=COLOR_INK_DARK, spaceBefore=0, spaceAfter=3 * mm))
 
     story.append(Paragraph("Quarterly Portfolio Performance &amp; Capital Health Review", STYLE_TITLE))
-    story.append(Paragraph("Memorandum to the Limited Partners &nbsp;•&nbsp; ILPA Standard Attribution &amp; Capital Stewardship", STYLE_SUBTITLE))
+    story.append(Paragraph("Memorandum to the Limited Partners • ILPA Standard Attribution &amp; Capital Stewardship", STYLE_SUBTITLE))
     story.append(Spacer(1, 3.5 * mm))
 
-    # Professional ILPA-Aligned Partner Letter
+    # Executive Partner Letter
     letter_text_1 = (
         "<b>Dear Limited Partners,</b><br/><br/>"
         "We are pleased to present the Q3 2026 Portfolio Performance and Capital Health Review for RC Berlin Ventures European Fund II, L.P. "
-        "The broader European venture landscape continues to demonstrate a clear flight to capital efficiency, with institutional "
+        "The broader European venture landscape continues to demonstrate a decisive flight to capital efficiency, with institutional "
         "investors prioritizing disciplined unit economics over unhedged growth. Against an extended enterprise procurement cycle across "
-        "Northern Europe and the DACH region, our portfolio companies have demonstrated robust capital stewardship and operational resilience."
+        "Northern Europe and the DACH region, our portfolio companies have demonstrated commendable capital stewardship and operational resilience."
     )
     story.append(Paragraph(letter_text_1, STYLE_LETTER_BODY))
     story.append(Spacer(1, 2.5 * mm))
@@ -340,26 +352,27 @@ def build_pdf(records, failed=0, mock=False):
     story.append(Paragraph(letter_text_3, STYLE_LETTER_BODY))
     story.append(Spacer(1, 3.5 * mm))
 
-    sign_text = "Respectfully submitted on behalf of the General Partnership,<br/><b>The Investment &amp; Portfolio Committee</b> &nbsp;•&nbsp; RC Berlin Ventures (Berlin • London • Zürich)"
+    sign_text = "Respectfully submitted on behalf of the General Partnership,<br/><b>The Investment &amp; Portfolio Committee</b> • RC Berlin Ventures (Berlin • London • Zürich)"
     story.append(Paragraph(sign_text, STYLE_LETTER_SIGN))
-    story.append(Spacer(1, 4 * mm))
+    story.append(Spacer(1, 4.5 * mm))
 
     # ==================== EXECUTIVE FUND PERFORMANCE SNAPSHOT ====================
+    # Exact 180mm Width (5 Columns x 36mm)
     t = p["totals"]
     kpi_cols = [
-        ("AGGREGATE PORTFOLIO ARR", f"${total_arr_str}", f"{t['arr']['count']} of {p['count']} portcos reporting"),
-        ("NET MONTHLY CASH BURN", f"${total_burn_str}/mo", f"{t['net_burn']['count']} companies actively burning"),
-        ("LIQUID CASH RESERVES", f"${total_cash_str}", f"{t['cash']['count']} bank balances verified"),
-        ("MEDIAN HARD RUNWAY", f"{median_rw_str} Months", "Audited operational runway"),
-        ("PORTFOLIO HEALTH", f"{p['triage_counts']['HEALTHY']} Stable / {crit_count} Critical", "Capital health distribution"),
+        ("PORTFOLIO ARR", f"${total_arr_str}", f"{t['arr']['count']} of {p['count']} reporting"),
+        ("NET CASH BURN", f"${total_burn_str}/mo", f"{t['net_burn']['count']} portcos burning"),
+        ("LIQUID RESERVES", f"${total_cash_str}", f"{t['cash']['count']} cash verified"),
+        ("MEDIAN RUNWAY", f"{median_rw_str} Mo", "Audited hard runway"),
+        ("CAPITAL HEALTH", f"{p['triage_counts']['HEALTHY']} Stable / {crit_count} Crit", "Triage distribution"),
     ]
 
-    col_w = WIDTH / 5.0
+    col_w = WIDTH / 5.0  # Exactly 36mm each
     snapshot_cells = []
     for lbl, val, note in kpi_cols:
         cell_content = [
             Paragraph(escape(lbl), STYLE_KPI_CAT),
-            Spacer(1, 1.5 * mm),
+            Spacer(1, 1 * mm),
             Paragraph(escape(val), STYLE_KPI_NUM),
             Spacer(1, 1 * mm),
             Paragraph(escape(note), STYLE_KPI_CTX),
@@ -368,13 +381,13 @@ def build_pdf(records, failed=0, mock=False):
 
     snapshot_table = Table([snapshot_cells], colWidths=[col_w] * 5)
     snapshot_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), COLOR_SURFACE_ALT),
-        ("BOX", (0, 0), (-1, -1), 1.25, COLOR_INK_DARK),
-        ("INNERGRID", (0, 0), (-1, -1), 0.5, COLOR_BORDER_HAIRLINE),
-        ("TOPPADDING", (0, 0), (-1, -1), 8),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-        ("LEFTPADDING", (0, 0), (-1, -1), 8),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("BACKGROUND", (0, 0), (-1, -1), COLOR_TH_BG),
+        ("BOX", (0, 0), (-1, -1), 1, COLOR_INK_DARK),
+        ("INNERGRID", (0, 0), (-1, -1), 0.5, COLOR_BORDER),
+        ("TOPPADDING", (0, 0), (-1, -1), 6),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+        ("LEFTPADDING", (0, 0), (-1, -1), 6),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 6),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
     ]))
     story.append(snapshot_table)
@@ -390,29 +403,30 @@ def build_pdf(records, failed=0, mock=False):
     priority_order = get_priority_ranking(p["results"])
     ranked = [p["results"][i] for i in priority_order]
 
-    # Clean Financial Accounting Headers (Right-aligned numbers, NO 'Priority' label)
+    # Clean Financial Accounting Headers (Right-aligned monetary values)
     table1_headers = [
         Paragraph("#", STYLE_TH_LEFT),
         Paragraph("PORTFOLIO COMPANY", STYLE_TH_LEFT),
-        Paragraph("CONTRACTED ARR", STYLE_TH_RIGHT),
-        Paragraph("NET BURN / MO", STYLE_TH_RIGHT),
-        Paragraph("CASH IN BANK", STYLE_TH_RIGHT),
-        Paragraph("HARD RUNWAY", STYLE_TH_RIGHT),
-        Paragraph("FIDUCIARY STATUS", STYLE_TH_LEFT),
-        Paragraph("AUDIT &amp; GOVERNANCE OBSERVATIONS", STYLE_TH_LEFT),
+        Paragraph("ARR", STYLE_TH_RIGHT),
+        Paragraph("NET BURN", STYLE_TH_RIGHT),
+        Paragraph("CASH", STYLE_TH_RIGHT),
+        Paragraph("RUNWAY", STYLE_TH_RIGHT),
+        Paragraph("STATUS", STYLE_TH_LEFT),
+        Paragraph("AUDIT OBSERVATIONS", STYLE_TH_LEFT),
     ]
 
-    table1_widths = [10 * mm, 48 * mm, 28 * mm, 28 * mm, 28 * mm, 26 * mm, 30 * mm, 71 * mm]
+    # Exact 180mm Width Split: 8 + 37 + 21 + 21 + 21 + 17 + 22 + 33 = 180mm
+    table1_widths = [8 * mm, 37 * mm, 21 * mm, 21 * mm, 21 * mm, 17 * mm, 22 * mm, 33 * mm]
     table1_rows = []
     t1_styles = [
-        ("LINEABOVE", (0, 0), (-1, 0), 1.25, COLOR_INK_DARK),
-        ("LINEBELOW", (0, 0), (-1, 0), 0.75, COLOR_INK_DARK),
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F1F5F9")),
+        ("LINEABOVE", (0, 0), (-1, 0), 1, COLOR_INK_DARK),
+        ("LINEBELOW", (0, 0), (-1, 0), 0.5, COLOR_INK_DARK),
+        ("BACKGROUND", (0, 0), (-1, 0), COLOR_TH_BG),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-        ("LEFTPADDING", (0, 0), (-1, -1), 5),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("LEFTPADDING", (0, 0), (-1, -1), 3),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 3),
     ]
 
     for n, a in enumerate(ranked, 1):
@@ -431,7 +445,7 @@ def build_pdf(records, failed=0, mock=False):
         if is_crit:
             status_p = Paragraph(f"<font color='#881337'><b>{escape(status_str)}</b></font>", STYLE_TD_LEFT)
         elif triage == "NEEDS_MONITORING":
-            status_p = Paragraph(f"<font color='#0369A1'>{escape(status_str)}</font>", STYLE_TD_LEFT)
+            status_p = Paragraph(f"<font color='#0284C7'>{escape(status_str)}</font>", STYLE_TD_LEFT)
         else:
             status_p = Paragraph(f"<font color='#475467'>{escape(status_str)}</font>", STYLE_TD_LEFT)
 
@@ -439,15 +453,15 @@ def build_pdf(records, failed=0, mock=False):
 
         # Alternating subtle row color
         if row_idx % 2 == 0:
-            t1_styles.append(("BACKGROUND", (0, row_idx), (-1, row_idx), COLOR_SURFACE_ALT))
+            t1_styles.append(("BACKGROUND", (0, row_idx), (-1, row_idx), COLOR_ROW_ALT))
 
         # Thin hairline divider between rows
         t1_styles.append(("LINEBELOW", (0, row_idx), (-1, row_idx), 0.25, COLOR_BORDER_HAIRLINE))
 
         # Critical row highlight: dark burgundy left indicator bar
         if is_crit:
-            t1_styles.append(("LINEBEFORE", (0, row_idx), (0, row_idx), 3.5, COLOR_BURGUNDY_DARK))
-            t1_styles.append(("BACKGROUND", (0, row_idx), (-1, row_idx), colors.HexColor("#FFFBFB")))
+            t1_styles.append(("LINEBEFORE", (0, row_idx), (0, row_idx), 3, COLOR_BURGUNDY_DARK))
+            t1_styles.append(("BACKGROUND", (0, row_idx), (-1, row_idx), colors.HexColor("#FFFDFD")))
 
         table1_rows.append([
             Paragraph(f"{n}", STYLE_TD_LEFT),
@@ -461,7 +475,7 @@ def build_pdf(records, failed=0, mock=False):
         ])
 
     # Bottom table rule
-    t1_styles.append(("LINEBELOW", (0, len(table1_rows)), (-1, len(table1_rows)), 1.25, COLOR_INK_DARK))
+    t1_styles.append(("LINEBELOW", (0, len(table1_rows)), (-1, len(table1_rows)), 1, COLOR_INK_DARK))
 
     t1_final = Table([table1_headers] + table1_rows, colWidths=table1_widths, repeatRows=1)
     t1_final.setStyle(TableStyle(t1_styles))
@@ -473,31 +487,32 @@ def build_pdf(records, failed=0, mock=False):
     if asks:
         t2_headers = [
             Paragraph("PORTFOLIO COMPANY", STYLE_TH_LEFT),
-            Paragraph("STRATEGIC REQUEST &amp; SYNDICATE CO-INVESTMENT REQUIREMENT", STYLE_TH_LEFT),
+            Paragraph("STRATEGIC REQUEST &amp; SYNDICATE CO-INVESTMENT OPPORTUNITY", STYLE_TH_LEFT),
         ]
-        t2_widths = [50 * mm, 219 * mm]
+        # Exact 180mm Width: 45mm + 135mm = 180mm
+        t2_widths = [45 * mm, 135 * mm]
         t2_rows = []
         t2_styles = [
-            ("LINEABOVE", (0, 0), (-1, 0), 1.25, COLOR_INK_DARK),
-            ("LINEBELOW", (0, 0), (-1, 0), 0.75, COLOR_INK_DARK),
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F1F5F9")),
+            ("LINEABOVE", (0, 0), (-1, 0), 1, COLOR_INK_DARK),
+            ("LINEBELOW", (0, 0), (-1, 0), 0.5, COLOR_INK_DARK),
+            ("BACKGROUND", (0, 0), (-1, 0), COLOR_TH_BG),
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("TOPPADDING", (0, 0), (-1, -1), 4.5),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
-            ("LEFTPADDING", (0, 0), (-1, -1), 5),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("LEFTPADDING", (0, 0), (-1, -1), 3),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 3),
         ]
 
         for idx, (co, req) in enumerate(asks, 1):
             if idx % 2 == 0:
-                t2_styles.append(("BACKGROUND", (0, idx), (-1, idx), COLOR_SURFACE_ALT))
+                t2_styles.append(("BACKGROUND", (0, idx), (-1, idx), COLOR_ROW_ALT))
             t2_styles.append(("LINEBELOW", (0, idx), (-1, idx), 0.25, COLOR_BORDER_HAIRLINE))
             t2_rows.append([
                 Paragraph(f"<b>{escape(co)}</b>", STYLE_TD_BOLD),
                 Paragraph(_cap(escape(req)), STYLE_TD_LEFT),
             ])
 
-        t2_styles.append(("LINEBELOW", (0, len(t2_rows)), (-1, len(t2_rows)), 1.25, COLOR_INK_DARK))
+        t2_styles.append(("LINEBELOW", (0, len(t2_rows)), (-1, len(t2_rows)), 1, COLOR_INK_DARK))
 
         t2_final = Table([t2_headers] + t2_rows, colWidths=t2_widths, repeatRows=1)
         t2_final.setStyle(TableStyle(t2_styles))
@@ -509,7 +524,7 @@ def build_pdf(records, failed=0, mock=False):
             t2_final,
         ]))
 
-    # Footer Notice
+    # Symmetrical Footer Notice (Exact 180mm)
     story.append(Spacer(1, 4 * mm))
     footer_text = (
         "CONFIDENTIALITY NOTICE: This document contains proprietary portfolio intelligence intended exclusively for registered Limited Partners of RC Berlin Ventures European Fund II. "
@@ -517,16 +532,16 @@ def build_pdf(records, failed=0, mock=False):
     )
     story.append(Paragraph(footer_text, STYLE_SUBTITLE))
 
-    # Compile Document
+    # Compile Vertical A4 Document (210mm x 297mm)
     out = io.BytesIO()
     doc = SimpleDocTemplate(
         out,
-        pagesize=landscape(A4),
+        pagesize=A4,
         title="RC Berlin Ventures Quarterly Investment Performance Report",
-        leftMargin=14 * mm,
-        rightMargin=14 * mm,
-        topMargin=12 * mm,
-        bottomMargin=12 * mm,
+        leftMargin=MARGIN,
+        rightMargin=MARGIN,
+        topMargin=14 * mm,
+        bottomMargin=14 * mm,
     )
     doc.build(story)
     return out.getvalue()
