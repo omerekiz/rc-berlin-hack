@@ -812,8 +812,6 @@
 <header>
   <div class="brand-seal">RC</div>
   <div class="brand-name">PORTIQ</div>
-  <div class="header-divider"></div>
-  <div class="compliance-tag">RC Berlin Ventures • On-Premise SLM • GDPR Art. 28 Compliant</div>
 
   <span class="spacer"></span>
 
@@ -844,16 +842,11 @@
         </svg>
       </div>
       <div class="drop-title">Drag &amp; drop founder updates or folder here</div>
-      <div class="drop-subtitle">
-        Drop the <code>Q3_Portfolio_Founder_Updates</code> folder from your Desktop
-      </div>
 
-      <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
       <input type="file" id="fileInput" multiple hidden>
 
-      <div style="margin-top:24px; display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap;">
-        <button type="button" id="browseFolderBtn">Browse Folder</button>
-        <button type="button" id="browseFilesBtn">Select Files</button>
+      <div style="margin-top:20px; display:flex; justify-content:center; align-items:center;">
+        <button type="button" id="browseFilesBtn">Browse Files</button>
       </div>
     </div>
 
@@ -1127,13 +1120,7 @@ dropArea.addEventListener("drop", async e => {
   }
 });
 
-$("browseFolderBtn").onclick = () => $("folderInput").click();
 $("browseFilesBtn").onclick = () => $("fileInput").click();
-
-$("folderInput").onchange = async e => {
-  const files = Array.from(e.target.files);
-  if (files.length) await processUploadedFiles(files);
-};
 
 $("fileInput").onchange = async e => {
   const files = Array.from(e.target.files);
