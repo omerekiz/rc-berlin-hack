@@ -1171,10 +1171,26 @@ async function showPortfolio() {
   // Two Column Section
   html += `<div class="lower-grid">`;
   
-  // Left: Audit Flags Across Portfolio (Clickable Interactive Filters)
+  // Left: Audit Flags Across Portfolio (Sorted by order of importance / severity)
+  const FLAG_SEVERITY_ORDER = {
+    "MISSING: cash": 0,         // Most critical: liquidity unknown
+    "RUNWAY_MISMATCH": 1,       // High critical: misleading runway claims
+    "BURN_MISMATCH": 2,         // Accounting variance
+    "MISSING: runway_stated": 3,
+    "MISSING: arr": 4,
+    "MISSING: mrr": 5,
+    "MISSING: gross_burn": 6,
+  };
+  const getFlagPriority = code => FLAG_SEVERITY_ORDER[code] !== undefined ? FLAG_SEVERITY_ORDER[code] : 10;
+
   const flagNames = Object.entries(p.flag_counts)
     .filter(([rawCode]) => !rawCode.includes("CASHFLOW_POSITIVE"))
-    .sort((a, b) => b[1] - a[1]);
+    .sort((a, b) => {
+      const pA = getFlagPriority(a[0]);
+      const pB = getFlagPriority(b[0]);
+      if (pA !== pB) return pA - pB; // Most important first
+      return b[1] - a[1];           // Then by count
+    });
   html += `
     <div class="box-card">
       <h3>Portfolio Compliance &amp; Audit Flags</h3>
