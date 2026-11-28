@@ -1176,9 +1176,17 @@ async function getFilesFromDataTransfer(dataTransfer) {
 }
 
 async function processUploadedFiles(files) {
-  // Allow all readable non-system files
-  const validFiles = files.filter(f => !f.name.startsWith(".") && !f.name.startsWith("~") && f.size > 0);
+  // Instantly show loading spinner for immediate user feedback
+  $("dropzoneView").hidden = true;
+  $("loading").hidden = false;
+  $("portfolio").hidden = true;
+  $("card").hidden = true;
+  $("loadingMsg").textContent = `Reading ${files.length} portfolio update file${files.length === 1 ? "" : "s"}...`;
+
+  const validFiles = files.filter(f => !f.name.startsWith(".") && !f.name.startsWith("~"));
   if (!validFiles.length) {
+    $("loading").hidden = true;
+    $("dropzoneView").hidden = false;
     banner("No readable update files selected.");
     return;
   }
@@ -1186,12 +1194,18 @@ async function processUploadedFiles(files) {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
     reader.onerror = () => resolve(null);
-    reader.readAsText(f);
+    try {
+      reader.readAsText(f);
+    } catch (e) {
+      resolve(null);
+    }
   }));
   const texts = (await Promise.all(readPromises)).filter(t => t && typeof t === "string" && t.trim().length > 0);
   if (texts.length) {
     await runExtraction(texts);
   } else {
+    $("loading").hidden = true;
+    $("dropzoneView").hidden = false;
     banner("Could not read text content from selected file(s).");
   }
 }
@@ -1201,16 +1215,20 @@ let busy = false;
 // The input panel is on screen only before the first audit, or after "Add Updates".
 function showInput(open) {
   $("dropzoneView").hidden = !open;
-  $("addBtn").hidden = items.length === 0;
-  $("addBtn").textContent = open ? "Close" : "Add Updates";
+  if ($("addBtn")) {
+    $("addBtn").hidden = items.length === 0;
+    $("addBtn").textContent = open ? "Close" : "Add Updates";
+  }
 }
 
-$("addBtn").onclick = async () => {
-  if (!$("dropzoneView").hidden) { showInput(false); return; }
-  if ($("portfolio").hidden) await showPortfolio();
-  showInput(true);
-  window.scrollTo(0, 0);
-};
+if ($("addBtn")) {
+  $("addBtn").onclick = async () => {
+    if (!$("dropzoneView").hidden) { showInput(false); return; }
+    if ($("portfolio").hidden) await showPortfolio();
+    showInput(true);
+    window.scrollTo(0, 0);
+  };
+}
 
 // ARR graph, drawn from ClickHouse history so it survives a page refresh.
 let arrData = null, arrRequest = 0;
@@ -1223,61 +1241,63 @@ async function loadArr() {
   catch (e) { d = { error: "Could not reach the app server." }; }
   if (mine !== arrRequest) return;
   arrData = d;
-  $("arrPanel").hidden = !$("card").hidden;
+  if ($("arrPanel") && $("card")) $("arrPanel").hidden = !$("card").hidden;
   drawArr();
 }
 
 function drawArr() {
-  const d = arrData;
-  if (!d || $("arrPanel").hidden) return;
-  const empty = d.error || !d.points.length;
-  $("arrTotal").textContent = empty ? "" : fmt(d.points[d.points.length - 1].total);
-  $("arrCoverage").textContent = empty ? "" : `${d.with_arr} of ${d.companies} saved companies have ARR`;
-  $("arrTableWrap").hidden = !!empty;
-  $("arrNote").textContent = d.error ? "" :
-    `From ${d.target === "local" ? "ClickHouse on this computer" : "ClickHouse Cloud"}. Amounts as stated (EUR in the demo), not converted. Shows the order reports arrived, not company growth.`;
-  if (empty) {
-    $("arrChart").innerHTML = `<div style="font-size:13px; color:var(--ink-muted); padding:12px 0;">${d.error ? esc(d.error) : "No ARR saved yet. Add a report to start the graph."}</div>`;
-    return;
+  try {
+    const d = arrData;
+    if (!d || !$("arrPanel") || $("arrPanel").hidden) return;
+    const empty = Boolean(d.error || !d.points || !Array.isArray(d.points) || !d.points.length);
+    if (empty) {
+      if ($("arrTotal")) $("arrTotal").textContent = "";
+      if ($("arrCoverage")) $("arrCoverage").textContent = "";
+      if ($("arrTableWrap")) $("arrTableWrap").hidden = true;
+      if ($("arrChart")) $("arrChart").innerHTML = `<div style="font-size:12px; color:var(--ink-muted); padding:8px 0;">No ARR history stored yet.</div>`;
+      return;
+    }
+    const pts = d.points, W = Math.max($("arrChart").clientWidth, 300), H = 240;
+    const L = 56, R = 64, T = 16, B = 30;
+    const peak = Math.max(...pts.map(p => p.total), 1);
+    const mag = 10 ** Math.floor(Math.log10(peak / 4));
+    const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(v => v * 4 >= peak) || 1;
+    const x = i => pts.length === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (pts.length - 1);
+    const y = v => T + (H - T - B) * (1 - v / (step * 4));
+    const grid = [0, 1, 2, 3, 4].map(k => `<line x1="${L}" x2="${W - R}" y1="${y(k * step)}" y2="${y(k * step)}" stroke="#E5E7EB"/>
+      <text x="${L - 8}" y="${y(k * step) + 4}" text-anchor="end" font-size="11" fill="#6B7280">${compactNum(k * step)}</text>`).join("");
+    const path = pts.map((p, i) => i ? `H${x(i)}V${y(p.total)}` : `M${x(0)},${y(p.total)}`).join("");
+    const room = (W - L - R) / Math.max(pts.length - 1, 1);
+    const labels = pts.map((p, i) => {
+      if (room < 90 && i !== 0 && i !== pts.length - 1) return "";
+      const name = p.company.length > 14 ? p.company.slice(0, 13) + "…" : p.company;
+      return `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6B7280">${esc(name)}</text>`;
+    }).join("");
+    const last = pts.length - 1;
+    const dots = pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.total)}" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"/>
+      <circle class="arr-hit" data-i="${i}" cx="${x(i)}" cy="${y(p.total)}" r="14" fill="transparent" tabindex="0" aria-label="${esc(p.company)}: total ${fmt(p.total)}"/>`).join("");
+    $("arrChart").innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Portfolio ARR as reports arrive">
+      ${grid}<path d="${path}" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>${labels}${dots}
+      <text x="${x(last) + 10}" y="${y(pts[last].total) + 4}" font-size="12" font-weight="700" fill="#111827">${compactNum(pts[last].total)}</text></svg>
+      <div id="arrTip" hidden style="position:absolute; pointer-events:none; background:#111827; color:#fff; border-radius:6px; padding:6px 10px; font-size:12px; white-space:nowrap; transform:translate(-50%,-115%);"></div>`;
+    const signed = v => (v > 0 ? "+" : "") + fmt(v);
+    $("arrChart").querySelectorAll(".arr-hit").forEach(dot => {
+      const show = () => {
+        const i = Number(dot.dataset.i), p = pts[i], tip = $("arrTip");
+        tip.innerHTML = `<b>${esc(p.company)}</b><br>${signed(p.change)} → total ${fmt(p.total)}`;
+        tip.hidden = false;
+        const scale = $("arrChart").clientWidth / W, half = tip.offsetWidth / 2;
+        tip.style.left = Math.min(Math.max(x(i) * scale, half), $("arrChart").clientWidth - half) + "px";
+        tip.style.top = y(p.total) * scale + "px";
+      };
+      const hide = () => { $("arrTip").hidden = true; };
+      dot.onmouseenter = show; dot.onfocus = show; dot.onmouseleave = hide; dot.onblur = hide;
+    });
+    $("arrTable").innerHTML = `<tr><th style="text-align:left">Report</th><th style="text-align:right">Change</th><th style="text-align:right">Total ARR</th></tr>` +
+      pts.map((p, i) => `<tr><td>${i + 1}. ${esc(p.company)}</td><td style="text-align:right">${signed(p.change)}</td><td style="text-align:right">${fmt(p.total)}</td></tr>`).join("");
+  } catch (err) {
+    console.warn("ARR graph render skipped:", err);
   }
-  const pts = d.points, W = Math.max($("arrChart").clientWidth, 300), H = 240;
-  const L = 56, R = 64, T = 16, B = 30;
-  const peak = Math.max(...pts.map(p => p.total), 1);
-  const mag = 10 ** Math.floor(Math.log10(peak / 4));
-  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(v => v * 4 >= peak);
-  const x = i => pts.length === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (pts.length - 1);
-  const y = v => T + (H - T - B) * (1 - v / (step * 4));
-  const grid = [0, 1, 2, 3, 4].map(k => `<line x1="${L}" x2="${W - R}" y1="${y(k * step)}" y2="${y(k * step)}" stroke="#E5E7EB"/>
-    <text x="${L - 8}" y="${y(k * step) + 4}" text-anchor="end" font-size="11" fill="#6B7280">${compactNum(k * step)}</text>`).join("");
-  const path = pts.map((p, i) => i ? `H${x(i)}V${y(p.total)}` : `M${x(0)},${y(p.total)}`).join("");
-  const room = (W - L - R) / Math.max(pts.length - 1, 1);
-  const labels = pts.map((p, i) => {
-    if (room < 90 && i !== 0 && i !== pts.length - 1) return "";
-    const name = p.company.length > 14 ? p.company.slice(0, 13) + "…" : p.company;
-    return `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6B7280">${esc(name)}</text>`;
-  }).join("");
-  const last = pts.length - 1;
-  const dots = pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.total)}" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"/>
-    <circle class="arr-hit" data-i="${i}" cx="${x(i)}" cy="${y(p.total)}" r="14" fill="transparent" tabindex="0" aria-label="${esc(p.company)}: total ${fmt(p.total)}"/>`).join("");
-  $("arrChart").innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Portfolio ARR as reports arrive">
-    ${grid}<path d="${path}" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>${labels}${dots}
-    <text x="${x(last) + 10}" y="${y(pts[last].total) + 4}" font-size="12" font-weight="700" fill="#111827">${compactNum(pts[last].total)}</text></svg>
-    <div id="arrTip" hidden style="position:absolute; pointer-events:none; background:#111827; color:#fff; border-radius:6px; padding:6px 10px; font-size:12px; white-space:nowrap; transform:translate(-50%,-115%);"></div>`;
-  const signed = v => (v > 0 ? "+" : "") + fmt(v);
-  $("arrChart").querySelectorAll(".arr-hit").forEach(dot => {
-    const show = () => {
-      const i = Number(dot.dataset.i), p = pts[i], tip = $("arrTip");
-      tip.innerHTML = `<b>${esc(p.company)}</b><br>${signed(p.change)} → total ${fmt(p.total)}`;
-      tip.hidden = false;
-      const scale = $("arrChart").clientWidth / W, half = tip.offsetWidth / 2;
-      tip.style.left = Math.min(Math.max(x(i) * scale, half), $("arrChart").clientWidth - half) + "px";
-      tip.style.top = y(p.total) * scale + "px";
-    };
-    const hide = () => { $("arrTip").hidden = true; };
-    dot.onmouseenter = show; dot.onfocus = show; dot.onmouseleave = hide; dot.onblur = hide;
-  });
-  $("arrTable").innerHTML = `<tr><th style="text-align:left">Report</th><th style="text-align:right">Change</th><th style="text-align:right">Total ARR</th></tr>` +
-    pts.map((p, i) => `<tr><td>${i + 1}. ${esc(p.company)}</td><td style="text-align:right">${signed(p.change)}</td><td style="text-align:right">${fmt(p.total)}</td></tr>`).join("");
 }
 window.addEventListener("resize", drawArr);
 window.addEventListener("DOMContentLoaded", loadArr);
@@ -1387,10 +1407,14 @@ const TIERS = [["CRITICAL", "Critical Attention"], ["NEEDS_MONITORING", "Monitor
 
 async function showPortfolio() {
   state = null;
-  state = null;
-  showInput(items.length === 0);
-  $("arrPanel").hidden = !arrData;
-  drawArr();
+  $("loading").hidden = true;
+  $("dropzoneView").hidden = true;
+  if ($("addBtn")) {
+    $("addBtn").hidden = items.length === 0;
+    $("addBtn").textContent = "Add Updates";
+  }
+  if ($("arrPanel")) $("arrPanel").hidden = !arrData;
+  try { drawArr(); } catch (err) {}
   banner("");
   const good = items.filter(x => x.ok), failed = items.filter(x => !x.ok);
   const p = await api("/aggregate", { records: good.map(x => x.record) });
