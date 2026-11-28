@@ -64,7 +64,7 @@
       <g transform="translate(16, 16)">
         <text x="0" y="14" class="email-meta">FROM: <tspan fill="#E2E8F0">alex@nexusrobotics.ai</tspan></text>
         <text x="0" y="32" class="email-meta">DATE: <tspan fill="#E2E8F0">October 28, 2026</tspan></text>
-        <text x="0" y="50" class="email-meta">SUBJ: <tspan fill="#E2E8F0">Nexus Robotics - Oct Update & Runway</tspan></text>
+        <text x="0" y="50" class="email-meta">SUBJ: <tspan fill="#E2E8F0">Nexus Robotics - Oct Update &amp; Runway</tspan></text>
         <line x1="0" y1="62" x2="380" y2="62" stroke="#1E293B" />
       </g>
 
@@ -171,7 +171,7 @@
       <text x="36" y="33" class="code-font" fill="#FDE68A" font-size="10.5">Founder claimed 10 mos based on uncommitted grant. Hard cash runs out in 5.0 mos.</text>
     </g>
 
-    <!-- Highlights & Lowlights Two-Column -->
+    <!-- Highlights &amp; Lowlights Two-Column -->
     <g transform="translate(24, 180)">
       <!-- Highlights -->
       <rect x="0" y="0" width="220" height="90" rx="8" fill="#111827" stroke="#1F2937" />

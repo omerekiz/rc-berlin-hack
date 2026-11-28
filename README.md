@@ -5,7 +5,7 @@
 
 ---
 
-![FundAudit End-to-End Architecture](docs/workflow.svg)
+![FundAudit End-to-End Architecture](docs/workflow.png)
 
 ---
 
@@ -88,7 +88,7 @@ A generic base model or simple keyword search fails catastrophically on this tas
 
 ## 📋 Concrete Input & Output Specification
 
-![FundAudit Input to Output Transformation](docs/input_output_example.svg)
+![FundAudit Input to Output Transformation](docs/input_output_example.png)
 
 ### Input (Raw, Unstructured Founder Update):
 ```text
