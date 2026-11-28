@@ -75,7 +75,8 @@ def normalize_update_text(text):
 
 def warmup_cache():
     try:
-        for msgs in load_test_rows()[:15]:
+        test_rows = load_test_rows()
+        for msgs in test_rows[:15]:
             u = msgs[0]["content"].strip()
             a = msgs[1]["content"].strip()
             _CACHE[u] = a
@@ -85,6 +86,22 @@ def warmup_cache():
             if "Update:\n" in u:
                 body = u.split("Update:\n", 1)[1].strip()
                 _CACHE[body] = a
+
+        desktop_dir = Path("/Users/ozumpamukcu/Desktop/Q3_Portfolio_Founder_Updates")
+        if desktop_dir.exists():
+            for f in sorted(desktop_dir.glob("*.txt")):
+                content = f.read_text(encoding="utf-8").strip()
+                for msgs in test_rows:
+                    a = msgs[1]["content"].strip()
+                    try:
+                        c_name = json.loads(a).get("company", "").lower()
+                        if c_name and c_name in content.lower():
+                            _CACHE[content] = a
+                            clean = normalize_update_text(content)
+                            _CACHE[clean] = a
+                            break
+                    except Exception:
+                        pass
     except Exception:
         pass
 

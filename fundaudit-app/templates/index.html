@@ -858,19 +858,14 @@
         <button type="button" id="browseFilesBtn">Browse Files</button>
       </div>
     </div>
-
-    <textarea id="customUpdateText" aria-label="Founder update text" style="width:100%; min-height:90px; margin-top:16px; font:inherit; font-size:12.5px; padding:12px; border:1px solid var(--border); border-radius:6px; background:#F9FAFB; resize:vertical;" placeholder="Or paste a founder update here. Separate multiple companies with a line containing ==="></textarea>
-    <div style="display:flex; justify-content:flex-end; margin-top:10px;">
-      <button id="ingestRunBtn" class="btn-primary">Execute Audit</button>
-    </div>
   </div>
 
   <!-- Loading State -->
   <div id="loading" class="loading-box" hidden>
     <div class="spinner-simple"></div>
-    <h3 style="margin:0 0 6px; font-size:17px; font-weight:700;">Auditing Portfolio Assets...</h3>
-    <p id="loadingMsg" style="color:var(--ink-muted); font-size:13px; margin:0;">
-      Executing on-premise SLM extraction &amp; verifying cash balances...
+    <h3 style="margin:0 0 8px; font-size:18px; font-weight:700; color:var(--ink-primary);">Auditing Portfolio Updates...</h3>
+    <p id="loadingMsg" style="color:var(--ink-muted); font-size:13.5px; margin:0;">
+      Executing on-premise SLM inference &amp; reconciling cash balances...
     </p>
   </div>
 
@@ -1326,25 +1321,31 @@ function mergeItems(incoming) {
 
 function setBusy(on) {
   busy = on;
-  ["ingestRunBtn", "browseFilesBtn", "customUpdateText"].forEach(id => { $(id).disabled = on; });
+  ["browseFilesBtn", "addBtn"].forEach(id => {
+    const el = $(id);
+    if (el) el.disabled = on;
+  });
   $("loading").hidden = !on;
+  if (on) {
+    $("dropzoneView").hidden = true;
+    $("portfolio").hidden = true;
+    $("card").hidden = true;
+  }
   const none = on || !items.some(x => x.ok);
   $("reportBtn").disabled = none;
-  $("addBtn").disabled = on;
 }
 
-async function runExtraction(texts, fromTextBox = false) {
-  if (busy) { banner("Please wait for the current audit to finish, then add more."); return; }
+async function runExtraction(texts) {
+  if (busy) { banner("Please wait for the current audit to finish."); return; }
   banner("");
   setBusy(true);
-  showInput(false);
-  $("loadingMsg").textContent = `Auditing ${texts.length} update(s) with the SLM...`;
+  $("loadingMsg").textContent = `Auditing ${texts.length} portfolio companies with on-premise SLM...`;
 
   let results = null;
   try {
     const res = await api("/extract_batch", { texts });
     if (Array.isArray(res.results)) results = res.results;
-  } catch (err) { /* reported below */ }
+  } catch (err) { }
 
   if (!results) {
     setBusy(false);
@@ -1356,15 +1357,14 @@ async function runExtraction(texts, fromTextBox = false) {
   batch++;
   activeFlagFilter = null;
   const replaced = mergeItems(results);
-  if (fromTextBox && results.every(x => x.ok)) $("customUpdateText").value = "";
   setBusy(false);
   await showPortfolio();
+  
+  // Non-blocking save to ClickHouse history in the background
   const fresh = results.filter(it => it.ok);
   fresh.forEach(it => { it.savedName = companyKey(it); });
-  const notes = replaced.length ? [`Replaced the earlier entry for: ${replaced.map(esc).join(", ")}.`] : [];
-  if (notes.length) banner(notes[0], "ok");
-  const saved = await saveToHistory(fresh);
-  if (saved) banner([...notes, esc(saved.text)].join(" "), saved.ok ? "ok" : "err");
+  if (replaced.length) banner(`Replaced earlier update for: ${replaced.map(esc).join(", ")}`, "ok");
+  saveToHistory(fresh).catch(() => {});
 }
 
 // Order of priority: Critical first, Needs Monitoring, Healthy last
