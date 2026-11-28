@@ -5,6 +5,10 @@
 
 ---
 
+![FundAudit End-to-End Architecture](docs/workflow.svg)
+
+---
+
 ## 🎯 Executive Summary & The Problem
 
 Every quarter, venture capital funds face an operational nightmare:

@@ -1,0 +1,303 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B0F19" />
+      <stop offset="50%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#090D16" />
+    </linearGradient>
+
+    <!-- Card Gradients -->
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0.9" />
+    </linearGradient>
+    <linearGradient id="highlightCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E1B4B" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#312E81" stop-opacity="0.6" />
+    </linearGradient>
+
+    <!-- Accent Gradients -->
+    <linearGradient id="blueGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#818CF8" />
+    </linearGradient>
+    <linearGradient id="greenGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
+    <linearGradient id="amberGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#FBBF24" />
+    </linearGradient>
+
+    <!-- Drop Shadow Filter -->
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.5" />
+    </filter>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <style>
+    .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 26px; font-weight: 700; fill: #F8FAFC; }
+    .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; font-weight: 400; fill: #94A3B8; }
+    .step-num { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; font-weight: 700; fill: #38BDF8; letter-spacing: 1px; }
+    .card-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 16px; font-weight: 700; fill: #F1F5F9; }
+    .card-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 400; fill: #94A3B8; line-height: 1.5; }
+    .code { font-family: ui-monospace, Menlo, Monaco, "Cascadia Mono", monospace; font-size: 11px; fill: #E2E8F0; }
+    .badge { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10px; font-weight: 600; }
+    .arrow-text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; font-weight: 600; fill: #64748B; }
+  </style>
+
+  <!-- Deep Canvas Background -->
+  <rect width="1200" height="680" fill="url(#bgGrad)" />
+
+  <!-- Grid Pattern Overlay -->
+  <g opacity="0.05">
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#FFFFFF" stroke-width="1" />
+    </pattern>
+    <rect width="1200" height="680" fill="url(#grid)" />
+  </g>
+
+  <!-- Top Header Bar -->
+  <g transform="translate(60, 45)">
+    <rect x="0" y="0" width="36" height="36" rx="8" fill="#38BDF8" opacity="0.15" />
+    <path d="M 10 24 L 18 10 L 26 24 Z" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linejoin="round" />
+    <circle cx="18" cy="19" r="2.5" fill="#38BDF8" />
+    
+    <text x="48" y="22" class="title">FundAudit — End-to-End Workflow Architecture</text>
+    <text x="48" y="42" class="subtitle">Turning 40+ unstructured portfolio updates into audit-ready institutional LP quarterly reports via on-device SLM</text>
+
+    <!-- Top Status Badges -->
+    <g transform="translate(820, 5)">
+      <rect x="0" y="0" width="125" height="26" rx="13" fill="#1E293B" stroke="#334155" />
+      <circle cx="12" cy="13" r="4" fill="#10B981" />
+      <text x="24" y="17" class="badge" fill="#E2E8F0">100% On-Device</text>
+
+      <rect x="135" y="0" width="125" height="26" rx="13" fill="#1E293B" stroke="#334155" />
+      <circle cx="147" cy="13" r="4" fill="#38BDF8" />
+      <text x="159" y="17" class="badge" fill="#E2E8F0">Zero Cloud Leak</text>
+    </g>
+  </g>
+
+  <!-- ==================== FLOW CONTAINER ==================== -->
+
+  <!-- STEP 1: RAW INGESTION -->
+  <g transform="translate(50, 130)" filter="url(#shadow)">
+    <rect width="200" height="470" rx="14" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.5" />
+    <rect x="0" y="0" width="200" height="4" rx="2" fill="#64748B" />
+
+    <text x="20" y="32" class="step-num">STAGE 01</text>
+    <text x="20" y="55" class="card-title">Portco Ingestion</text>
+    <text x="20" y="75" class="card-body">Dozens of unstructured updates</text>
+
+    <!-- Mini Cards representing different input formats -->
+    <g transform="translate(16, 95)">
+      <rect width="168" height="68" rx="8" fill="#0F172A" stroke="#1E293B" />
+      <text x="12" y="20" class="badge" fill="#38BDF8">EMAIL THREAD</text>
+      <text x="12" y="38" class="code" fill="#94A3B8">"ARR at $1.4M... but</text>
+      <text x="12" y="54" class="code" fill="#94A3B8">cash left is unclear..."</text>
+    </g>
+
+    <g transform="translate(16, 175)">
+      <rect width="168" height="68" rx="8" fill="#0F172A" stroke="#1E293B" />
+      <text x="12" y="20" class="badge" fill="#A855F7">NOTION / MEMO</text>
+      <text x="12" y="38" class="code" fill="#94A3B8">"Spent $90k this month,</text>
+      <text x="12" y="54" class="code" fill="#94A3B8">claiming 10mo runway"</text>
+    </g>
+
+    <g transform="translate(16, 255)">
+      <rect width="168" height="68" rx="8" fill="#0F172A" stroke="#1E293B" />
+      <text x="12" y="20" class="badge" fill="#F59E0B">PDF / SLACK</text>
+      <text x="12" y="38" class="code" fill="#94A3B8">"Lost key VP, need</text>
+      <text x="12" y="54" class="code" fill="#94A3B8">emergency bridge note"</text>
+    </g>
+
+    <g transform="translate(16, 340)">
+      <rect width="168" height="100" rx="8" fill="#1E293B" opacity="0.6" />
+      <text x="12" y="25" class="badge" fill="#EF4444">PAIN POINT</text>
+      <text x="12" y="48" class="card-body" fill="#CBD5E1">• 80+ hrs manual grind</text>
+      <text x="12" y="68" class="card-body" fill="#CBD5E1">• Founders hide bad news</text>
+      <text x="12" y="88" class="card-body" fill="#CBD5E1">• LP NDAs ban cloud AI</text>
+    </g>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <g transform="translate(258, 350)">
+    <line x1="0" y1="0" x2="22" y2="0" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 4" />
+    <polygon points="22,-5 30,0 22,5" fill="#38BDF8" />
+  </g>
+
+  <!-- STEP 2: DISTIL LABS 350M ENGINE (Hero Box) -->
+  <g transform="translate(295, 120)" filter="url(#shadow)">
+    <rect width="240" height="490" rx="14" fill="url(#highlightCard)" stroke="#6366F1" stroke-width="2" />
+    <rect x="0" y="0" width="240" height="4" rx="2" fill="url(#blueGlow)" />
+
+    <g transform="translate(20, 25)">
+      <rect width="90" height="20" rx="10" fill="#38BDF8" opacity="0.2" />
+      <text x="10" y="14" class="badge" fill="#38BDF8">DISTIL LABS SLM</text>
+    </g>
+
+    <text x="20" y="70" class="card-title">350M On-Device Engine</text>
+    <text x="20" y="90" class="card-body">Local inference • 18ms latency</text>
+
+    <!-- Core Trained Capabilities -->
+    <g transform="translate(16, 115)">
+      <rect width="208" height="74" rx="8" fill="#0F172A" stroke="#4338CA" />
+      <circle cx="20" cy="22" r="6" fill="#38BDF8" />
+      <text x="34" y="25" class="card-title" font-size="13">Omission Detection</text>
+      <text x="12" y="46" class="card-body" fill="#94A3B8">Detects what is MISSING</text>
+      <text x="12" y="62" class="code" fill="#F43F5E">is_missing: true (Cash/Burn)</text>
+    </g>
+
+    <g transform="translate(16, 200)">
+      <rect width="208" height="74" rx="8" fill="#0F172A" stroke="#4338CA" />
+      <circle cx="20" cy="22" r="6" fill="#F59E0B" />
+      <text x="34" y="25" class="card-title" font-size="13">Spin Reconciliation</text>
+      <text x="12" y="46" class="card-body" fill="#94A3B8">Calculates Hard Cash Runway</text>
+      <text x="12" y="62" class="code" fill="#FBBF24">Hard Runway = Cash / Net Burn</text>
+    </g>
+
+    <g transform="translate(16, 285)">
+      <rect width="208" height="74" rx="8" fill="#0F172A" stroke="#4338CA" />
+      <circle cx="20" cy="22" r="6" fill="#10B981" />
+      <text x="34" y="25" class="card-title" font-size="13">Ask Classification</text>
+      <text x="12" y="46" class="card-body" fill="#94A3B8">Extracts Capital / Talent / Intro</text>
+      <text x="12" y="62" class="code" fill="#34D399">Maps asks to Fund Partners</text>
+    </g>
+
+    <g transform="translate(16, 370)">
+      <rect width="208" height="96" rx="8" fill="#0F172A" stroke="#4338CA" />
+      <text x="12" y="22" class="badge" fill="#818CF8">STRICT JSON SCHEMA</text>
+      <text x="12" y="42" class="code" fill="#64748B">{</text>
+      <text x="24" y="58" class="code" fill="#38BDF8">"arr": 1450000,</text>
+      <text x="24" y="74" class="code" fill="#F43F5E">"cash": null,</text>
+      <text x="24" y="90" class="code" fill="#10B981">"health": "MONITOR"</text>
+      <text x="12" y="104" class="code" fill="#64748B">}</text>
+    </g>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <g transform="translate(545, 350)">
+    <line x1="0" y1="0" x2="22" y2="0" stroke="#818CF8" stroke-width="2" stroke-dasharray="4 4" />
+    <polygon points="22,-5 30,0 22,5" fill="#818CF8" />
+  </g>
+
+  <!-- STEP 3: STANDARDIZED PER-STARTUP CARD -->
+  <g transform="translate(585, 130)" filter="url(#shadow)">
+    <rect width="220" height="470" rx="14" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.5" />
+    <rect x="0" y="0" width="220" height="4" rx="2" fill="#38BDF8" />
+
+    <text x="20" y="32" class="step-num">STAGE 03</text>
+    <text x="20" y="55" class="card-title">Normalized Card</text>
+    <text x="20" y="75" class="card-body">Identical structure for all 40 startups</text>
+
+    <!-- Sample Standardized Output View -->
+    <g transform="translate(16, 95)">
+      <rect width="188" height="85" rx="8" fill="#0F172A" stroke="#1E293B" />
+      <text x="12" y="20" class="card-title" font-size="13">Nexus Robotics</text>
+      <rect x="120" y="8" width="60" height="18" rx="9" fill="#EF4444" opacity="0.2" />
+      <text x="128" y="21" class="badge" fill="#EF4444">CLIFF</text>
+
+      <text x="12" y="44" class="card-body">ARR: <tspan fill="#F8FAFC" font-weight="600">$216k</tspan> • Burn: <tspan fill="#F8FAFC" font-weight="600">$72k</tspan></text>
+      <text x="12" y="62" class="card-body">Cash: <tspan fill="#F8FAFC" font-weight="600">$360k</tspan> • Runway: <tspan fill="#EF4444" font-weight="700">5.0 mo</tspan></text>
+      <rect x="10" y="68" width="168" height="12" rx="3" fill="#F59E0B" opacity="0.15" />
+      <text x="14" y="77" class="badge" fill="#F59E0B" font-size="8">SPIN DETECTED: Claimed 10 mos</text>
+    </g>
+
+    <g transform="translate(16, 190)">
+      <rect width="188" height="75" rx="8" fill="#0F172A" stroke="#1E293B" />
+      <text x="12" y="20" class="card-title" font-size="13">CyberMesh AI</text>
+      <rect x="120" y="8" width="60" height="18" rx="9" fill="#F59E0B" opacity="0.2" />
+      <text x="126" y="21" class="badge" fill="#F59E0B">WARNING</text>
+
+      <text x="12" y="44" class="card-body">ARR: <tspan fill="#F8FAFC" font-weight="600">$1.45M</tspan> (+21% QoQ)</text>
+      <rect x="10" y="52" width="168" height="16" rx="3" fill="#EF4444" opacity="0.15" />
+      <text x="14" y="64" class="badge" fill="#EF4444" font-size="9">ALERT: Cash Balance Missing!</text>
+    </g>
+
+    <g transform="translate(16, 275)">
+      <rect width="188" height="75" rx="8" fill="#0F172A" stroke="#1E293B" />
+      <text x="12" y="20" class="card-title" font-size="13">BioVance Health</text>
+      <rect x="120" y="8" width="60" height="18" rx="9" fill="#10B981" opacity="0.2" />
+      <text x="126" y="21" class="badge" fill="#10B981">LEADER</text>
+
+      <text x="12" y="44" class="card-body">ARR: <tspan fill="#F8FAFC" font-weight="600">€2.8M</tspan> • Cash: <tspan fill="#F8FAFC" font-weight="600">€1.85M</tspan></text>
+      <text x="12" y="62" class="card-body">Runway: <tspan fill="#10B981" font-weight="700">> 50 months</tspan></text>
+    </g>
+
+    <g transform="translate(16, 360)">
+      <rect width="188" height="85" rx="8" fill="#1E293B" stroke="#334155" />
+      <text x="12" y="22" class="badge" fill="#38BDF8">AUTOMATED ASKS</text>
+      <text x="12" y="44" class="card-body">• Capital: $500k Bridge Note</text>
+      <text x="12" y="62" class="card-body">• Talent: Senior ML Recruiter</text>
+      <text x="12" y="80" class="card-body">• Intro: Munich CISOs</text>
+    </g>
+  </g>
+
+  <!-- Arrow 3 -> 4 -->
+  <g transform="translate(815, 350)">
+    <line x1="0" y1="0" x2="22" y2="0" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 4" />
+    <polygon points="22,-5 30,0 22,5" fill="#38BDF8" />
+  </g>
+
+  <!-- STEP 4: FINANCE MANAGER APPROVAL LAYER -->
+  <g transform="translate(850, 130)" filter="url(#shadow)">
+    <rect width="300" height="470" rx="14" fill="url(#cardGrad)" stroke="#10B981" stroke-width="1.5" />
+    <rect x="0" y="0" width="300" height="4" rx="2" fill="url(#greenGlow)" />
+
+    <text x="24" y="32" class="step-num" fill="#10B981">STAGE 04 & 05</text>
+    <text x="24" y="55" class="card-title">Manager Approval & LP Export</text>
+    <text x="24" y="75" class="card-body">Human verification + final quarterly report</text>
+
+    <!-- Manager Actions Box -->
+    <g transform="translate(20, 95)">
+      <rect width="260" height="140" rx="10" fill="#0F172A" stroke="#1E293B" />
+      <text x="16" y="24" class="badge" fill="#10B981">FINANCE MANAGER VERIFICATION</text>
+      
+      <g transform="translate(16, 36)">
+        <text x="0" y="16" class="card-body" fill="#E2E8F0">1. Inline Metric Edit & Override</text>
+        <rect x="180" y="4" width="55" height="18" rx="4" fill="#334155" />
+        <text x="188" y="17" class="badge" fill="#94A3B8">EDIT</text>
+
+        <text x="0" y="46" class="card-body" fill="#E2E8F0">2. Request Missing Cash Info</text>
+        <rect x="180" y="34" width="55" height="18" rx="4" fill="#EF4444" opacity="0.3" />
+        <text x="186" y="47" class="badge" fill="#EF4444">1-CLICK</text>
+
+        <text x="0" y="76" class="card-body" fill="#E2E8F0">3. Approve for LP Report</text>
+        <rect x="180" y="64" width="55" height="18" rx="4" fill="#10B981" />
+        <text x="188" y="77" class="badge" fill="#0F172A">LOCK</text>
+      </g>
+    </g>
+
+    <!-- Final Consolidated LP Report Export -->
+    <g transform="translate(20, 255)">
+      <rect width="260" height="185" rx="10" fill="#0F172A" stroke="#10B981" stroke-dasharray="3 3" />
+      <text x="16" y="24" class="badge" fill="#34D399">CONSOLIDATED LP REPORT</text>
+      
+      <g transform="translate(16, 42)">
+        <text x="0" y="15" class="card-title" font-size="14">Fund II Q3 LP Tear-Sheet</text>
+        <text x="0" y="36" class="card-body">• Total Portfolio ARR: <tspan fill="#34D399" font-weight="700">$24.8M</tspan></text>
+        <text x="0" y="54" class="card-body">• Median Growth: <tspan fill="#34D399" font-weight="700">+14.2% QoQ</tspan></text>
+        <text x="0" y="72" class="card-body">• Health: 16 Healthy • 4 Warn • 2 Cliff</text>
+        <text x="0" y="90" class="card-body">• Action Center: 6 Target Intros Routed</text>
+
+        <!-- Export Button -->
+        <rect x="0" y="105" width="228" height="28" rx="6" fill="#10B981" />
+        <text x="45" y="123" class="card-title" font-size="12" fill="#0F172A">DOWNLOAD LP PDF / MD</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Bottom Privacy & Security Guarantee Ribbon -->
+  <g transform="translate(50, 625)">
+    <rect width="1100" height="34" rx="8" fill="#0F172A" stroke="#1E293B" />
+    <circle cx="20" cy="17" r="4" fill="#10B981" />
+    <text x="34" y="21" class="badge" fill="#94A3B8">REGULATORY GUARANTEE:</text>
+    <text x="180" y="21" class="card-body" fill="#CBD5E1">All financial parsing executes in 18ms directly on-device. Zero portfolio metrics are transmitted over the internet, ensuring 100% compliance with BaFin, SEC, and LP Side-Letter NDAs.</text>
+  </g>
+</svg>
