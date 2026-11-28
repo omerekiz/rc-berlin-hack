@@ -144,3 +144,12 @@ def test_pdf_empty_and_awkward_text():
     assert build_pdf([]).startswith(b"%PDF")
     record = rec(company="<b>A & B", asks=["x < y " * 80])
     assert build_pdf([record, record], failed=1, mock=True).startswith(b"%PDF")
+
+
+def test_runway_auto_derived_when_unstated():
+    # If founder gives cash and net burn, runway must be computed and NOT flagged as missing
+    item = rec(company="AutoRunwayCo", arr=1000000, cash=600000, net_burn_stated=50000, runway_stated=None)
+    analysis = analyze(item)
+    assert analysis["runway_computed"] == 12.0
+    assert not any(f["field"] == "runway_stated" for f in analysis["flags"])
+

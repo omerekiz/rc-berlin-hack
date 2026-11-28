@@ -107,23 +107,29 @@ def analyze(record):
     net_burn_computed = None
     if gross is not None and mrr is not None:
         net_burn_computed = gross - mrr
+    elif nb_stated is not None:
+        net_burn_computed = nb_stated
 
     runway_computed = None
-    if cash is not None and net_burn_computed is not None and net_burn_computed > 0:
-        runway_computed = cash / net_burn_computed  # unrounded for thresholds
+    effective_burn = net_burn_computed if net_burn_computed is not None else nb_stated
+    if cash is not None and effective_burn is not None and effective_burn > 0:
+        runway_computed = cash / effective_burn  # unrounded for thresholds
 
     flags = []
     for field, sev in MISSING_RULES:
+        if field == "runway_stated" and runway_computed is not None:
+            # If we calculated the true mathematical hard runway from cash and net burn, do not flag as missing
+            continue
         if rec[field] is None:
             flags.append(_flag("MISSING", sev, f"{LABELS[field]} not stated", field))
 
-    if nb_stated is not None and net_burn_computed is not None:
-        diff = abs(nb_stated - net_burn_computed)
-        tol = min(BURN_REL_TOL * abs(net_burn_computed), BURN_ABS_TOL)
+    if nb_stated is not None and (gross is not None and mrr is not None):
+        diff = abs(nb_stated - (gross - mrr))
+        tol = min(BURN_REL_TOL * abs(gross - mrr), BURN_ABS_TOL)
         if diff > tol:
             flags.append(_flag(
                 "BURN_MISMATCH", "HIGH",
-                f"stated net burn {nb_stated:,} vs computed {net_burn_computed:,} "
+                f"stated net burn {nb_stated:,} vs computed {(gross - mrr):,} "
                 f"(gross burn - MRR)", "net_burn_stated"))
 
     if rw_stated is not None and runway_computed is not None:
