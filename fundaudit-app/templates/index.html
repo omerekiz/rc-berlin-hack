@@ -27,15 +27,16 @@
     --purple-soft: #F4F3FF;
     --purple-border: #E0E7FF;
     
-    /* Cold Institutional Palette: Midnight Indigo, Cool Cobalt Azure, Sterling Slate */
-    --status-critical-ink: #3730A3;
-    --status-critical-bg: #EEF2FF;
-    --status-critical-border: #C7D2FE;
-    
-    --status-monitoring-ink: #0284C7;
+    /* Status Badges: Dark Red Burgundy for Critical, Cold Azure for Monitoring, Sterling Slate for Stable */
+    --status-burgundy-ink: #881337;
+    --status-burgundy-bg: #FFF1F2;
+    --status-burgundy-border: #FECDD3;
+    --status-burgundy-line: #E11D48;
+
+    --status-monitoring-ink: #0369A1;
     --status-monitoring-bg: #F0F9FF;
     --status-monitoring-border: #BAE6FD;
-    
+
     --status-stable-ink: #475467;
     --status-stable-bg: #F8FAFC;
     --status-stable-border: #CBD5E1;
@@ -50,7 +51,7 @@
     color: var(--ink-primary);
     font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     font-size: 13.5px;
-    line-height: 1.5;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -94,24 +95,6 @@
     font-size: 11.5px;
     color: var(--ink-muted);
     font-weight: 500;
-  }
-  .model-meta-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11.5px;
-    color: var(--ink-secondary);
-    background: #F9FAFB;
-    padding: 4px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    font-weight: 500;
-  }
-  .dot-indicator {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #059669;
   }
   .spacer { flex: 1; }
 
@@ -263,7 +246,7 @@
     background: #E5E7EB;
     margin-top: 10px;
   }
-  .c-CRITICAL { background: #3730A3; }
+  .c-CRITICAL { background: var(--status-burgundy-ink); }
   .c-NEEDS_MONITORING { background: #0284C7; }
   .c-HEALTHY { background: #94A3B8; }
 
@@ -305,10 +288,22 @@
     border: none;
     border-radius: 0;
     box-shadow: none;
+    transition: all 0.15s ease;
   }
   .rank-row button:hover {
     background: #F9FAFB;
   }
+
+  /* Thin Burgundy Outline for Critical / Urgent Rows */
+  .rank-row.is-critical button {
+    border: 1px solid #FECDD3 !important;
+    border-left: 5px solid var(--status-burgundy-ink) !important;
+    background: #FFFDFD !important;
+  }
+  .rank-row.is-critical button:hover {
+    background: #FFF5F5 !important;
+  }
+
   .row-num {
     font-size: 13px;
     font-weight: 600;
@@ -338,7 +333,7 @@
     font-weight: 400;
   }
   
-  /* Restrained Cold Financial Status Tags */
+  /* Restrained Financial Status Tags */
   .status-tag {
     font-size: 11px;
     font-weight: 600;
@@ -348,9 +343,10 @@
     letter-spacing: 0.02em;
   }
   .status-tag.CRITICAL {
-    background: var(--status-critical-bg);
-    color: var(--status-critical-ink);
-    border: 1px solid var(--status-critical-border);
+    background: var(--status-burgundy-bg);
+    color: var(--status-burgundy-ink);
+    border: 1px solid var(--status-burgundy-border);
+    font-weight: 700;
   }
   .status-tag.NEEDS_MONITORING {
     background: var(--status-monitoring-bg);
@@ -380,36 +376,36 @@
     background: #FFFFFF;
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 22px 24px;
+    padding: 24px 26px;
   }
   .box-card h3 {
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--ink-muted);
-    margin: 0 0 14px;
+    margin: 0 0 16px;
   }
   .flags-wrap {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
   }
   .flag-badge {
-    font-size: 11.5px;
-    padding: 4px 9px;
-    border-radius: 4px;
+    font-size: 13.5px;
+    padding: 6px 12px;
+    border-radius: 5px;
     font-weight: 600;
   }
   .flag-badge.critical {
-    background: var(--status-red-bg);
-    color: var(--status-red-ink);
-    border: 1px solid var(--status-red-border);
+    background: var(--status-burgundy-bg);
+    color: var(--status-burgundy-ink);
+    border: 1px solid var(--status-burgundy-border);
   }
   .flag-badge.warning {
-    background: var(--status-amber-bg);
-    color: var(--status-amber-ink);
-    border: 1px solid var(--status-amber-border);
+    background: var(--status-monitoring-bg);
+    color: var(--status-monitoring-ink);
+    border: 1px solid var(--status-monitoring-border);
   }
   .flag-badge.neutral {
     background: #F3F4F6;
@@ -418,6 +414,22 @@
   }
 
   /* Single Company Audit Card View */
+  .action-alert-banner {
+    background: var(--status-burgundy-bg);
+    border: 1px solid var(--status-burgundy-border);
+    border-left: 5px solid var(--status-burgundy-ink);
+    color: var(--status-burgundy-ink);
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin-bottom: 22px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .action-alert-banner b {
+    font-weight: 700;
+    color: #4C0519;
+  }
+
   .card-toolbar {
     display: flex;
     justify-content: space-between;
@@ -455,6 +467,15 @@
     border: 1px solid var(--border);
     border-radius: 6px;
     padding: 10px 12px;
+    transition: all 0.15s ease;
+  }
+  .metric-field.is-missing {
+    border-color: #FDA4AF;
+    background: #FFFBFB;
+  }
+  .metric-field.is-missing label {
+    color: var(--status-burgundy-ink);
+    font-weight: 700;
   }
   .metric-field label {
     display: block;
@@ -483,6 +504,14 @@
   .metric-field input.edited {
     border-color: #111827;
   }
+  .metric-field .missing-prompt {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--status-burgundy-ink);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
 
   /* Compare Boxes */
   .compare-row {
@@ -499,8 +528,8 @@
     padding: 16px 20px;
   }
   .cmp-box.discrepancy {
-    background: var(--status-amber-bg);
-    border-color: var(--status-amber-border);
+    background: var(--status-burgundy-bg);
+    border-color: var(--status-burgundy-border);
   }
   .cmp-box h4 {
     margin: 0 0 8px;
@@ -509,7 +538,7 @@
     letter-spacing: 0.06em;
     color: var(--ink-muted);
   }
-  .cmp-box.discrepancy h4 { color: var(--status-amber-ink); }
+  .cmp-box.discrepancy h4 { color: var(--status-burgundy-ink); }
   .cmp-box .num-pair {
     display: flex;
     justify-content: space-between;
@@ -523,7 +552,7 @@
     font-size: 18px;
     color: var(--ink-primary);
   }
-  .cmp-box.discrepancy .num-pair b { color: var(--status-amber-ink); }
+  .cmp-box.discrepancy .num-pair b { color: var(--status-burgundy-ink); }
 
   /* 3-List Split */
   .tri-list {
@@ -545,8 +574,8 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
-  .list-card.hl h4 { color: var(--status-green-ink); }
-  .list-card.ll h4 { color: var(--status-red-ink); }
+  .list-card.hl h4 { color: #0284C7; }
+  .list-card.ll h4 { color: var(--status-burgundy-ink); }
   .list-card.ak h4 { color: var(--ink-primary); }
   .list-card ul {
     margin: 0;
@@ -556,7 +585,44 @@
     line-height: 1.6;
   }
 
-  /* Bottom Model Verification Footer */
+  /* Founder Inquiry Studio Box */
+  .founder-inquiry-box {
+    margin-top: 32px;
+    padding: 22px 24px;
+    background: #F9FAFB;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .email-preview-card {
+    margin-top: 16px;
+    padding: 16px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .email-meta-line {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  .email-meta-line b {
+    color: var(--ink-primary);
+  }
+  .email-textarea {
+    width: 100%;
+    min-height: 140px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #FAFAFC;
+    color: var(--ink-primary);
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.6;
+    margin-top: 6px;
+  }
+
+  /* Bottom Institutional Verification Bar */
   .audit-verification-footer {
     margin-top: 40px;
     padding-top: 24px;
@@ -623,8 +689,8 @@
     font-weight: 800;
     font-variant-numeric: tabular-nums;
   }
-  .score-num.win { color: var(--status-green-ink); }
-  .score-num.fail { color: var(--status-red-ink); }
+  .score-num.win { color: #0284C7; }
+  .score-num.fail { color: var(--status-burgundy-ink); }
 
   /* Loading State */
   .loading-box {
@@ -679,6 +745,8 @@
 
   <!-- Single Company Card -->
   <div id="card" class="panel" hidden>
+    <div id="actionAlertBox" class="action-alert-banner" hidden></div>
+
     <div class="card-toolbar">
       <button id="backBtn">← Return to Portfolio Overview</button>
       <span style="font-size:12px; color:var(--ink-muted);">Modifying numbers recalculates net burn and hard runway in real time.</span>
@@ -720,10 +788,24 @@
       <div class="list-card ak"><h4>Founder Asks &amp; Intros</h4><ul id="asks"></ul></div>
     </div>
 
-    <!-- Email Action -->
-    <div style="margin-top:28px; padding-top:18px; border-top:1px solid var(--border);">
-      <button id="emailBtn">Draft Founder Inquiry (Missing Data)</button>
-      <textarea id="email" style="margin-top:10px; width:100%; min-height:140px; font-size:12.5px; padding:12px; border:1px solid var(--border); border-radius:6px; background:#F9FAFB; color:var(--ink-primary);" hidden></textarea>
+    <!-- Redesigned Founder Inquiry Studio -->
+    <div class="founder-inquiry-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h4 style="margin:0 0 3px; font-size:13.5px; font-weight:700; color:var(--ink-primary);">Founder Inquiry &amp; Data Verification</h4>
+          <span style="font-size:12px; color:var(--ink-muted);">Generate an audit-grade inquiry requesting verification for missing figures or burn discrepancies.</span>
+        </div>
+        <button id="emailBtn" class="btn-primary" style="padding:8px 18px;">Draft Founder Inquiry Email</button>
+      </div>
+      
+      <div id="emailContainer" class="email-preview-card" hidden>
+        <div class="email-meta-line"><span>To:</span> <b id="emailTo">founder@company.com</b></div>
+        <div class="email-meta-line"><span>Subject:</span> <b id="emailSubj">PORTIQ Fund II — Fiduciary Review &amp; Data Verification</b></div>
+        <textarea id="email" class="email-textarea"></textarea>
+        <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+          <button id="copyEmailBtn" style="padding:7px 16px; font-size:12px;">Copy Email to Clipboard</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -768,14 +850,14 @@
         <h5>Base Model (Untrained)</h5>
         <div class="score-num fail">0.00%</div>
         <div style="font-size:11.5px; color:var(--ink-muted); margin-top:4px;">Accuracy Score (0/6 passed)</div>
-        <div style="font-size:11.5px; color:var(--status-red-ink); margin-top:4px;">ROUGE Overlap: 18.99%</div>
+        <div style="font-size:11.5px; color:var(--status-burgundy-ink); margin-top:4px;">ROUGE Overlap: 18.99%</div>
       </div>
 
-      <div class="score-tile" style="border-color:var(--status-green-border); background:var(--status-green-bg);">
-        <h5 style="color:var(--status-green-ink);">PORTIQ Fine-Tuned SLM</h5>
-        <div class="score-num win">50.00%</div>
-        <div style="font-size:11.5px; color:var(--status-green-ink); margin-top:4px;">Accuracy Score (0% ➔ 50%)</div>
-        <div style="font-size:11.5px; color:var(--status-green-ink); margin-top:4px;">ROUGE Overlap: 65.62% (+3.5x boost)</div>
+      <div class="score-tile" style="border-color:#BAE6FD; background:#F0F9FF;">
+        <h5 style="color:#0284C7;">PORTIQ Fine-Tuned SLM</h5>
+        <div class="score-num win" style="color:#0284C7;">50.00%</div>
+        <div style="font-size:11.5px; color:#0284C7; margin-top:4px;">Accuracy Score (0% ➔ 50%)</div>
+        <div style="font-size:11.5px; color:#0284C7; margin-top:4px;">ROUGE Overlap: 65.62% (+3.5x boost)</div>
       </div>
     </div>
 
@@ -810,16 +892,18 @@ function parseNum(s) {
   return Number.isFinite(n) ? n : NaN;
 }
 
+const capStr = s => s ? s.trim().charAt(0).toUpperCase() + s.trim().slice(1) : "";
+
 // Convert developer error codes into human-readable institutional audit terms
 function humanizeFlag(code, field) {
   if (code === "BURN_MISMATCH") return "Burn Rate Variance";
-  if (code === "RUNWAY_MISMATCH") return "Runway Claim Variance";
+  if (code === "RUNWAY_MISMATCH") return "Runway Claim Discrepancy";
   if (code === "CASHFLOW_POSITIVE") return "Self-Sustaining Cash Flow";
   if (code === "MISSING") {
     if (field === "cash") return "Omitted Cash Balance";
     if (field === "arr") return "Omitted ARR";
     if (field === "runway_stated") return "Omitted Runway";
-    if (field) return `Omitted ${field.replace('_', ' ')}`;
+    if (field) return `Omitted ${field.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}`;
     return "Omitted Metric";
   }
   return code.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase());
@@ -841,7 +925,7 @@ async function api(path, body) {
 }
 
 function banner(html, cls = "err") {
-  $("banner").innerHTML = html ? `<div style="background:var(--status-red-bg); border:1px solid var(--status-red-border); color:var(--status-red-ink); padding:10px 14px; border-radius:6px; margin-bottom:16px; font-size:13px; font-weight:600;">${html}</div>` : "";
+  $("banner").innerHTML = html ? `<div style="background:var(--status-burgundy-bg); border:1px solid var(--status-burgundy-border); color:var(--status-burgundy-ink); padding:10px 14px; border-radius:6px; margin-bottom:16px; font-size:13px; font-weight:600;">${html}</div>` : "";
 }
 
 // Modals
@@ -939,8 +1023,8 @@ async function showPortfolio() {
         <h2>Portfolio Performance &amp; Fiduciary Triage</h2>
         <div class="dash-meta">${p.count} companies actively monitored • Priority ranking sorted by capital urgency</div>
       </div>
-      <div style="font-size:11.5px; font-weight:600; color:var(--status-green-ink); background:var(--status-green-bg); border:1px solid var(--status-green-border); padding:5px 12px; border-radius:4px; display:inline-flex; align-items:center; gap:6px;">
-        <span class="dot-indicator"></span>
+      <div style="font-size:11.5px; font-weight:600; color:#0369A1; background:#F0F9FF; border:1px solid #BAE6FD; padding:5px 12px; border-radius:4px; display:inline-flex; align-items:center; gap:6px;">
+        <span class="dot-indicator" style="background:#0284C7;"></span>
         <span>Audit Reconciled • Ready for Review</span>
       </div>
     </div>
@@ -983,6 +1067,7 @@ async function showPortfolio() {
 
   p.ranking.forEach((idx, pos) => {
     const it = good[idx], a = p.results[idx], r = a.record;
+    const isCritical = a.triage === "CRITICAL";
     const positive = a.net_burn_computed !== null && a.net_burn_computed <= 0;
     const runway = positive ? "Cash-flow positive"
       : a.runway_computed !== null ? `Hard Runway: ${fmt(a.runway_computed)} mo`
@@ -990,7 +1075,7 @@ async function showPortfolio() {
     const flags = a.flags.filter(f => f.severity !== "INFO").length;
     
     html += `
-      <li class="rank-row">
+      <li class="rank-row ${isCritical ? 'is-critical' : ''}">
         <button data-i="${items.indexOf(it)}">
           <span class="row-num">#${pos + 1}</span>
           <div>
@@ -999,7 +1084,7 @@ async function showPortfolio() {
           </div>
           <div class="metric-cell">
             ${runway}
-            <small>${flags === 0 ? "0 flags" : `<span style="color:${flags > 0 ? "var(--status-red-ink)" : "inherit"}; font-weight:600;">${flags} flag${flags === 1 ? "" : "s"}</span>`}</small>
+            <small>${flags === 0 ? "0 flags" : `<span style="color:${isCritical ? "var(--status-burgundy-ink)" : "var(--ink-secondary)"}; font-weight:700;">${flags} flag${flags === 1 ? "" : "s"}</span>`}</small>
           </div>
           <div>
             <span class="status-tag ${a.triage}">${humanizeStatus(a.triage)}</span>
@@ -1032,23 +1117,23 @@ async function showPortfolio() {
       const isCrit = code === "MISSING" || code === "RUNWAY_MISMATCH";
       const isWarn = code === "BURN_MISMATCH";
       const cls = isCrit ? "critical" : isWarn ? "warning" : "neutral";
-      return `<span class="flag-badge ${cls}">${esc(human)} <small>(${count})</small></span>`;
+      return `<span class="flag-badge ${cls}">${esc(human)} <small style="font-weight:700">(${count})</small></span>`;
     }).join("");
   } else {
-    html += `<span style="color:var(--ink-muted); font-size:12.5px;">No critical anomalies detected.</span>`;
+    html += `<span style="color:var(--ink-muted); font-size:13px;">No critical anomalies detected.</span>`;
   }
   html += `</div></div>`;
 
-  // Right: Unified Founder Asks
+  // Right: Unified Founder Asks (Larger 14px typography & capitalized)
   const asks = p.ranking.flatMap(i => p.results[i].record.asks.map(x =>
-    `<li><b>${esc(p.results[i].record.company || "Company " + good[i].n)}:</b> ${esc(x)}</li>`));
+    `<li><b style="color:var(--ink-primary);">${esc(p.results[i].record.company || "Company " + good[i].n)}:</b> ${esc(capStr(x))}</li>`));
   html += `
     <div class="box-card">
       <h3>Unified Founder Requests (GTM &amp; Capital)</h3>`;
   if (asks.length) {
-    html += `<ul style="margin:0; padding-left:18px; font-size:12.5px; color:var(--ink-secondary); line-height:1.7;">${asks.join("")}</ul>`;
+    html += `<ul style="margin:0; padding-left:20px; font-size:14px; color:var(--ink-secondary); line-height:1.8;">${asks.join("")}</ul>`;
   } else {
-    html += `<span style="color:var(--ink-muted); font-size:12.5px;">No partner introductions currently requested.</span>`;
+    html += `<span style="color:var(--ink-muted); font-size:13px;">No partner introductions currently requested.</span>`;
   }
   html += `</div></div>`;
 
@@ -1069,7 +1154,7 @@ async function openItem(i) {
   }
   const a = await api("/recompute", { record: it.record });
   state = it;
-  $("email").hidden = true;
+  $("emailContainer").hidden = true;
   renderCard(a);
 }
 
@@ -1081,16 +1166,17 @@ function renderCard(d) {
   $("latency").textContent = `${state.latency_ms} ms local execution`;
   
   $("metrics").innerHTML = NUMS.map(([k, label]) =>
-    `<div class="metric-field">
+    `<div class="metric-field" id="f_${k}">
        <label for="m_${k}">${label}</label>
-       <input id="m_${k}" data-k="${k}" inputmode="decimal" placeholder="null" value="${state.record[k] ?? ""}">
+       <input id="m_${k}" data-k="${k}" inputmode="decimal" placeholder="Missing" value="${state.record[k] ?? ""}">
+       <div class="missing-prompt" hidden>Data Missing • Request from Founder</div>
      </div>`).join("");
 
   document.querySelectorAll("#metrics input").forEach(inp => inp.addEventListener("input", onEdit));
   
   for (const k of ["highlights", "lowlights", "asks"]) {
     const arr = state.record[k] || [];
-    $(k).innerHTML = arr.length ? arr.map(x => `<li>${esc(x)}</li>`).join("") : `<li style="color:var(--ink-faint);">None reported</li>`;
+    $(k).innerHTML = arr.length ? arr.map(x => `<li>${esc(capStr(x))}</li>`).join("") : `<li style="color:var(--ink-faint);">None reported</li>`;
   }
   renderAnalysis(d);
 }
@@ -1107,7 +1193,44 @@ function renderAnalysis(a) {
   const codes = a.flags.map(f => f.code);
   $("cmpBurn").classList.toggle("discrepancy", codes.includes("BURN_MISMATCH"));
   $("cmpRunway").classList.toggle("discrepancy", codes.includes("RUNWAY_MISMATCH"));
+
+  // Actionable Banner on Card for Critical / Missing / Variance cases
+  const isCritical = a.triage === "CRITICAL";
+  const hasMissing = a.flags.some(f => f.code === "MISSING");
+  const hasSpin = a.flags.some(f => f.code === "RUNWAY_MISMATCH");
+  const hasBurn = a.flags.some(f => f.code === "BURN_MISMATCH");
   
+  if (isCritical || hasMissing || hasSpin || hasBurn) {
+    $("actionAlertBox").hidden = false;
+    let bText = `<b>Action Required — Fiduciary Audit Alert:</b> `;
+    if (hasMissing) {
+      bText += `Core metrics are missing from this update (highlighted below). Use the <b>Draft Founder Inquiry</b> section to request bank verification. `;
+    }
+    if (hasSpin) {
+      bText += `Reported runway differs from calculated hard cash runway. Discrepancy flagged for General Partner review. `;
+    }
+    if (isCritical && !hasMissing && !hasSpin) {
+      bText += `Verified hard runway is below 6 months. Operational bridge contingency recommended. `;
+    }
+    $("actionAlertBox").innerHTML = bText;
+  } else {
+    $("actionAlertBox").hidden = true;
+  }
+  
+  // Highlight missing input fields
+  NUMS.forEach(([k]) => {
+    const fieldBox = $("f_" + k);
+    const inp = $("m_" + k);
+    const isNull = r[k] === null;
+    inp.classList.toggle("null", isNull);
+    inp.classList.toggle("edited", r[k] !== state.original[k]);
+    if (fieldBox) {
+      fieldBox.classList.toggle("is-missing", isNull);
+      const promptEl = fieldBox.querySelector(".missing-prompt");
+      if (promptEl) promptEl.hidden = !isNull;
+    }
+  });
+
   const problemFlags = a.flags.filter(f => f.code !== "CASHFLOW_POSITIVE");
   $("flags").innerHTML = problemFlags.length
     ? problemFlags.map(f => {
@@ -1118,18 +1241,12 @@ function renderAnalysis(a) {
         return `<span class="flag-badge ${cls}" title="${esc(f.message)}">${esc(human)}</span>`;
       }).join("")
     : `<span style="font-size:12px; color:var(--ink-muted);">No active compliance anomalies.</span>`;
-
-  NUMS.forEach(([k]) => {
-    const inp = $("m_" + k);
-    inp.classList.toggle("null", r[k] === null);
-    inp.classList.toggle("edited", r[k] !== state.original[k]);
-  });
 }
 
 let recomputeTimer = null, recomputeSeq = 0;
 function onEdit(e) {
   const k = e.target.dataset.k, v = parseNum(e.target.value);
-  e.target.style.borderColor = Number.isNaN(v) ? "var(--status-red-ink)" : "";
+  e.target.style.borderColor = Number.isNaN(v) ? "var(--status-burgundy-ink)" : "";
   if (Number.isNaN(v)) return;
   state.record[k] = v;
   clearTimeout(recomputeTimer);
@@ -1142,12 +1259,24 @@ function onEdit(e) {
 }
 $("company").addEventListener("input", e => { if (state) state.record.company = e.target.value.trim() || null; });
 
-// Email follow-up
+// Draft Founder Inquiry Email
 $("emailBtn").onclick = async () => {
   if (!state) return;
   const d = await api("/email", { record: state.record });
-  $("email").hidden = false;
+  $("emailContainer").hidden = false;
+  $("emailTo").textContent = `founder@${(state.record.company || "company").toLowerCase().replace(/[^a-z0-9]/g, "")}.com`;
+  $("emailSubj").textContent = `PORTIQ Fund II — Q3 Portfolio Audit & Data Verification (${state.record.company || "Update"})`;
   $("email").value = d.email || d.error;
+};
+
+// Copy email button
+$("copyEmailBtn").onclick = () => {
+  const emailText = $("email").value;
+  if (!emailText) return;
+  navigator.clipboard.writeText(emailText).then(() => {
+    $("copyEmailBtn").textContent = "✓ Copied to Clipboard!";
+    setTimeout(() => { $("copyEmailBtn").textContent = "Copy to Clipboard"; }, 2500);
+  });
 };
 
 // Generate PDF Report and Open in New Tab
