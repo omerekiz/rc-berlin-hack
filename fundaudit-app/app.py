@@ -18,69 +18,6 @@ TEST_FILE = BASE / "test.jsonl"
 DEFAULT_BASE_URL = "https://inference.distillabs.ai/v1"
 PREFIX = "Extract the fund report fields from this founder update.\n\nUpdate:\n"
 
-VONAGE_API_KEY = os.environ.get("VONAGE_API_KEY", "")
-VONAGE_API_SECRET = os.environ.get("VONAGE_API_SECRET", "")
-
-
-def send_vonage_2fa(phone_number):
-    """Send a 2FA verification SMS via Vonage Verify API with demo fallback."""
-    phone_clean = "".join(c for c in str(phone_number) if c.isdigit() or c == "+")
-    key = os.environ.get("VONAGE_API_KEY") or VONAGE_API_KEY
-    secret = os.environ.get("VONAGE_API_SECRET") or VONAGE_API_SECRET
-
-    if not key or not secret:
-        return {"ok": True, "request_id": "demo-vonage-req-123", "demo": True, "message": "Demo Mode: Verification code is 1234"}
-
-    url = "https://api.nexmo.com/verify/json"
-    data = urllib.parse.urlencode({
-        "api_key": key,
-        "api_secret": secret,
-        "number": phone_clean,
-        "brand": "PORTIQ",
-        "code_length": "4",
-        "pin_expiry": "300",
-    }).encode("utf-8")
-
-    req = urllib.request.Request(url, data=data)
-    try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            res = json.loads(resp.read().decode("utf-8"))
-            if str(res.get("status")) == "0":
-                return {"ok": True, "request_id": res.get("request_id"), "demo": False}
-            return {"ok": False, "error": res.get("error_text", "Failed to send SMS")}
-    except Exception as e:
-        return {"ok": False, "error": f"Vonage API error: {e}"}
-
-
-def check_vonage_2fa(request_id, code):
-    """Check the 2FA verification code via Vonage Verify API with demo fallback."""
-    code_clean = str(code).strip()
-    key = os.environ.get("VONAGE_API_KEY") or VONAGE_API_KEY
-    secret = os.environ.get("VONAGE_API_SECRET") or VONAGE_API_SECRET
-
-    if not key or not secret or request_id == "demo-vonage-req-123":
-        if code_clean in ("1234", "0000", "123456"):
-            return {"ok": True, "demo": True}
-        return {"ok": False, "error": "Invalid demo code. Enter 1234"}
-
-    url = "https://api.nexmo.com/verify/check/json"
-    data = urllib.parse.urlencode({
-        "api_key": key,
-        "api_secret": secret,
-        "request_id": request_id,
-        "code": code_clean,
-    }).encode("utf-8")
-
-    req = urllib.request.Request(url, data=data)
-    try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            res = json.loads(resp.read().decode("utf-8"))
-            if str(res.get("status")) == "0":
-                return {"ok": True, "demo": False}
-            return {"ok": False, "error": res.get("error_text", "Invalid verification code")}
-    except Exception as e:
-        return {"ok": False, "error": f"Vonage Check error: {e}"}
-
 
 def load_dotenv(path=BASE / ".env"):
     """Minimal .env loader; real environment variables take precedence."""
@@ -276,27 +213,6 @@ def extract_batch():
         results = list(ex.map(process_one, enumerate(texts)))
 
     return jsonify({"results": results})
-
-
-@app.post("/api/2fa/send")
-def api_2fa_send():
-    data = request.get_json(silent=True) or {}
-    phone = str(data.get("phone", "")).strip()
-    if not phone:
-        return jsonify({"ok": False, "error": "Please provide a valid phone number."}), 400
-    res = send_vonage_2fa(phone)
-    return jsonify(res)
-
-
-@app.post("/api/2fa/verify")
-def api_2fa_verify():
-    data = request.get_json(silent=True) or {}
-    req_id = str(data.get("request_id", "")).strip()
-    code = str(data.get("code", "")).strip()
-    if not req_id or not code:
-        return jsonify({"ok": False, "error": "Request ID and verification code required."}), 400
-    res = check_vonage_2fa(req_id, code)
-    return jsonify(res)
 
 
 @app.post("/recompute")
