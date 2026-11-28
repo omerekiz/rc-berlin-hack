@@ -5,36 +5,6 @@
 
 ---
 
-```mermaid
-flowchart TD
-    subgraph S1["1. Portco Ingestion"]
-        A["40+ Startup Updates<br/>(Emails, Notion, PDF, Slack)"]
-    end
-
-    subgraph S2["2. On-Device Distil Labs SLM (350M Engine)"]
-        B["Local Inference (18ms, Zero Cloud Leak)<br/>• Omission Detection: is_missing flags<br/>• Spin Reconciliation: Hard Runway = Cash / Net Burn<br/>• Ask Extraction: Capital, Talent, Intros"]
-    end
-
-    subgraph S3["3. Standardized Audit Card"]
-        C["Normalized Structure<br/>• 4 Core Metrics: ARR, Net Burn, Cash, Runway<br/>• Audit Flags: Spin & Missing Data Alerts<br/>• Highlights & Lowlights (Spin Filtered)<br/>• Actionable Asks with Assigned Actionees"]
-    end
-
-    subgraph S4["4. Finance Manager Approval Layer"]
-        D["Human-in-the-Loop Review<br/>• 1-Click Missing Metric Email to Founder<br/>• Inline Value Adjustment & Override<br/>• Lock & Approve for LP Report"]
-    end
-
-    subgraph S5["5. Consolidated Quarterly LP Report"]
-        E["Institutional Fund Report<br/>• Aggregated Portfolio ARR & Median Growth<br/>• Unified Action Hub for Fund Partners<br/>• 1-Click LP Report Export"]
-    end
-
-    A ==> B
-    B ==> C
-    C ==> D
-    D ==> E
-```
-
----
-
 ## 🎯 Executive Summary & The Problem
 
 Every quarter, venture capital funds face an operational nightmare:
@@ -49,11 +19,42 @@ Every quarter, venture capital funds face an operational nightmare:
 
 ## 🏗️ End-to-End Product Architecture
 
-1. **Portco Update Ingestion:** Raw updates pasted or synced from 40+ startups in any informal format (emails, Notion exports, Slack messages, PDF snippets).
-2. **On-Device Distil Labs SLM (350M–1B Engine):** 100% local execution in 18ms with zero cloud transmission (LP NDA & BaFin compliant).
-3. **Structured Extraction & Audit Triage:** Normalizes the 4 key metrics (ARR, Net Burn, Cash, Hard Runway), flags missing metrics, separates authentic highlights/lowlights, and extracts founder asks.
-4. **Finance Manager Review & Approval Layer:** Human-in-the-loop dashboard providing 1-click missing metric email chasers, inline metric overrides with an audit trail, and approval gates.
-5. **Aggregated Quarterly LP Report:** Automatically aggregates portfolio ARR, median growth, and risk distribution into an executive-ready LP report.
+```
+ ┌────────────────────────────────────────────────────────────────────────┐
+ │                    1. Portco Update Ingestion                          │
+ │  (Raw email updates, founder memos, Notion dumps, unstructured text)  │
+ └───────────────────────────────────┬────────────────────────────────────┘
+                                     │
+                                     ▼
+ ┌────────────────────────────────────────────────────────────────────────┐
+ │           2. On-Device Distil Labs SLM (~350M–1B Engine)               │
+ │           Runs locally in 15–20ms • Zero cloud data leakage            │
+ └───────────────────────────────────┬────────────────────────────────────┘
+                                     │
+                                     ▼
+ ┌────────────────────────────────────────────────────────────────────────┐
+ │               3. Structured Extraction & Audit Triage                  │
+ │  • Financial Metrics: ARR, MRR, Net Burn, Cash Balance, Hard Runway   │
+ │  • Missing Data Flags: [ALERT: Cash balance missing from update]       │
+ │  • Highlights & Lowlights: Extracted without founder spin              │
+ │  • Founder Asks: Who needs help with hiring, enterprise sales, bridge  │
+ └───────────────────────────────────┬────────────────────────────────────┘
+                                     │
+                                     ▼
+ ┌────────────────────────────────────────────────────────────────────────┐
+ │         4. Finance Manager Review, Adjustment & Approval Layer         │
+ │  • Interactive editable dashboard for Fund Controller / Associate     │
+ │  • One-click metric adjustment & override with audit log               │
+ │  • Approve / Flag for Follow-up buttons                                │
+ └───────────────────────────────────┬────────────────────────────────────┘
+                                     │
+                                     ▼
+ ┌────────────────────────────────────────────────────────────────────────┐
+ │             5. Aggregated Quarterly LP Investor Report                 │
+ │  • Standardized institutional tear-sheets ready to send to LPs         │
+ │  • Portfolio Health Heatmap: Tier 1 Outperformers vs. Capital Cliffs   │
+ └────────────────────────────────────────────────────────────────────────┘
+```
 
 ---
 
@@ -82,16 +83,6 @@ A generic base model or simple keyword search fails catastrophically on this tas
 ---
 
 ## 📋 Concrete Input & Output Specification
-
-| Raw Element in Email | Problem / Pattern | Model's Reconciled Audit Output |
-| :--- | :--- | :--- |
-| *"~10 months runway if pending €180k grant arrives"* | **Founder Runway Spin** | Computed **Hard Runway: 5.0 months** ($360k cash / $72k net burn) |
-| *Cash balance omitted from update text* | **Data Omission** | Deterministically sets **`is_missing: true` + 1-Click Email Chaser** |
-| *"Lost key renewal with Allianz; Lead ML Engineer resigned"* | **Buried in narrative** | Cleanly extracted into structured **`lowlights` array** |
-| *"Looking for $250k–$500k bridge debt facility"* | **Unrouted Ask** | Categorized: **`CAPITAL` ➔ Actionee: General Partner** |
-| *"Urgent intros to Munich / Berlin enterprise CISOs"* | **Unrouted Ask** | Categorized: **`INTRODUCTIONS` ➔ Actionee: GTM Team** |
-
----
 
 ### Input (Raw, Unstructured Founder Update):
 ```text
