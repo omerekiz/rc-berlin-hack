@@ -1082,10 +1082,15 @@ $("benchModal").onclick = e => { if (e.target === $("benchModal")) $("benchModal
 const SEP = /^[ \t]*={3,}[ \t]*$/m;
 const splitUpdates = t => t.split(SEP).map(x => x.trim()).filter(Boolean);
 
-$("ingestRunBtn").onclick = () => {
-  const texts = splitUpdates($("customUpdateText").value);
-  if (texts.length) runExtraction(texts, true);
-};
+if ($("ingestRunBtn")) {
+  $("ingestRunBtn").onclick = () => {
+    const textEl = $("customUpdateText");
+    if (textEl) {
+      const texts = splitUpdates(textEl.value);
+      if (texts.length) runExtraction(texts, true);
+    }
+  };
+}
 
 // A file dropped outside the drop area must not replace the page (and lose the audit).
 ["dragover", "drop"].forEach(n => window.addEventListener(n, e => e.preventDefault()));
@@ -1331,8 +1336,8 @@ async function saveEdit() {
   const saved = await saveToHistory([it]);
   if (saved && state === it) banner(esc(saved.text), saved.ok ? "ok" : "err");
 }
-$("metrics").addEventListener("change", e => { if (!Number.isNaN(parseNum(e.target.value))) saveEdit(); });
-$("company").addEventListener("change", saveEdit);
+if ($("metrics")) $("metrics").addEventListener("change", e => { if (!Number.isNaN(parseNum(e.target.value))) saveEdit(); });
+if ($("company")) $("company").addEventListener("change", saveEdit);
 
 const companyKey = it => ((it.ok && it.record.company) || "").trim().replace(/\s+/g, " ").toLowerCase();
 
