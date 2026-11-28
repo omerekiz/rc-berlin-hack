@@ -155,22 +155,31 @@ def analyze(record):
 
 # ---------------------------------------------------------------- portfolio
 
-TRIAGE_ORDER = {"HEALTHY": 0, "NEEDS_MONITORING": 1, "CRITICAL": 2}
+# Sort order of importance: Critical / Action Required first, then Needs Monitoring, then Healthy at the end
+TRIAGE_ORDER = {"CRITICAL": 0, "NEEDS_MONITORING": 1, "HEALTHY": 2}
 
 
 def _health_key(a):
-    """Sort key, best first: triage, then cash-flow positive, then longest runway.
-
-    Uses computed runway, else stated runway; unknown runway sorts last.
-    Ties go to the company with fewer problem flags.
+    """Sort key, critical / priority first:
+    1. Critical assets first (shortest runway, acute capital cliffs),
+    2. Needs monitoring (discrepancies and omissions),
+    3. Healthy / on-track companies at the end (longest runway / self-sustaining).
     """
     positive = a["net_burn_computed"] is not None and a["net_burn_computed"] <= 0
     runway = a["runway_computed"]
     if runway is None:
         runway = a["record"]["runway_stated"]
     problems = sum(f["severity"] != "INFO" for f in a["flags"])
-    return (TRIAGE_ORDER[a["triage"]], not positive, runway is None,
-            -(runway or 0), problems, (a["record"]["company"] or "").lower())
+    tier = TRIAGE_ORDER[a["triage"]]
+
+    if a["triage"] == "CRITICAL":
+        # Shortest runway first, most problems first
+        return (tier, runway is None, runway or 0, -problems, (a["record"]["company"] or "").lower())
+    elif a["triage"] == "NEEDS_MONITORING":
+        return (tier, runway is None, runway or 0, -problems, (a["record"]["company"] or "").lower())
+    else:
+        # Healthy: self-sustaining first, longest runway first
+        return (tier, not positive, -(runway or 0), (a["record"]["company"] or "").lower())
 
 
 def aggregate(records):

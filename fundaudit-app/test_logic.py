@@ -121,7 +121,7 @@ def test_aggregate_ranking_and_totals():
     bad = rec(company="Bad", mrr=10000, gross_burn=60000, cash=100000, runway_stated=2)
     items = [bad, ok, watch, good, rich]
     p = aggregate(items)
-    assert [items[i]["company"] for i in p["ranking"]] == ["Rich", "Good", "Ok", "Watch", "Bad"]
+    assert [items[i]["company"] for i in p["ranking"]] == ["Bad", "Watch", "Rich", "Good", "Ok"]
     assert p["triage_counts"] == {"HEALTHY": 3, "NEEDS_MONITORING": 1, "CRITICAL": 1}
     assert p["totals"]["arr"] == {"sum": 600, "count": 3}
     assert p["totals"]["net_burn"] == {"sum": 80000, "count": 4}  # Rich excluded
@@ -137,7 +137,7 @@ def test_aggregate_empty_unknown_and_duplicates():
     p = aggregate([unknown, short])
     assert p["totals"]["mrr"] == {"sum": None, "count": 0}
     assert p["duplicates"] == ["A", "a"]
-    assert p["ranking"] == [1, 0]  # HEALTHY outranks NEEDS_MONITORING
+    assert p["ranking"] == [0, 1]  # Priority order: needs monitoring / issues first
 
 
 def test_pdf_empty_and_awkward_text():
