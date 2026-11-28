@@ -453,20 +453,25 @@
   }
 
   /* Single Company Audit Card View */
-  .action-alert-banner {
-    background: var(--status-burgundy-bg);
-    border: 1px solid var(--status-burgundy-border);
-    border-left: 5px solid var(--status-burgundy-ink);
-    color: var(--status-burgundy-ink);
-    padding: 14px 18px;
+  .audit-note-banner {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #64748B;
+    color: #334155;
+    padding: 12px 18px;
     border-radius: 6px;
     margin-bottom: 22px;
     font-size: 13px;
     line-height: 1.5;
   }
-  .action-alert-banner b {
-    font-weight: 700;
-    color: #4C0519;
+  .audit-note-banner.is-critical {
+    border-left-color: #881337;
+    background: #FFFDFD;
+    border-color: #FECDD3;
+  }
+  .audit-note-banner b {
+    font-weight: 600;
+    color: #0F172A;
   }
 
   .card-toolbar {
@@ -509,12 +514,12 @@
     transition: all 0.15s ease;
   }
   .metric-field.is-missing {
-    border-color: #FDA4AF;
-    background: #FFFBFB;
+    border-color: #E2E8F0;
+    background: #F9FAFB;
   }
   .metric-field.is-missing label {
-    color: var(--status-burgundy-ink);
-    font-weight: 700;
+    color: var(--ink-muted);
+    font-weight: 600;
   }
   .metric-field label {
     display: block;
@@ -544,12 +549,11 @@
     border-color: #111827;
   }
   .metric-field .missing-prompt {
-    font-size: 10px;
-    font-weight: 700;
-    color: var(--status-burgundy-ink);
-    margin-top: 4px;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #94A3B8;
+    margin-top: 3px;
+    font-style: italic;
   }
 
   /* Compare Boxes */
@@ -649,16 +653,18 @@
   }
   .email-textarea {
     width: 100%;
-    min-height: 140px;
-    padding: 12px;
+    min-height: 380px;
+    padding: 16px;
     border: 1px solid var(--border);
     border-radius: 6px;
-    background: #FAFAFC;
+    background: #FFFFFF;
     color: var(--ink-primary);
     font-size: 13px;
     font-family: inherit;
     line-height: 1.6;
-    margin-top: 6px;
+    margin-top: 8px;
+    resize: vertical;
+    box-sizing: border-box;
   }
 
   /* Bottom Institutional Verification Bar */
@@ -1255,8 +1261,8 @@ function renderCard(d) {
   $("metrics").innerHTML = NUMS.map(([k, label]) =>
     `<div class="metric-field" id="f_${k}">
        <label for="m_${k}">${label}</label>
-       <input id="m_${k}" data-k="${k}" inputmode="decimal" placeholder="Missing" value="${state.record[k] ?? ""}">
-       <div class="missing-prompt" hidden>Data Missing • Request from Founder</div>
+       <input id="m_${k}" data-k="${k}" inputmode="decimal" placeholder="Unstated" value="${state.record[k] ?? ""}">
+       <div class="missing-prompt" hidden>Unstated</div>
      </div>`).join("");
 
   document.querySelectorAll("#metrics input").forEach(inp => inp.addEventListener("input", onEdit));
@@ -1281,7 +1287,7 @@ function renderAnalysis(a) {
   $("cmpBurn").classList.toggle("discrepancy", codes.includes("BURN_MISMATCH"));
   $("cmpRunway").classList.toggle("discrepancy", codes.includes("RUNWAY_MISMATCH"));
 
-  // Actionable Banner on Card for Critical / Missing / Variance cases
+  // Calm, informative audit note for Critical / Missing / Variance cases
   const isCritical = a.triage === "CRITICAL";
   const hasMissing = a.flags.some(f => f.code === "MISSING");
   const hasSpin = a.flags.some(f => f.code === "RUNWAY_MISMATCH");
@@ -1289,17 +1295,21 @@ function renderAnalysis(a) {
   
   if (isCritical || hasMissing || hasSpin || hasBurn) {
     $("actionAlertBox").hidden = false;
-    let bText = `<b>Action Required: Fiduciary Audit Alert:</b> `;
+    $("actionAlertBox").className = "audit-note-banner" + (isCritical ? " is-critical" : "");
+    let notes = [];
     if (hasMissing) {
-      bText += `Core metrics are missing from this update (highlighted below). Use the <b>Draft Founder Inquiry</b> section to request bank verification. `;
+      notes.push("Certain metrics were unstated in this update. You can manually enter verified figures above or generate a founder inquiry below.");
     }
     if (hasSpin) {
-      bText += `Reported runway differs from calculated hard cash runway. Discrepancy flagged for General Partner review. `;
+      notes.push(`Reported runway differs from computed hard runway (${fmt(a.runway_computed)} mo vs stated ${fmt(r.runway_stated)} mo). Check if founder includes uncommitted grant pipeline.`);
+    }
+    if (hasBurn) {
+      notes.push(`Stated net burn ($${fmt(r.net_burn_stated)}) differs from gross minus MRR ($${fmt(a.net_burn_computed)}). Check for non-recurring expenditures.`);
     }
     if (isCritical && !hasMissing && !hasSpin) {
-      bText += `Verified hard runway is below 6 months. Operational bridge contingency recommended. `;
+      notes.push(`Verified cash runway is under 6 months (${fmt(a.runway_computed)} mo). Review bridge syndication.`);
     }
-    $("actionAlertBox").innerHTML = bText;
+    $("actionAlertBox").innerHTML = `<b>Audit Note:</b> ${notes.join(" ")}`;
   } else {
     $("actionAlertBox").hidden = true;
   }
@@ -1354,6 +1364,8 @@ $("emailBtn").onclick = async () => {
   $("emailTo").textContent = `founder@${(state.record.company || "company").toLowerCase().replace(/[^a-z0-9]/g, "")}.com`;
   $("emailSubj").textContent = `RC Berlin Ventures: Q3 Portfolio Audit & Data Verification (${state.record.company || "Update"})`;
   $("email").value = d.email || d.error;
+  $("email").style.height = "auto";
+  $("email").style.height = Math.max(380, $("email").scrollHeight + 20) + "px";
 };
 
 // Copy email button
