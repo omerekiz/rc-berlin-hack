@@ -310,6 +310,14 @@ def aggregate():
     return jsonify(logic.aggregate(records if isinstance(records, list) else []))
 
 
+@app.get("/history/arr")
+def history_arr():
+    try:
+        return jsonify(history.arr_history("mock" if MOCK else "app"))
+    except Exception as e:
+        return jsonify({"error": "Could not read ARR history. " + history.safe_error(e)}), 502
+
+
 @app.post("/history/add")
 def history_add():
     records = (request.get_json(silent=True) or {}).get("records")

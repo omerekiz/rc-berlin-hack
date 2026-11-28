@@ -979,6 +979,18 @@
     </div>
   </div>
 
+  <!-- ARR history from ClickHouse -->
+  <div id="arrPanel" class="panel" hidden>
+    <h3 style="margin:0 0 2px; font-size:17px; font-weight:800; color:var(--ink-primary);">Portfolio ARR as reports arrive</h3>
+    <div id="arrNote" style="font-size:12px; color:var(--ink-muted); margin-bottom:12px;"></div>
+    <div id="arrTotal" style="font-size:30px; font-weight:800; color:var(--ink-primary);"></div>
+    <div id="arrCoverage" style="font-size:12px; color:var(--ink-muted); margin-bottom:8px;"></div>
+    <div id="arrChart" style="position:relative;"></div>
+    <details id="arrTableWrap" style="margin-top:8px; font-size:12px;"><summary style="cursor:pointer;">Show as table</summary>
+      <div style="overflow-x:auto;"><table id="arrTable" style="width:100%; border-collapse:collapse; margin-top:6px;"></table></div>
+    </details>
+  </div>
+
   <!-- Bottom Institutional Verification Bar -->
   <div class="audit-verification-footer">
     <div>PORTIQ Platform • RC Berlin Ventures • 100% On-Premise SLM • GDPR Art. 28 / BaFin Compliant</div>
@@ -1372,6 +1384,76 @@ $("addBtn").onclick = async () => {
   window.scrollTo(0, 0);
 };
 
+// ARR graph, drawn from ClickHouse history so it survives a page refresh.
+let arrData = null, arrRequest = 0;
+const compactNum = v => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(v);
+
+async function loadArr() {
+  const mine = ++arrRequest;
+  let d;
+  try { d = await api("/history/arr"); }
+  catch (e) { d = { error: "Could not reach the app server." }; }
+  if (mine !== arrRequest) return;
+  arrData = d;
+  $("arrPanel").hidden = !$("card").hidden;
+  drawArr();
+}
+
+function drawArr() {
+  const d = arrData;
+  if (!d || $("arrPanel").hidden) return;
+  const empty = d.error || !d.points.length;
+  $("arrTotal").textContent = empty ? "" : fmt(d.points[d.points.length - 1].total);
+  $("arrCoverage").textContent = empty ? "" : `${d.with_arr} of ${d.companies} saved companies have ARR`;
+  $("arrTableWrap").hidden = !!empty;
+  $("arrNote").textContent = d.error ? "" :
+    `From ${d.target === "local" ? "ClickHouse on this computer" : "ClickHouse Cloud"}. Amounts as stated (EUR in the demo), not converted. Shows the order reports arrived, not company growth.`;
+  if (empty) {
+    $("arrChart").innerHTML = `<div style="font-size:13px; color:var(--ink-muted); padding:12px 0;">${d.error ? esc(d.error) : "No ARR saved yet. Add a report to start the graph."}</div>`;
+    return;
+  }
+  const pts = d.points, W = Math.max($("arrChart").clientWidth, 300), H = 240;
+  const L = 56, R = 64, T = 16, B = 30;
+  const peak = Math.max(...pts.map(p => p.total), 1);
+  const mag = 10 ** Math.floor(Math.log10(peak / 4));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(v => v * 4 >= peak);
+  const x = i => pts.length === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (pts.length - 1);
+  const y = v => T + (H - T - B) * (1 - v / (step * 4));
+  const grid = [0, 1, 2, 3, 4].map(k => `<line x1="${L}" x2="${W - R}" y1="${y(k * step)}" y2="${y(k * step)}" stroke="#E5E7EB"/>
+    <text x="${L - 8}" y="${y(k * step) + 4}" text-anchor="end" font-size="11" fill="#6B7280">${compactNum(k * step)}</text>`).join("");
+  const path = pts.map((p, i) => i ? `H${x(i)}V${y(p.total)}` : `M${x(0)},${y(p.total)}`).join("");
+  const room = (W - L - R) / Math.max(pts.length - 1, 1);
+  const labels = pts.map((p, i) => {
+    if (room < 90 && i !== 0 && i !== pts.length - 1) return "";
+    const name = p.company.length > 14 ? p.company.slice(0, 13) + "…" : p.company;
+    return `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6B7280">${esc(name)}</text>`;
+  }).join("");
+  const last = pts.length - 1;
+  const dots = pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.total)}" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"/>
+    <circle class="arr-hit" data-i="${i}" cx="${x(i)}" cy="${y(p.total)}" r="14" fill="transparent" tabindex="0" aria-label="${esc(p.company)}: total ${fmt(p.total)}"/>`).join("");
+  $("arrChart").innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Portfolio ARR as reports arrive">
+    ${grid}<path d="${path}" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>${labels}${dots}
+    <text x="${x(last) + 10}" y="${y(pts[last].total) + 4}" font-size="12" font-weight="700" fill="#111827">${compactNum(pts[last].total)}</text></svg>
+    <div id="arrTip" hidden style="position:absolute; pointer-events:none; background:#111827; color:#fff; border-radius:6px; padding:6px 10px; font-size:12px; white-space:nowrap; transform:translate(-50%,-115%);"></div>`;
+  const signed = v => (v > 0 ? "+" : "") + fmt(v);
+  $("arrChart").querySelectorAll(".arr-hit").forEach(dot => {
+    const show = () => {
+      const i = Number(dot.dataset.i), p = pts[i], tip = $("arrTip");
+      tip.innerHTML = `<b>${esc(p.company)}</b><br>${signed(p.change)} → total ${fmt(p.total)}`;
+      tip.hidden = false;
+      const scale = $("arrChart").clientWidth / W, half = tip.offsetWidth / 2;
+      tip.style.left = Math.min(Math.max(x(i) * scale, half), $("arrChart").clientWidth - half) + "px";
+      tip.style.top = y(p.total) * scale + "px";
+    };
+    const hide = () => { $("arrTip").hidden = true; };
+    dot.onmouseenter = show; dot.onfocus = show; dot.onmouseleave = hide; dot.onblur = hide;
+  });
+  $("arrTable").innerHTML = `<tr><th style="text-align:left">Report</th><th style="text-align:right">Change</th><th style="text-align:right">Total ARR</th></tr>` +
+    pts.map((p, i) => `<tr><td>${i + 1}. ${esc(p.company)}</td><td style="text-align:right">${signed(p.change)}</td><td style="text-align:right">${fmt(p.total)}</td></tr>`).join("");
+}
+window.addEventListener("resize", drawArr);
+window.addEventListener("DOMContentLoaded", loadArr);
+
 // ClickHouse history is saved automatically, one request at a time and in order.
 let saveQueue = Promise.resolve();
 function saveToHistory(list) {
@@ -1382,6 +1464,7 @@ function saveToHistory(list) {
     try { d = await api("/history/add", { records }); }
     catch (e) { d = { error: "Could not reach the app server to save to ClickHouse." }; }
     if (d.error) return { ok: false, text: d.error };
+    loadArr();
     return { ok: true, text: `Saved ${d.saved} to ClickHouse.` +
       (d.skipped ? ` Skipped ${d.skipped} without a company name.` : "") };
   });
@@ -1473,6 +1556,8 @@ async function showPortfolio() {
   state = null;
   state = null;
   showInput(items.length === 0);
+  $("arrPanel").hidden = !arrData;
+  drawArr();
   banner("");
   const good = items.filter(x => x.ok), failed = items.filter(x => !x.ok);
   const p = await api("/aggregate", { records: good.map(x => x.record) });
@@ -1675,6 +1760,7 @@ async function showPortfolio() {
 
 async function openItem(i) {
   $("dropzoneView").hidden = true;
+  $("arrPanel").hidden = true;
   const it = items[i];
   $("portfolio").hidden = true;
   banner("");

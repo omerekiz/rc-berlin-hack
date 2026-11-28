@@ -66,13 +66,23 @@ unknown last), then fewer flags. Totals add figures as stated with **no currency
 conversion**; net burn sums only companies that are burning cash. Failed
 extractions are listed but not ranked or totalled.
 
-## ClickHouse dashboard (optional)
+## ClickHouse ARR history (optional)
 
-Set the three `CLICKHOUSE_*` values in `.env`, run `python history.py` to test the
-connection. The app then saves **automatically** after each audit and after each
-finished number edit (renames are not saved). It sends company names, figures and
-triage (not the update text) to ClickHouse Cloud. Mock-mode rows are
-tagged `mock`. Build the dashboard from the queries in `dashboard.sql`.
+The app saves **automatically** after each audit and each finished number edit
+(renames are not saved): company names, figures and triage, not the update text.
+The page draws "Portfolio ARR as reports arrive" from that history. Mock-mode
+rows are kept apart.
+
+**Local (data stays on this machine).** Install with `brew install --cask clickhouse`,
+give the `default` user a password in your server's users config, listen on
+`127.0.0.1` only, and set `CLICKHOUSE_TARGET=local` and
+`CLICKHOUSE_LOCAL_PASSWORD` in `.env`. Start it with
+`clickhouse server --config-file=/path/to/config.xml`.
+
+**Cloud.** Set `CLICKHOUSE_TARGET=cloud` and the `CLICKHOUSE_HOST`, `_USER` and
+`_PASSWORD` values. `dashboard.sql` has queries for a Cloud dashboard.
+
+Test either with `python history.py`.
 
 ## Rules
 
