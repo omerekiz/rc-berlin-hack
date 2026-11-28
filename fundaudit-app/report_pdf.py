@@ -319,12 +319,13 @@ def build_pdf(records, failed=0, mock=False):
     total_burn_str = logic.fmt(p["totals"]["net_burn"]["sum"])
     median_rw_str = logic.fmt(p["median_runway"]["value"])
     crit_count = p["triage_counts"].get("CRITICAL", 0)
+    holding_noun = f"{crit_count} portfolio holding" if crit_count == 1 else f"{crit_count} portfolio holdings"
 
     letter_text_2 = (
         f"For the period ended September 30, 2026, aggregate contracted ARR across our {p['count']} actively reporting holdings expanded to "
         f"<b>${total_arr_str}</b>, backed by <b>${total_cash_str}</b> in aggregate liquid balance sheet reserves. Net operational burn across "
         f"the fund remained tightly managed at <b>${total_burn_str}/mo</b>, yielding a fund-wide median hard runway of <b>{median_rw_str} months</b>. "
-        f"In accordance with our fiduciary risk framework, our on-device audit identified <b>{crit_count} portfolio holding(s)</b> currently "
+        f"In accordance with our fiduciary risk framework, our on-device audit identified <b>{holding_noun}</b> currently "
         f"operating with fewer than 6 months of verified cash runway. In response, our partnership has proactively initiated syndicate bridge "
         "structuring and cost rationalization measures well ahead of cash depletion to avoid distressed financing."
     )
