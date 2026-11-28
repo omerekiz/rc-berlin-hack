@@ -34,6 +34,14 @@ MOCK = os.environ.get("MOCK") == "1"
 app = Flask(__name__)
 
 
+@app.after_request
+def add_no_cache_headers(response):
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate, max-age=0"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+    return response
+
+
 def system_prompt():
     return json.loads(JOB_FILE.read_text())["task_description"]
 
