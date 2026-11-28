@@ -1,121 +1,152 @@
 [
   {
-    "id": "pair_01_hotel_payment",
-    "task": "PAYMENT_STATUS",
-    "input": "[LOCAL_VAULT]\n{\n  \"booking_type\": \"hotel\",\n  \"property_name\": \"Hotel NH Collection Berlin Mitte\",\n  \"room_total_eur\": 185.00,\n  \"payment_status\": \"prepaid_online\",\n  \"card_charged\": \"Mastercard ending in 4092\",\n  \"local_city_tax_eur\": 9.25,\n  \"city_tax_status\": \"payable_at_reception_cash_or_card\",\n  \"refundable_deposit_hold_eur\": 50.00,\n  \"pin\": \"8821\",\n  \"booking_ref\": \"BKG-4092-811\"\n}\n\n[USER_QUERY]\n\"Did I already pay for the room or do I owe them money when I show up at the desk?\"",
+    "id": "portco_01_cybermesh",
+    "company_name": "CyberMesh AI",
+    "input": "Portfolio Company: CyberMesh AI (Fund II)\nUpdate Date: Q3 / November 2026\n\nHey Ozum & the investment team! \nQuick quarterly wrap-up. Momentum has been strong on product—we shipped our v2 agent pipeline ahead of schedule and customer NPS jumped to 74. On the numbers, ARR closed at $1,450,000 (up from $1,200,000 last quarter). Gross cash spending was roughly $110,000/mo, and monthly revenue is currently at $120,000, so we operated near cash-flow break-even with net burn around $15,000/mo. \n\nHowever, enterprise sales cycles in DACH have lengthened—we lost a key renewal with Allianz to an incumbent competitor. Also, our Lead ML Engineer left for a Big Tech offer.\n\nAsks from the fund:\n1. Urgent intro to enterprise CISOs in Munich or Berlin.\n2. Recommendations for a Senior Staff ML recruiter.",
     "output": {
-      "query_type": "PAYMENT_STATUS",
-      "status": "PARTIALLY_PAID",
-      "direct_answer": "Your room (€185.00) is already paid. You only need to pay €9.25 for the local Berlin city tax at the front desk.",
-      "financial_breakdown": {
-        "room_fee": "PAID (€185.00 via Mastercard *4092)",
-        "due_at_desk": "€9.25 (City Tax)",
-        "deposit_required": "€50.00 temporary hold"
+      "company_name": "CyberMesh AI",
+      "period": "Q3 / November 2026",
+      "financial_metrics": {
+        "arr": {"value": 1450000, "currency": "USD", "is_missing": false},
+        "mrr": {"value": 120000, "currency": "USD", "is_missing": false},
+        "gross_burn_monthly": {"value": 110000, "currency": "USD", "is_missing": false},
+        "net_burn_monthly": {"value": 15000, "currency": "USD", "is_missing": false},
+        "cash_in_bank": {"value": null, "currency": null, "is_missing": true},
+        "runway_months": {"value": null, "is_missing": true}
       },
-      "action_card": {
-        "action_type": "COPY_PIN",
-        "display_label": "Copy Check-in PIN (8821)",
-        "payload": "8821"
-      }
-    }
-  },
-  {
-    "id": "pair_02_transit_connection",
-    "task": "TRANSIT_NAVIGATION",
-    "input": "[LOCAL_VAULT]\n{\n  \"current_segment\": \"arrived_flight\",\n  \"arrival_airport\": \"MUC (Munich Airport)\",\n  \"arrival_terminal\": \"Terminal 2\",\n  \"next_segment\": \"connecting_flight\",\n  \"flight_number\": \"LH 2042\",\n  \"departure_terminal\": \"Terminal 2\",\n  \"gate\": \"G14\",\n  \"boarding_time\": \"14:20 CET\",\n  \"connection_window_minutes\": 50\n}\n\n[USER_QUERY]\n\"Just stepped off the plane. Where am I going and do I need to change terminals?\"",
-    "output": {
-      "query_type": "TRANSIT_NAVIGATION",
-      "status": "CONNECTION_ON_TRACK",
-      "direct_answer": "No terminal transfer needed. Head directly to Gate G14 in Terminal 2 for flight LH 2042. Boarding starts at 14:20 (you have 50 minutes).",
-      "step_by_step": [
-        "Stay in Terminal 2 (do not exit through baggage claim)",
-        "Follow signs for Gates G (Departure Level 04)",
-        "Proceed to Gate G14"
+      "missing_data_flags": [
+        {
+          "metric": "cash_in_bank",
+          "severity": "CRITICAL",
+          "action_required": "Request exact bank balance from founder"
+        },
+        {
+          "metric": "runway_months",
+          "severity": "HIGH",
+          "action_required": "Cannot calculate hard runway without cash balance"
+        }
       ],
-      "action_card": {
-        "action_type": "SHOW_PASS",
-        "display_label": "Open Boarding Pass LH 2042",
-        "payload": "LH2042_PASS"
-      }
+      "highlights": [
+        "Shipped v2 agent pipeline ahead of schedule",
+        "Customer NPS reached 74",
+        "ARR increased to $1.45M (+20.8% QoQ)"
+      ],
+      "lowlights": [
+        "Lost key enterprise renewal with Allianz to incumbent competitor",
+        "Sales cycles lengthening across DACH region",
+        "Key personnel departure: Lead ML Engineer resigned"
+      ],
+      "founder_asks": [
+        {
+          "category": "INTRODUCTIONS",
+          "description": "Urgent intros to enterprise CISOs in Munich or Berlin",
+          "actionee": "Partner Network / GTM Team"
+        },
+        {
+          "category": "TALENT",
+          "description": "Recommendations for Senior Staff ML recruiter",
+          "actionee": "Talent Partner"
+        }
+      ],
+      "health_triage": "NEEDS_MONITORING",
+      "lp_report_summary": "CyberMesh AI reached $1.45M ARR near cash-flow break-even ($15k/mo net burn), though DACH sales cycles have extended and key engineering turnover occurred. Cash balance verification currently pending."
     }
   },
   {
-    "id": "pair_03_taxi_driver_german",
-    "task": "TAXI_DRIVER_CARD",
-    "input": "[LOCAL_VAULT]\n{\n  \"destination\": \"Hotel NH Collection Berlin Mitte\",\n  \"address_local\": \"Leipziger Str. 106-111, 10117 Berlin\",\n  \"city\": \"Berlin\",\n  \"country\": \"Germany\",\n  \"local_language\": \"de\",\n  \"notes_for_driver\": \"Main entrance is on Leipziger Strasse near Spittelmarkt station\"\n}\n\n[USER_QUERY]\n\"I'm getting in a cab. Show the driver where we are going in German.\"",
+    "id": "portco_02_nexus_spin_reconciled",
+    "company_name": "Nexus Robotics",
+    "input": "Nexus Robotics Monthly Update - Oct/Nov 2026\n\nHi everyone,\nEnormous progress this month! We feel great with ~10 months of runway if our pending European innovation grant (€180k) arrives in Q1. Cash balance in our Deutsche Bank account is $360,000. \nOn performance: Gross burn was $90,000 for October, while recurring revenue was $18,000 (ARR around $216,000). Total headcount is now 11. \n\nLowlights: Hardware lead times from Taiwan pushed back our beta deployment by 6 weeks. Our primary CNC supplier in Poland raised unit costs by 12%.\n\nAsks:\n- Looking for a bridge lender or venture debt partner ($250k-$500k facility).\n- Any intros to German logistics automation buyers?",
     "output": {
-      "query_type": "TAXI_DRIVER_CARD",
-      "status": "READY_FOR_DRIVER",
-      "direct_answer": "Here is the German destination card for your taxi driver.",
-      "taxi_card": {
-        "target_language": "Deutsch",
-        "driver_text": "Bitte bringen Sie mich zum: Hotel NH Collection Berlin Mitte, Leipziger Str. 106-111, 10117 Berlin (Haupteingang an der Leipziger Straße nahe U-Bhf Spittelmarkt)."
+      "company_name": "Nexus Robotics",
+      "period": "October/November 2026",
+      "financial_metrics": {
+        "arr": {"value": 216000, "currency": "USD", "is_missing": false},
+        "mrr": {"value": 18000, "currency": "USD", "is_missing": false},
+        "gross_burn_monthly": {"value": 90000, "currency": "USD", "is_missing": false},
+        "net_burn_monthly": {"value": 72000, "currency": "USD", "is_missing": false},
+        "cash_in_bank": {"value": 360000, "currency": "USD", "is_missing": false},
+        "runway_months": {"value": 5.0, "is_missing": false}
       },
-      "action_card": {
-        "action_type": "FULLSCREEN_CARD",
-        "display_label": "Show Fullscreen German Card",
-        "payload": "Bitte bringen Sie mich zum: Hotel NH Collection Berlin Mitte, Leipziger Str. 106-111, 10117 Berlin."
-      }
+      "missing_data_flags": [],
+      "audit_discrepancies": [
+        {
+          "issue": "FOUNDER_RUNWAY_SPIN",
+          "reported_runway": "10.0 months (includes uncommitted €180k grant)",
+          "calculated_hard_runway": "5.0 months ($360k cash / $72k net burn)",
+          "variance_months": 5.0,
+          "severity": "CRITICAL_CAPITAL_CLIFF"
+        }
+      ],
+      "highlights": [
+        "ARR reached $216k ($18k/month recurring revenue)",
+        "Team expanded to 11 full-time employees"
+      ],
+      "lowlights": [
+        "Taiwan hardware lead times delayed beta deployment by 6 weeks",
+        "Polish CNC supplier raised unit manufacturing costs by 12%",
+        "Hard runway sits at only 5.0 months against founder-reported 10 months"
+      ],
+      "founder_asks": [
+        {
+          "category": "CAPITAL",
+          "description": "Venture debt or bridge lender intro for $250k-$500k facility",
+          "actionee": "General Partner / Investment Committee"
+        },
+        {
+          "category": "INTRODUCTIONS",
+          "description": "Intros to German logistics automation buyers",
+          "actionee": "Enterprise GTM Lead"
+        }
+      ],
+      "health_triage": "CRITICAL_RUNWAY_ALERT",
+      "lp_report_summary": "Nexus Robotics reached $216k ARR; net burn stands at $72k/mo with $360k cash. Calculated hard runway is 5.0 months (vs founder's 10-mo estimate based on pending grants). Fund actively evaluating bridge/debt options."
     }
   },
   {
-    "id": "pair_04_baggage_weight_check",
-    "task": "BAGGAGE_COMPLIANCE",
-    "input": "[LOCAL_VAULT]\n{\n  \"airline\": \"Lufthansa\",\n  \"flight_number\": \"LH 204\",\n  \"fare_class\": \"Economy Light\",\n  \"cabin_bag_allowance\": \"1 piece up to 8 kg (max 55 x 40 x 23 cm)\",\n  \"personal_item\": \"1 small bag (max 40 x 30 x 10 cm)\",\n  \"checked_bag_included\": false,\n  \"gate_bag_fee_eur\": 65.00\n}\n\n[USER_QUERY]\n\"My carry-on roller weighs about 10kg. Will they let me on or do I have to pay?\"",
+    "id": "portco_03_biovance_health",
+    "company_name": "BioVance Health",
+    "input": "BioVance Q3 Update:\n\nStrong quarter overall. We crossed €2.8M in ARR (growing 18% QoQ) with net negative churn (-2%). We are highly capital efficient: Net burn was only €32,000 last month. Cash balance in the bank is €1,850,000, giving us well over 50 months of runway at current spend. We also secured CE mark certification for our diagnostic software.\n\nChallenges: US FDA approval pathway is moving slower than expected, pushed from Q1 2027 to Q3 2027.\n\nAsks:\n- Looking for intro to FDA regulatory consultants with AI diagnostics experience.\n- Hiring a US Head of Sales based on the East Coast.",
     "output": {
-      "query_type": "BAGGAGE_COMPLIANCE",
-      "status": "OVERWEIGHT_WARNING",
-      "direct_answer": "Your fare allows a maximum of 8 kg for carry-on. At 10 kg, you risk a €65.00 gate-check penalty fee.",
-      "rules": {
-        "limit": "8 kg maximum",
-        "penalty_at_gate": "€65.00 if weighed at gate",
-        "recommendation": "Move 2 kg into your small personal bag (backpack) before boarding."
+      "company_name": "BioVance Health",
+      "period": "Q3 2026",
+      "financial_metrics": {
+        "arr": {"value": 2800000, "currency": "EUR", "is_missing": false},
+        "mrr": {"value": 233333, "currency": "EUR", "is_missing": false},
+        "gross_burn_monthly": {"value": null, "currency": null, "is_missing": true},
+        "net_burn_monthly": {"value": 32000, "currency": "EUR", "is_missing": false},
+        "cash_in_bank": {"value": 1850000, "currency": "EUR", "is_missing": false},
+        "runway_months": {"value": 57.8, "is_missing": false}
       },
-      "action_card": {
-        "action_type": "VIEW_POLICY",
-        "display_label": "View Lufthansa Economy Light Bag Rules",
-        "payload": "BAGGAGE_POLICY_DOC"
-      }
-    }
-  },
-  {
-    "id": "pair_05_airbnb_checkin_code",
-    "task": "PROPERTY_CHECKIN",
-    "input": "[LOCAL_VAULT]\n{\n  \"booking_type\": \"apartment_rental\",\n  \"property_name\": \"Mitte Design Loft\",\n  \"host_name\": \"Stefan\",\n  \"check_in_time\": \"15:00 onwards\",\n  \"keypad_code\": \"*4920#\",\n  \"wifi_ssid_offline_record\": \"MitteLoft_5G\",\n  \"wifi_password_offline_record\": \"berlin2026!\",\n  \"quiet_hours\": \"22:00 to 07:00\"\n}\n\n[USER_QUERY]\n\"Standing outside the apartment building door, how do I get in and what's the key code?\"",
-    "output": {
-      "query_type": "PROPERTY_CHECKIN",
-      "status": "KEY_AVAILABLE",
-      "direct_answer": "Use keypad code *4920# on the brass electronic lockbox next to the front door. Check-in is available anytime after 15:00.",
-      "access_details": {
-        "door_code": "*4920#",
-        "host": "Stefan",
-        "apartment_wifi_password": "berlin2026!"
-      },
-      "action_card": {
-        "action_type": "COPY_CODE",
-        "display_label": "Copy Door Code (*4920#)",
-        "payload": "*4920#"
-      }
-    }
-  },
-  {
-    "id": "pair_06_unpaid_hotel_pay_at_desk",
-    "task": "PAYMENT_STATUS",
-    "input": "[LOCAL_VAULT]\n{\n  \"booking_type\": \"hotel\",\n  \"property_name\": \"Scandic Frankfurt Museumsufer\",\n  \"room_total_eur\": 240.00,\n  \"payment_status\": \"pay_at_property\",\n  \"card_on_file\": \"Visa ending in 1902 (guarantee only, not charged)\",\n  \"breakfast_included\": true,\n  \"local_tourism_fee_eur\": 4.00\n}\n\n[USER_QUERY]\n\"Did they charge my card already or do I pay the entire balance today?\"",
-    "output": {
-      "query_type": "PAYMENT_STATUS",
-      "status": "UNPAID_PAY_AT_PROPERTY",
-      "direct_answer": "Nothing has been charged to your card yet. You must pay the full balance of €244.00 (€240.00 room + €4.00 tourism fee) upon arrival at reception.",
-      "financial_breakdown": {
-        "room_fee": "UNPAID (€240.00)",
-        "due_at_desk": "€244.00 total",
-        "card_status": "Visa *1902 held as guarantee only"
-      },
-      "action_card": {
-        "action_type": "SHOW_CONFIRMATION",
-        "display_label": "View Booking Confirmation",
-        "payload": "SCANDIC_CONFIRMATION"
-      }
+      "missing_data_flags": [
+        {
+          "metric": "gross_burn_monthly",
+          "severity": "LOW",
+          "action_required": "Gross OPEX not explicitly split from net burn"
+        }
+      ],
+      "highlights": [
+        "ARR reached €2.8M with +18% QoQ growth",
+        "Net negative churn (-2%)",
+        "Achieved European CE mark certification for diagnostic software",
+        "Exceptional capital runway (> 50 months on €1.85M cash balance)"
+      ],
+      "lowlights": [
+        "US FDA approval timeline deferred from Q1 2027 to Q3 2027"
+      ],
+      "founder_asks": [
+        {
+          "category": "REGULATORY",
+          "description": "Intro to FDA regulatory consultants specialized in AI diagnostics",
+          "actionee": "Healthcare Venture Partner"
+        },
+        {
+          "category": "TALENT",
+          "description": "Recruiting US Head of Sales (East Coast based)",
+          "actionee": "Talent Network"
+        }
+      ],
+      "health_triage": "TIER_1_OUTPERFORMER",
+      "lp_report_summary": "BioVance Health demonstrated stellar capital efficiency, scaling to €2.8M ARR (+18% QoQ) with €1.85M in cash (> 4 years runway) and CE mark certification, despite US FDA timelines extending into late 2027."
     }
   }
 ]
