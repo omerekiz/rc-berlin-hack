@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FundAudit — Investor Reporting AI for VC</title>
+<title>FundAudit — Executive Portfolio Intelligence</title>
 <style>
   :root {
-    --bg: #090D16;
-    --panel: #111827;
-    --panel-hover: #162032;
+    --bg: #080C16;
+    --panel: #0F172A;
+    --panel-hover: #162035;
     --ink: #F8FAFC;
     --muted: #94A3B8;
     --line: #1E293B;
+    --line-active: #334155;
     --accent: #38BDF8;
-    --accent-dark: #0284C7;
+    --accent-glow: rgba(56, 189, 248, 0.35);
     --red: #F43F5E;
     --red-bg: rgba(244, 63, 94, 0.12);
     --red-border: rgba(244, 63, 94, 0.35);
@@ -23,7 +24,7 @@
     --green: #10B981;
     --green-bg: rgba(16, 185, 129, 0.12);
     --green-border: rgba(16, 185, 129, 0.35);
-    --grey-bg: #0F172A;
+    --purple: #A855F7;
   }
   * { box-sizing: border-box; }
   body {
@@ -38,26 +39,30 @@
   header {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 14px 28px;
+    gap: 16px;
+    padding: 16px 36px;
     background: #0B1120;
     border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(8px);
   }
   .logo-box {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
     background: linear-gradient(135deg, #38BDF8, #6366F1);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 16px;
+    font-size: 17px;
     color: #fff;
-    box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
   }
   header h1 {
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 700;
     margin: 0;
     color: #F8FAFC;
@@ -72,9 +77,9 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 10px;
+    padding: 5px 12px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 600;
     border: 1px solid var(--line);
     background: #0F172A;
@@ -85,136 +90,83 @@
     background: rgba(56, 189, 248, 0.08);
   }
   .dot-green {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: #10B981;
-    box-shadow: 0 0 8px #10B981;
+    box-shadow: 0 0 10px #10B981;
   }
   .spacer { flex: 1; }
 
-  /* Main Layout */
-  main {
-    display: grid;
-    grid-template-columns: minmax(350px, 1fr) minmax(420px, 1.3fr);
-    gap: 20px;
-    padding: 24px 28px;
-    max-width: 1440px;
-    margin: 0 auto;
+  /* Hero Report Button */
+  .btn-report-hero {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #059669, #10B981);
+    border: 1px solid #34D399;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.35);
+    transition: all 0.2s ease;
   }
-  @media (max-width: 960px) {
-    main { grid-template-columns: 1fr; padding: 16px; }
+  .btn-report-hero:hover {
+    filter: brightness(1.15);
+    transform: translateY(-1px);
+    box-shadow: 0 0 26px rgba(16, 185, 129, 0.5);
+  }
+  .btn-report-hero:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
   }
 
-  /* Panels */
+  /* Main Full-Width Container */
+  main {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 28px 36px 60px;
+  }
+
+  /* Full-Width Panel */
   .panel {
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    border-radius: 14px;
+    padding: 26px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   }
-  .panel h2 {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    margin: 0 0 10px;
+
+  /* Top Toolbar */
+  .toolbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    margin-bottom: 20px;
   }
 
-  /* Textarea */
-  textarea {
-    width: 100%;
-    font-family: ui-monospace, Menlo, Monaco, Consolas, monospace;
-    font-size: 12.5px;
-    background: #0A0F1D;
-    color: #E2E8F0;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 12px;
-    resize: vertical;
-    line-height: 1.5;
-  }
-  textarea:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
-  }
-  #update { min-height: 360px; }
-
-  /* Quick-Fill Chips */
-  .chips-bar {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-  }
-  .chip {
-    padding: 4px 9px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 600;
-    background: #1E293B;
-    border: 1px solid #334155;
-    color: #CBD5E1;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-  .chip:hover {
-    background: #334155;
-    color: #fff;
-    border-color: #475569;
-  }
-
-  /* Buttons & Controls */
-  .row {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-top: 12px;
-  }
-  select, button {
-    font: inherit;
-    border-radius: 7px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-  select {
-    padding: 7px 10px;
-    border: 1px solid var(--line);
-    background: #0F172A;
-    color: #CBD5E1;
-  }
+  /* Buttons */
   button {
-    padding: 8px 14px;
-    border: 1px solid var(--line);
-    background: #1E293B;
-    color: #E2E8F0;
+    font: inherit;
+    border-radius: 8px;
+    cursor: pointer;
+    padding: 8px 16px;
     font-weight: 600;
     font-size: 13px;
+    border: 1px solid var(--line);
+    background: #1E293B;
+    color: #E2E8F0;
+    transition: all 0.15s ease;
   }
   button:hover {
     background: #2D3748;
+    color: #fff;
     border-color: #4A5568;
-    color: #fff;
-  }
-  button.primary {
-    background: linear-gradient(135deg, #0284C7, #2563EB);
-    border-color: #38BDF8;
-    color: #fff;
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
-  }
-  button.primary:hover {
-    filter: brightness(1.1);
-  }
-  button.success {
-    background: linear-gradient(135deg, #059669, #10B981);
-    border-color: #34D399;
-    color: #fff;
   }
   button.accent-outline {
     background: rgba(56, 189, 248, 0.1);
@@ -224,54 +176,164 @@
   button.accent-outline:hover {
     background: rgba(56, 189, 248, 0.2);
   }
-  button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-  /* Banners */
-  .banner {
-    padding: 10px 14px;
-    border-radius: 8px;
-    margin-bottom: 14px;
-    font-size: 13px;
-  }
-  .banner.err {
-    background: var(--red-bg);
-    border: 1px solid var(--red-border);
-    color: #FDA4AF;
-  }
-
-  /* Card Head */
-  .card-head {
+  /* Section Headings */
+  .dash-head {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
     margin-bottom: 16px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--line);
   }
-  .card-head input {
-    font-size: 20px;
-    font-weight: 700;
-    background: transparent;
+  .dash-head h2 {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0;
     color: #F8FAFC;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    padding: 2px 8px;
-    flex: 1;
-    min-width: 160px;
+    letter-spacing: -0.02em;
   }
-  .card-head input:hover, .card-head input:focus {
-    background: #0A0F1D;
-    border-color: var(--line);
-    outline: none;
+  .dash-head .sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
   }
 
-  /* Triage Badges */
+  /* KPI Tiles */
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin: 18px 0 24px;
+  }
+  @media (max-width: 1024px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+  .tile {
+    border: 1px solid var(--line);
+    background: #0A0F1D;
+    border-radius: 10px;
+    padding: 14px 16px;
+    transition: all 0.2s ease;
+  }
+  .tile:hover {
+    border-color: #334155;
+    background: #0E1529;
+  }
+  .tile span {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .tile b {
+    font-size: 22px;
+    font-weight: 800;
+    color: #F8FAFC;
+    font-variant-numeric: tabular-nums;
+  }
+  .tile small {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Health Distribution Bar */
+  .bar-container {
+    background: #0A0F1D;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+  }
+  .bar {
+    display: flex;
+    height: 12px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #1E293B;
+    margin-top: 8px;
+  }
+  .c-HEALTHY { background: #10B981; }
+  .c-NEEDS_MONITORING { background: #F59E0B; }
+  .c-CRITICAL { background: #F43F5E; }
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: #CBD5E1;
+  }
+  .legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    margin-right: 6px;
+  }
+
+  /* Ranking Table / Cards */
+  .rank-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 28px 0 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .rank {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .rank button {
+    display: grid;
+    grid-template-columns: 36px 1fr auto auto;
+    gap: 16px;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 8px;
+    border: 1px solid var(--line);
+    border-left-width: 6px;
+    padding: 14px 20px;
+    background: #0A0F1D;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+  }
+  .rank button:hover {
+    background: #141B2D;
+    transform: translateX(2px);
+    border-color: #334155;
+  }
+  .rank .pos-num {
+    font-size: 16px;
+    font-weight: 800;
+    color: #64748B;
+  }
+  .rank .co-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #F8FAFC;
+  }
+  .rank small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .rank .HEALTHY { border-left-color: #10B981; }
+  .rank .NEEDS_MONITORING { border-left-color: #F59E0B; }
+  .rank .CRITICAL { border-left-color: #F43F5E; }
+
+  /* Triage Pills */
   .triage {
     font-weight: 700;
     font-size: 11px;
     letter-spacing: 0.06em;
-    padding: 5px 11px;
+    padding: 5px 12px;
     border-radius: 999px;
   }
   .triage.CRITICAL {
@@ -289,113 +351,37 @@
     color: #A7F3D0;
     border: 1px solid var(--green-border);
   }
-  .latency {
-    font-size: 12px;
-    color: var(--accent);
-    font-family: ui-monospace, monospace;
-    background: rgba(56, 189, 248, 0.08);
-    padding: 3px 8px;
-    border-radius: 5px;
-    border: 1px solid rgba(56, 189, 248, 0.2);
-  }
 
-  /* Metric Grid */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  @media (max-width: 560px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  .metric {
-    background: #0F172A;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 10px;
-  }
-  .metric label {
-    display: block;
-    font-size: 10.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    margin-bottom: 4px;
-  }
-  .metric input {
-    width: 100%;
-    padding: 6px 8px;
-    background: #0A0F1D;
-    color: #F8FAFC;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    font-size: 15px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .metric input.null {
-    background: #181E2E;
-    color: #64748B;
-  }
-  .metric input.edited {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
-  }
-
-  /* Stated vs Computed Compare */
-  .compare {
+  /* Audit Flags & Asks Section */
+  .dash-grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin: 14px 0;
+    gap: 16px;
+    margin-top: 24px;
   }
-  .cmp {
+  @media (max-width: 860px) { .dash-grid-2 { grid-template-columns: 1fr; } }
+  .box-card {
+    background: #0A0F1D;
     border: 1px solid var(--line);
-    background: #0F172A;
-    border-radius: 8px;
-    padding: 12px;
+    border-radius: 10px;
+    padding: 18px 20px;
   }
-  .cmp.bad {
-    border-color: var(--red-border);
-    background: var(--red-bg);
-  }
-  .cmp h3 {
-    margin: 0 0 8px;
-    font-size: 11px;
-    color: var(--muted);
+  .box-card h3 {
+    margin: 0 0 12px;
+    font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-  }
-  .cmp .vals {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    font-variant-numeric: tabular-nums;
-  }
-  .cmp .vals div span {
-    display: block;
-    font-size: 10.5px;
     color: var(--muted);
   }
-  .cmp .vals b {
-    font-size: 16px;
-    color: #F8FAFC;
-  }
-  .cmp.bad .vals b {
-    color: #FDA4AF;
-  }
-
-  /* Flags */
   .flags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 16px;
-    min-height: 24px;
+    gap: 8px;
   }
   .flag {
-    font-size: 11.5px;
-    padding: 4px 9px;
-    border-radius: 5px;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
     font-weight: 600;
   }
   .flag.CRITICAL, .flag.HIGH {
@@ -413,159 +399,185 @@
     color: #A7F3D0;
     border: 1px solid var(--green-border);
   }
-  .flag small {
-    font-weight: 400;
-    opacity: 0.85;
-    margin-left: 4px;
+
+  /* Single Company Card View */
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .card-head input {
+    font-size: 24px;
+    font-weight: 800;
+    background: transparent;
+    color: #F8FAFC;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 4px 8px;
+    flex: 1;
+    min-width: 200px;
+  }
+  .card-head input:focus {
+    background: #0A0F1D;
+    border-color: var(--accent);
+    outline: none;
+  }
+  .latency {
+    font-size: 12px;
+    color: var(--accent);
+    font-family: ui-monospace, monospace;
+    background: rgba(56, 189, 248, 0.08);
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(56, 189, 248, 0.2);
   }
 
-  /* Lists */
+  /* Metric Edit Tiles */
+  .grid-metrics {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 1024px) { .grid-metrics { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 600px) { .grid-metrics { grid-template-columns: repeat(2, 1fr); } }
+  .metric-box {
+    background: #0A0F1D;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .metric-box label {
+    display: block;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .metric-box input {
+    width: 100%;
+    padding: 6px 8px;
+    background: #060A14;
+    color: #F8FAFC;
+    border: 1px solid #1E293B;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .metric-box input.null {
+    background: #131A2B;
+    color: #64748B;
+  }
+  .metric-box input.edited {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+  }
+
+  /* Stated vs Computed Compare */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 18px 0;
+  }
+  @media (max-width: 640px) { .compare { grid-template-columns: 1fr; } }
+  .cmp {
+    border: 1px solid var(--line);
+    background: #0A0F1D;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .cmp.bad {
+    border-color: var(--red-border);
+    background: var(--red-bg);
+  }
+  .cmp h3 {
+    margin: 0 0 8px;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .cmp .vals {
+    display: flex;
+    justify-content: space-between;
+    font-variant-numeric: tabular-nums;
+  }
+  .cmp .vals span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .cmp .vals b {
+    font-size: 18px;
+    color: #F8FAFC;
+  }
+  .cmp.bad .vals b {
+    color: #FDA4AF;
+  }
+
+  /* Lists: Highlights, Lowlights, Asks */
   .lists {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-top: 14px;
+    gap: 14px;
+    margin-top: 18px;
   }
-  @media (max-width: 600px) { .lists { grid-template-columns: 1fr; } }
+  @media (max-width: 768px) { .lists { grid-template-columns: 1fr; } }
   .lists > div {
-    background: #0F172A;
+    background: #0A0F1D;
     border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 12px;
+    border-radius: 10px;
+    padding: 16px;
   }
   .lists h3 {
-    font-size: 11px;
-    margin: 0 0 6px;
+    font-size: 11.5px;
+    margin: 0 0 8px;
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
   .lists ul {
     margin: 0;
-    padding-left: 16px;
-    font-size: 12px;
+    padding-left: 18px;
+    font-size: 13px;
     color: #CBD5E1;
-    line-height: 1.5;
+    line-height: 1.6;
   }
   .lists .hl h3 { color: #34D399; }
   .lists .ll h3 { color: #FB7185; }
   .lists .ak h3 { color: #38BDF8; }
 
-  /* Actions Area */
-  .actions {
-    border-top: 1px solid var(--line);
-    margin-top: 16px;
-    padding-top: 14px;
-  }
-  #email {
-    min-height: 180px;
-    margin-top: 10px;
-    background: #080D1A;
-    border-color: #334155;
-    color: #E2E8F0;
-  }
-
-  /* Portfolio Aggregated View */
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin: 14px 0;
-  }
-  .tile {
-    border: 1px solid var(--line);
-    background: #0F172A;
-    border-radius: 8px;
-    padding: 10px 12px;
-  }
-  .tile span, .tile small {
-    display: block;
-    font-size: 11px;
-    color: var(--muted);
-  }
-  .tile b {
-    font-size: 18px;
-    color: #F8FAFC;
-    font-variant-numeric: tabular-nums;
-  }
-  .bar {
-    display: flex;
-    height: 12px;
-    border-radius: 999px;
-    overflow: hidden;
-    background: #1E293B;
-  }
-  .legend {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-    font-size: 12px;
-    margin: 8px 0 14px;
-    color: #CBD5E1;
-  }
-  .legend i {
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    border-radius: 3px;
-    margin-right: 5px;
-  }
-  .c-HEALTHY { background: #10B981; }
-  .c-NEEDS_MONITORING { background: #F59E0B; }
-  .c-CRITICAL { background: #F43F5E; }
-
-  /* Ranking list */
-  .rank {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .rank button {
-    display: grid;
-    grid-template-columns: 28px 1fr auto;
-    gap: 10px;
-    align-items: center;
-    width: 100%;
-    text-align: left;
-    margin-bottom: 6px;
-    border-left-width: 6px;
-    padding: 10px 14px;
-    background: #0F172A;
-    border-radius: 6px;
-    border-color: #1E293B;
-    font-weight: 400;
-  }
-  .rank button:hover {
-    background: #162035;
-  }
-  .rank small {
-    display: block;
-    color: var(--muted);
-  }
-  .rank .HEALTHY { border-left-color: #10B981; }
-  .rank .NEEDS_MONITORING { border-left-color: #F59E0B; }
-  .rank .CRITICAL { border-left-color: #F43F5E; }
-  .rank .FAILED { border-left-color: #64748B; }
-
-  /* Toolbar */
-  .toolbar {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-  .empty {
+  /* Loading State */
+  .loading-card {
     text-align: center;
-    padding: 70px 10px;
-    color: var(--muted);
-    font-size: 14px;
+    padding: 80px 20px;
+    background: #0A0F1D;
+    border: 1px solid var(--line);
+    border-radius: 12px;
   }
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(56, 189, 248, 0.2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* Modal Backdrop */
+  /* Benchmark Modal */
   .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.75);
-    backdrop-filter: blur(4px);
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(6px);
     z-index: 100;
     display: flex;
     align-items: center;
@@ -576,32 +588,32 @@
   .modal-box {
     background: #0F172A;
     border: 1px solid #334155;
-    border-radius: 14px;
+    border-radius: 16px;
     max-width: 680px;
     width: 100%;
-    padding: 24px;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    padding: 26px;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7);
   }
   .modal-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     border-bottom: 1px solid var(--line);
-    padding-bottom: 12px;
+    padding-bottom: 14px;
   }
-  .modal-head h3 { margin: 0; font-size: 18px; color: #F8FAFC; }
+  .modal-head h3 { margin: 0; font-size: 19px; color: #F8FAFC; }
   .score-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin: 16px 0;
+    gap: 14px;
+    margin: 18px 0;
   }
   .score-card {
-    background: #090D16;
+    background: #0A0F1D;
     border: 1px solid #1E293B;
-    border-radius: 8px;
-    padding: 14px;
+    border-radius: 10px;
+    padding: 16px;
   }
   .score-card h4 {
     margin: 0 0 6px;
@@ -610,7 +622,7 @@
     text-transform: uppercase;
   }
   .score-big {
-    font-size: 26px;
+    font-size: 30px;
     font-weight: 800;
   }
   .score-big.win { color: #10B981; }
@@ -624,121 +636,112 @@
   <div>
     <h1>FundAudit</h1>
   </div>
-  <span class="sub">Venture Capital Investor Reporting AI</span>
+  <span class="sub">Executive Portfolio Intelligence</span>
   
   <div class="badge-pill model">
     <span class="dot-green"></span>
-    <span>SLM: Qwen3.5-0.8B (Fine-Tuned)</span>
+    <span>SLM: Qwen3.5-0.8B (Distil Labs Fine-Tuned)</span>
   </div>
-  
-  {% if mock %}
-  <span class="badge-pill" style="border-color:#A855F7; color:#C084FC;">MOCK MODE</span>
-  {% else %}
-  <span class="badge-pill" style="border-color:#10B981; color:#34D399;">LIVE DISTIL ENDPOINT</span>
-  {% endif %}
 
   <span class="spacer"></span>
   
+  <button id="ingestModalBtn" style="border-color:#334155;">➕ Paste Custom Update</button>
   <button id="benchModalBtn" class="accent-outline">🏆 40% Benchmark Scorecard</button>
-  <button id="reportBtn" class="success" title="Generate institutional PDF report" disabled>📄 Quarterly Report (PDF)</button>
+  <button id="reportBtn" class="btn-report-hero" title="Export institutional PDF report">
+    <span>📄 Generate Quarterly Report (PDF)</span>
+  </button>
 </header>
 
 <main>
-  <!-- Left Panel: Ingestion -->
-  <section class="panel">
-    <h2>
-      <span>Founder Updates</span>
-      <span class="muted" style="font-weight:400; text-transform:none">Separated by <b>===</b></span>
-    </h2>
+  <div id="banner"></div>
 
-    <!-- Quick Chips for Instant Testing -->
-    <div class="chips-bar">
-      <span class="muted" style="font-size:11px; align-self:center; margin-right:4px;">Hero Demos:</span>
-      <button type="button" class="chip" data-sample="0">Nexus (10mo Spin)</button>
-      <button type="button" class="chip" data-sample="1">CyberMesh (Missing Cash)</button>
-      <button type="button" class="chip" data-sample="2">BioVance (Leader)</button>
-      <button type="button" class="chip" data-sample="4">PayFlow (Capital Cliff)</button>
-    </div>
+  <!-- Loading State (Runs automatically on page load) -->
+  <div id="loading" class="loading-card">
+    <div class="spinner"></div>
+    <h3 style="margin:0 0 6px; font-size:18px;">Auditing Portfolio Companies...</h3>
+    <p id="loadingMsg" style="color:var(--muted); font-size:13px; margin:0;">
+      Executing on-device SLM inference across all portfolio updates...
+    </p>
+  </div>
 
-    <textarea id="update" placeholder="Paste one or more quarterly updates here, separated by a line with ==="></textarea>
-    
-    <div class="row">
-      <button id="extractBtn" class="primary">⚡ Audit & Extract</button>
-      <select id="sample"><option value="">All Samples…</option></select>
-      <button id="allBtn">Load All</button>
-      <button id="clearBtn">Clear</button>
-      <span id="status" class="latency"></span>
-    </div>
-  </section>
+  <!-- Main Full-Width Executive Dashboard -->
+  <div id="portfolio" class="panel" hidden></div>
 
-  <!-- Right Panel: Audited Card & Portfolio -->
-  <section class="panel" id="right">
+  <!-- Individual Company Detail Card View -->
+  <div id="card" class="panel" hidden>
     <div class="toolbar">
-      <button id="backBtn" hidden>← Portfolio Overview</button><span></span>
-      <button id="bigBtn" hidden>⤢ Fullscreen</button>
-    </div>
-    <div id="banner"></div>
-    <div id="portfolio" hidden></div>
-    <div id="empty" class="empty">
-      <div style="font-size:32px; margin-bottom:10px">📊</div>
-      Paste a founder update or click a <b>Hero Demo chip</b> above, then press <b>Audit & Extract</b>.
+      <button id="backBtn" class="accent-outline">← Back to Portfolio Dashboard</button>
+      <span class="muted" style="font-size:12px;">Edit values to recompute metrics instantly</span>
     </div>
 
-    <!-- Audited Metric Card -->
-    <div id="card" hidden>
-      <div class="card-head">
-        <input id="company" placeholder="Company Name" aria-label="Company Name">
-        <span id="triage" class="triage"></span>
-        <span id="latency" class="latency"></span>
-      </div>
+    <div class="card-head">
+      <input id="company" placeholder="Company Name" aria-label="Company Name">
+      <span id="triage" class="triage"></span>
+      <span id="latency" class="latency"></span>
+    </div>
 
-      <div class="grid" id="metrics"></div>
+    <!-- 6 Core Financial Metrics -->
+    <div class="grid-metrics" id="metrics"></div>
 
-      <!-- Hard Runway & Net Burn Reconciliation -->
-      <div class="compare">
-        <div class="cmp" id="cmpBurn">
-          <h3>Net Burn / Month</h3>
-          <div class="vals">
-            <div><span>Founder Stated</span><b id="nbS">–</b></div>
-            <div style="text-align:right"><span>Audited (Gross − MRR)</span><b id="nbC">–</b></div>
-          </div>
-        </div>
-        <div class="cmp" id="cmpRunway">
-          <h3>Runway (Months)</h3>
-          <div class="vals">
-            <div><span>Founder Stated</span><b id="rwS">–</b></div>
-            <div style="text-align:right"><span>Hard Cash Runway</span><b id="rwC">–</b></div>
-          </div>
+    <!-- Hard Runway & Net Burn Reconciliation -->
+    <div class="compare">
+      <div class="cmp" id="cmpBurn">
+        <h3>Net Burn / Month</h3>
+        <div class="vals">
+          <div><span>Founder Stated</span><b id="nbS">–</b></div>
+          <div style="text-align:right"><span>Audited (Gross − MRR)</span><b id="nbC">–</b></div>
         </div>
       </div>
-
-      <div class="flags" id="flags"></div>
-
-      <!-- Highlights / Lowlights / Asks -->
-      <div class="lists">
-        <div class="hl"><h3>Authentic Highlights</h3><ul id="highlights"></ul></div>
-        <div class="ll"><h3>Authentic Lowlights</h3><ul id="lowlights"></ul></div>
-        <div class="ak"><h3>Actionable Asks</h3><ul id="asks"></ul></div>
-      </div>
-
-      <!-- Actions -->
-      <div class="actions">
-        <div class="row" style="margin-top:0">
-          <button id="emailBtn">✉️ Draft Missing Info Follow-up Email</button>
-          <span class="muted" style="font-size:12px; margin-left:8px;">Changes to numbers recompute metrics instantly.</span>
+      <div class="cmp" id="cmpRunway">
+        <h3>Runway (Months)</h3>
+        <div class="vals">
+          <div><span>Founder Stated</span><b id="rwS">–</b></div>
+          <div style="text-align:right"><span>Hard Cash Runway</span><b id="rwC">–</b></div>
         </div>
-        <textarea id="email" hidden></textarea>
       </div>
     </div>
-  </section>
+
+    <div class="flags" id="flags"></div>
+
+    <!-- Highlights, Lowlights, Asks -->
+    <div class="lists">
+      <div class="hl"><h3>Authentic Highlights</h3><ul id="highlights"></ul></div>
+      <div class="ll"><h3>Authentic Lowlights</h3><ul id="lowlights"></ul></div>
+      <div class="ak"><h3>Actionable Asks</h3><ul id="asks"></ul></div>
+    </div>
+
+    <!-- Email Action -->
+    <div style="margin-top:24px; padding-top:18px; border-top:1px solid var(--line);">
+      <button id="emailBtn">✉️ Draft Missing Info Follow-Up Email</button>
+      <textarea id="email" style="margin-top:12px; min-height:160px; font-family:ui-monospace, monospace;" hidden></textarea>
+    </div>
+  </div>
 </main>
 
-<!-- 40% Benchmark Scorecard Modal -->
+<!-- Ingest Custom Update Modal -->
+<div class="modal-overlay" id="ingestModal" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>➕ Ingest Custom Founder Update</h3>
+      <button id="ingestCloseBtn">✕</button>
+    </div>
+    <p style="color:var(--muted); font-size:13px; margin:0 0 12px;">
+      Paste an informal founder email or text update. Separate multiple companies with <b>===</b>.
+    </p>
+    <textarea id="customUpdateText" style="min-height:220px;" placeholder="Paste raw update here..."></textarea>
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+      <button id="ingestCancelBtn">Cancel</button>
+      <button id="ingestRunBtn" class="btn-report-hero" style="background:#0284C7; border-color:#38BDF8;">⚡ Run Audit</button>
+    </div>
+  </div>
+</div>
+
+<!-- 40% Benchmark Modal -->
 <div class="modal-overlay" id="benchModal" hidden>
   <div class="modal-box">
     <div class="modal-head">
       <h3>🏆 Hackathon Benchmark: Base Model vs. FundAudit SLM</h3>
-      <button id="benchCloseBtn" style="padding:4px 10px;">✕</button>
+      <button id="benchCloseBtn">✕</button>
     </div>
     <p style="color:var(--muted); font-size:13px; margin:0 0 14px;">
       Evaluated on held-out test updates by Distil Labs LLM-as-a-Judge (GLM-5.3).
@@ -752,7 +755,7 @@
         <p style="font-size:12px; color:#FCA5A5; margin:6px 0 0;">ROUGE Overlap: 18.99%</p>
       </div>
 
-      <div class="score-card" style="border-color:#10B981; background:rgba(16,185,129,0.05);">
+      <div class="score-card" style="border-color:#10B981; background:rgba(16,185,129,0.06);">
         <h4>FundAudit SLM (Distil Labs Fine-Tuned)</h4>
         <div class="score-big win">50.00%</div>
         <p style="font-size:12px; color:#34D399; margin:4px 0 0;">LLM-as-a-Judge Accuracy (0% ➔ 50%)</p>
@@ -804,89 +807,182 @@ async function api(path, body) {
   return data;
 }
 
-function banner(html, cls = "err") { $("banner").innerHTML = html ? `<div class="banner ${cls}">${html}</div>` : ""; }
-
-// Load samples
-api("/samples").then(list => {
-  samples = Array.isArray(list) ? list : [];
-  samples.forEach((s, i) => $("sample").insertAdjacentHTML("beforeend", `<option value="${i}">${esc(s.label)}</option>`));
-});
-
-const SEP = /^[ \t]*={3,}[ \t]*$/m;
-const splitUpdates = t => t.split(SEP).map(x => x.trim()).filter(Boolean);
-
-// Hero chips
-document.querySelectorAll(".chip").forEach(ch => {
-  ch.onclick = () => {
-    const idx = Number(ch.dataset.sample);
-    if (samples[idx]) {
-      $("update").value = samples[idx].text;
-      $("extractBtn").click();
-    }
-  };
-});
-
-$("sample").onchange = e => {
-  if (e.target.value === "") return;
-  $("update").value = [...splitUpdates($("update").value), samples[e.target.value].text].join("\n\n===\n\n");
-  e.target.value = "";
-};
-$("allBtn").onclick = () => { $("update").value = samples.map(s => s.text).join("\n\n===\n\n"); };
-$("clearBtn").onclick = () => { $("update").value = ""; };
+function banner(html, cls = "err") { $("banner").innerHTML = html ? `<div style="background:var(--red-bg); border:1px solid var(--red-border); color:#FDA4AF; padding:12px 16px; border-radius:8px; margin-bottom:16px;">${html}</div>` : ""; }
 
 // Benchmark modal
 $("benchModalBtn").onclick = () => { $("benchModal").hidden = false; };
 $("benchCloseBtn").onclick = () => { $("benchModal").hidden = true; };
 $("benchModal").onclick = e => { if (e.target === $("benchModal")) $("benchModal").hidden = true; };
 
-// Extract pipeline
-$("extractBtn").onclick = async () => {
-  const texts = splitUpdates($("update").value);
-  if (!texts.length) { banner("Paste a founder update first."); return; }
-  const mine = ++batch;
-  $("extractBtn").disabled = $("reportBtn").disabled = true;
-  items = []; state = null; banner(""); setBig(false);
-  $("card").hidden = $("portfolio").hidden = $("backBtn").hidden = $("bigBtn").hidden = true;
-  $("empty").hidden = false;
-  
-  for (let i = 0; i < texts.length; i++) {
-    $("status").textContent = $("empty").textContent = `Auditing with local SLM… ${i + 1} of ${texts.length}`;
-    let d;
-    try { d = await api("/extract", { text: texts[i] }); }
-    catch (e) { d = { error: "Could not reach the FundAudit server." }; }
-    if (mine !== batch) return;
-    items.push(d.record
-      ? { ok: true, n: i + 1, text: texts[i], raw: d.raw, original: structuredClone(d.record),
-          record: structuredClone(d.record), latency_ms: d.latency_ms }
-      : { ok: false, n: i + 1, text: texts[i], raw: d.raw, latency_ms: d.latency_ms,
-          title: d.invalid ? "Invalid model output" : d.error });
-  }
-  $("extractBtn").disabled = false;
-  $("reportBtn").disabled = !items.some(x => x.ok);
-  const times = items.map(x => x.latency_ms).filter(x => x !== undefined);
-  $("status").textContent = times.length === 1 ? `${times[0]} ms latency`
-    : `${items.length} updates · total latency ${times.reduce((a, b) => a + b, 0)} ms`;
-  $("empty").hidden = true;
-  if (items.length === 1) openItem(0); else showPortfolio();
+// Ingest modal
+$("ingestModalBtn").onclick = () => { $("ingestModal").hidden = false; };
+$("ingestCloseBtn").onclick = $("ingestCancelBtn").onclick = () => { $("ingestModal").hidden = true; };
+$("ingestModal").onclick = e => { if (e.target === $("ingestModal")) $("ingestModal").hidden = true; };
+
+const SEP = /^[ \t]*={3,}[ \t]*$/m;
+const splitUpdates = t => t.split(SEP).map(x => x.trim()).filter(Boolean);
+
+$("ingestRunBtn").onclick = () => {
+  const texts = splitUpdates($("customUpdateText").value);
+  if (!texts.length) return;
+  $("ingestModal").hidden = true;
+  runExtraction(texts);
 };
 
-function setBig(on) {
-  $("right").classList.toggle("big", on);
-  document.body.style.overflow = on ? "hidden" : "";
-  $("bigBtn").textContent = on ? "✕ Close" : "⤢ Fullscreen";
+// AUTO LOAD SAMPLES & EXTRACT ON PAGE LOAD
+window.addEventListener("DOMContentLoaded", async () => {
+  try {
+    const list = await api("/samples");
+    samples = Array.isArray(list) ? list : [];
+    if (samples.length) {
+      // Auto-audit top 8 flagship companies immediately on load
+      await runExtraction(samples.slice(0, 8).map(s => s.text));
+    } else {
+      $("loading").hidden = true;
+      $("portfolio").hidden = false;
+      $("portfolio").innerHTML = `<div style="text-align:center; padding:60px 20px; color:var(--muted);">No portfolio updates found. Click <b>Paste Custom Update</b> to begin.</div>`;
+    }
+  } catch (err) {
+    $("loading").hidden = true;
+    banner("Failed to connect to FundAudit server.");
+  }
+});
+
+async function runExtraction(texts) {
+  const mine = ++batch;
+  $("reportBtn").disabled = true;
+  $("loading").hidden = false;
+  $("portfolio").hidden = true;
+  $("card").hidden = true;
+  items = []; state = null; banner("");
+
+  $("loadingMsg").textContent = `Auditing ${texts.length} portfolio companies in parallel with local SLM...`;
+
+  // Parallel extraction for blazing fast speed
+  const promises = texts.map(async (text, i) => {
+    try {
+      const d = await api("/extract", { text });
+      return d.record
+        ? { ok: true, n: i + 1, text, raw: d.raw, original: structuredClone(d.record),
+            record: structuredClone(d.record), latency_ms: d.latency_ms }
+        : { ok: false, n: i + 1, text, raw: d.raw, latency_ms: d.latency_ms,
+            title: d.invalid ? "Invalid model output" : d.error };
+    } catch (e) {
+      return { ok: false, n: i + 1, text, title: "Could not reach the FundAudit server." };
+    }
+  });
+
+  const results = await Promise.all(promises);
+  if (mine !== batch) return;
+  items = results;
+
+  $("loading").hidden = true;
+  $("reportBtn").disabled = !items.some(x => x.ok);
+  showPortfolio();
 }
-$("bigBtn").onclick = () => setBig(!$("right").classList.contains("big"));
-document.addEventListener("keydown", e => { if (e.key === "Escape") { setBig(false); $("benchModal").hidden = true; } });
-$("backBtn").onclick = () => showPortfolio();
+
+const TIERS = [["HEALTHY", "Healthy"], ["NEEDS_MONITORING", "Needs Monitoring"], ["CRITICAL", "Capital Cliff"]];
+
+async function showPortfolio() {
+  state = null;
+  $("card").hidden = true;
+  banner("");
+  const good = items.filter(x => x.ok), failed = items.filter(x => !x.ok);
+  const p = await api("/aggregate", { records: good.map(x => x.record) });
+  if (p.error) { banner(esc(p.error)); return; }
+
+  const tile = (label, value, note) => `<div class="tile"><span>${label}</span><b>${value}</b><small>${note}</small></div>`;
+  const reported = t => `${t.count} of ${p.count} portcos`;
+
+  let html = `
+    <div class="dash-head">
+      <div>
+        <h2>Portfolio Overview</h2>
+        <div class="sub">Aggregated Fund II Performance • ${p.count} Active Portfolio Companies</div>
+      </div>
+      <button class="btn-report-hero" onclick="$('reportBtn').click()">
+        <span>📄 Download Quarterly Report (PDF)</span>
+      </button>
+    </div>
+
+    <div class="bar-container">
+      <div class="legend">
+        ${TIERS.map(([t, label]) => `<span><i class="c-${t}"></i>${label}: <b>${p.triage_counts[t]}</b></span>`).join("")}
+      </div>
+      <div class="bar">
+        ${TIERS.map(([t]) => `<div class="c-${t}" style="flex:${p.triage_counts[t]}"></div>`).join("")}
+      </div>
+    </div>
+
+    <div class="tiles">
+      ${tile("Total Portfolio ARR", fmt(p.totals.arr.sum), reported(p.totals.arr))}
+      ${tile("Total Monthly MRR", fmt(p.totals.mrr.sum), reported(p.totals.mrr))}
+      ${tile("Total Cash in Bank", fmt(p.totals.cash.sum), reported(p.totals.cash))}
+      ${tile("Net Cash Burn / mo", fmt(p.totals.net_burn.sum), `${p.totals.net_burn.count} burning cash`)}
+      ${tile("Median Hard Runway", fmt(p.median_runway.value) + " mo", `${p.median_runway.count} verified`)}
+    </div>`;
+
+  if (failed.length) {
+    html += `<div style="background:var(--red-bg); border:1px solid var(--red-border); color:#FDA4AF; padding:10px 14px; border-radius:8px; margin-bottom:14px;">${failed.length} update(s) failed parsing.</div>`;
+  }
+
+  html += `<div class="rank-title"><span>Portfolio Companies Ranking (Click to review & audit card)</span> <span style="font-weight:400">Best ➔ Critical</span></div><ol class="rank">`;
+  p.ranking.forEach((idx, pos) => {
+    const it = good[idx], a = p.results[idx], r = a.record;
+    const positive = a.net_burn_computed !== null && a.net_burn_computed <= 0;
+    const runway = positive ? "Cash-flow positive"
+      : a.runway_computed !== null ? `Hard Runway: ${fmt(a.runway_computed)} mo`
+      : r.runway_stated !== null ? `Stated: ${fmt(r.runway_stated)} mo` : "Runway Unknown";
+    const flags = a.flags.filter(f => f.severity !== "INFO").length;
+    html += `<li><button class="${a.triage}" data-i="${items.indexOf(it)}">
+      <span class="pos-num">#${pos + 1}</span>
+      <span>
+        <div class="co-title">${esc(r.company || "Company " + it.n)}</div>
+        <small>${runway} · ${flags} audit flag${flags === 1 ? "" : "s"} · ${it.latency_ms} ms latency</small>
+      </span>
+      <span class="triage ${a.triage}">${a.triage.replace("_", " ")}</span>
+      <span style="color:var(--accent); font-size:12px; font-weight:600;">Review ➔</span>
+    </button></li>`;
+  });
+  html += `</ol>`;
+
+  // 2-Column Section: Flags + All Founder Asks
+  html += `<div class="dash-grid-2">`;
+  
+  // Column 1: Flags across fund
+  const flagNames = Object.entries(p.flag_counts).sort((a, b) => b[1] - a[1]);
+  html += `<div class="box-card"><h3>Portfolio-Wide Audit Flags</h3><div class="flags">`;
+  if (flagNames.length) {
+    html += flagNames.map(([k, n]) => `<span class="flag ${k === "CASHFLOW_POSITIVE" ? "INFO" : "MEDIUM"}">${esc(k)} <small>× ${n}</small></span>`).join("");
+  } else {
+    html += `<span class="muted">No critical flags.</span>`;
+  }
+  html += `</div></div>`;
+
+  // Column 2: All founder asks
+  const asks = p.ranking.flatMap(i => p.results[i].record.asks.map(x =>
+    `<li><b>${esc(p.results[i].record.company || "Company " + good[i].n)}:</b> ${esc(x)}</li>`));
+  html += `<div class="box-card"><h3>Unified Founder Asks (Who Needs Help)</h3>`;
+  if (asks.length) {
+    html += `<ul style="margin:0; padding-left:18px; font-size:12.5px; color:#CBD5E1; line-height:1.6;">${asks.join("")}</ul>`;
+  } else {
+    html += `<span class="muted">No active requests.</span>`;
+  }
+  html += `</div></div>`;
+
+  $("portfolio").innerHTML = html;
+  $("portfolio").hidden = false;
+  $("portfolio").querySelectorAll(".rank button").forEach(b => b.onclick = () => openItem(Number(b.dataset.i)));
+}
 
 async function openItem(i) {
   const it = items[i];
-  $("portfolio").hidden = true; banner("");
-  $("backBtn").hidden = items.length < 2; $("bigBtn").hidden = false;
+  $("portfolio").hidden = true;
+  banner("");
   if (!it.ok) {
-    state = null; $("card").hidden = true;
-    banner(esc(it.title) + (it.raw !== undefined ? `<pre class="raw">${esc(it.raw)}</pre>` : "") +
-           `<pre class="raw">${esc(it.text)}</pre>`);
+    state = null;
+    $("card").hidden = true;
+    banner(esc(it.title) + (it.raw !== undefined ? `<pre style="background:#0A0F1D; padding:10px; border-radius:6px;">${esc(it.raw)}</pre>` : ""));
     return;
   }
   const a = await api("/recompute", { record: it.record });
@@ -895,73 +991,24 @@ async function openItem(i) {
   renderCard(a);
 }
 
-const TIERS = [["HEALTHY", "Doing great"], ["NEEDS_MONITORING", "Needs monitoring"], ["CRITICAL", "Doing badly"]];
-
-async function showPortfolio() {
-  const mine = batch;
-  state = null; $("card").hidden = true; banner("");
-  $("backBtn").hidden = true; $("bigBtn").hidden = false;
-  const good = items.filter(x => x.ok), failed = items.filter(x => !x.ok);
-  const p = await api("/aggregate", { records: good.map(x => x.record) });
-  if (mine !== batch || state) return;
-  if (p.error) { banner(esc(p.error)); return; }
-
-  const tile = (label, value, note) => `<div class="tile"><span>${label}</span><b>${value}</b><small>${note}</small></div>`;
-  const reported = t => `${t.count} of ${p.count} companies`;
-  let html = `<h2><span>Portfolio Overview</span> <span class="muted">${p.count} companies</span></h2>
-    <div class="bar">${TIERS.map(([t]) => `<div class="c-${t}" style="flex:${p.triage_counts[t]}"></div>`).join("")}</div>
-    <div class="legend">${TIERS.map(([t, label]) => `<span><i class="c-${t}"></i>${label}: <b>${p.triage_counts[t]}</b></span>`).join("")}</div>
-    <div class="tiles">
-      ${tile("Total ARR", fmt(p.totals.arr.sum), reported(p.totals.arr))}
-      ${tile("Total MRR", fmt(p.totals.mrr.sum), reported(p.totals.mrr))}
-      ${tile("Total Cash in Bank", fmt(p.totals.cash.sum), reported(p.totals.cash))}
-      ${tile("Total Net Burn / mo", fmt(p.totals.net_burn.sum), `${p.totals.net_burn.count} burning cash`)}
-      ${tile("Median Hard Runway", fmt(p.median_runway.value) + " mo", `${p.median_runway.count} verified`)}
-    </div>`;
-
-  if (failed.length)
-    html += `<div class="banner err">${failed.length} update(s) failed parsing.</div>`;
-
-  html += `<h2 style="margin-top:20px">Portfolio Ranking (Best to Worst)</h2><ol class="rank">`;
-  p.ranking.forEach((idx, pos) => {
-    const it = good[idx], a = p.results[idx], r = a.record;
-    const positive = a.net_burn_computed !== null && a.net_burn_computed <= 0;
-    const runway = positive ? "cash-flow positive"
-      : a.runway_computed !== null ? `runway ${fmt(a.runway_computed)} mo`
-      : r.runway_stated !== null ? `stated runway ${fmt(r.runway_stated)} mo` : "runway unknown";
-    const flags = a.flags.filter(f => f.severity !== "INFO").length;
-    html += `<li><button class="${a.triage}" data-i="${items.indexOf(it)}"><b>${pos + 1}</b>
-      <span><b style="color:#F8FAFC">${esc(r.company || "Update " + it.n)}</b>
-      <small>${runway} · ${flags} flag${flags === 1 ? "" : "s"} · ${it.latency_ms} ms</small></span>
-      <span class="triage ${a.triage}">${a.triage.replace("_", " ")}</span></button></li>`;
-  });
-  html += `</ol>`;
-
-  const flagNames = Object.entries(p.flag_counts).sort((a, b) => b[1] - a[1]);
-  if (flagNames.length)
-    html += `<h2 style="margin-top:20px">Flags Across Portfolio</h2><div class="flags">${flagNames.map(([k, n]) =>
-      `<span class="flag ${k === "CASHFLOW_POSITIVE" ? "INFO" : "MEDIUM"}">${esc(k)} × ${n}</span>`).join("")}</div>`;
-
-  const asks = p.ranking.flatMap(i => p.results[i].record.asks.map(x =>
-    `<li><b>${esc(p.results[i].record.company || "Update " + good[i].n)}:</b> ${esc(x)}</li>`));
-  if (asks.length) html += `<h2 style="margin-top:20px">Unified Founder Asks</h2><ul>${asks.join("")}</ul>`;
-
-  $("portfolio").innerHTML = html;
-  $("portfolio").hidden = false;
-  $("portfolio").querySelectorAll(".rank button").forEach(b => b.onclick = () => openItem(Number(b.dataset.i)));
-}
+$("backBtn").onclick = () => showPortfolio();
 
 function renderCard(d) {
-  $("empty").hidden = true; $("card").hidden = false;
+  $("card").hidden = false;
   $("company").value = state.record.company || "";
-  $("latency").textContent = `${state.latency_ms} ms latency`;
+  $("latency").textContent = `${state.latency_ms} ms local latency`;
+  
   $("metrics").innerHTML = NUMS.map(([k, label]) =>
-    `<div class="metric"><label for="m_${k}">${label}</label>
-     <input id="m_${k}" data-k="${k}" inputmode="decimal" placeholder="null" value="${state.record[k] ?? ""}"></div>`).join("");
+    `<div class="metric-box">
+       <label for="m_${k}">${label}</label>
+       <input id="m_${k}" data-k="${k}" inputmode="decimal" placeholder="null" value="${state.record[k] ?? ""}">
+     </div>`).join("");
+
   document.querySelectorAll("#metrics input").forEach(inp => inp.addEventListener("input", onEdit));
+  
   for (const k of ["highlights", "lowlights", "asks"]) {
-    const items = state.record[k] || [];
-    $(k).innerHTML = items.length ? items.map(x => `<li>${esc(x)}</li>`).join("") : `<li class="muted">none</li>`;
+    const arr = state.record[k] || [];
+    $(k).innerHTML = arr.length ? arr.map(x => `<li>${esc(x)}</li>`).join("") : `<li class="muted">none reported</li>`;
   }
   renderAnalysis(d);
 }
@@ -970,14 +1017,19 @@ function renderAnalysis(a) {
   $("triage").className = "triage " + a.triage;
   $("triage").textContent = a.triage.replace("_", " ");
   const r = state.record;
-  $("nbS").textContent = fmt(r.net_burn_stated); $("nbC").textContent = fmt(a.net_burn_computed);
-  $("rwS").textContent = fmt(r.runway_stated);   $("rwC").textContent = fmt(a.runway_computed);
+  $("nbS").textContent = fmt(r.net_burn_stated);
+  $("nbC").textContent = fmt(a.net_burn_computed);
+  $("rwS").textContent = fmt(r.runway_stated);
+  $("rwC").textContent = fmt(a.runway_computed);
+  
   const codes = a.flags.map(f => f.code);
   $("cmpBurn").classList.toggle("bad", codes.includes("BURN_MISMATCH"));
   $("cmpRunway").classList.toggle("bad", codes.includes("RUNWAY_MISMATCH"));
+  
   $("flags").innerHTML = a.flags.length
     ? a.flags.map(f => `<span class="flag ${f.severity}" title="${esc(f.message)}">${f.code}${f.field && f.code === "MISSING" ? ": " + f.field : ""} <small>${f.severity}</small></span>`).join("")
-    : `<span class="muted">No audit flags.</span>`;
+    : `<span class="muted" style="font-size:12px;">No active audit flags.</span>`;
+
   NUMS.forEach(([k]) => {
     const inp = $("m_" + k);
     inp.classList.toggle("null", r[k] === null);
@@ -991,11 +1043,6 @@ function onEdit(e) {
   e.target.style.borderColor = Number.isNaN(v) ? "var(--red)" : "";
   if (Number.isNaN(v)) return;
   state.record[k] = v;
-  scheduleRecompute();
-}
-$("company").addEventListener("input", e => { if (state) state.record.company = e.target.value.trim() || null; });
-
-function scheduleRecompute() {
   clearTimeout(recomputeTimer);
   recomputeTimer = setTimeout(async () => {
     const seq = ++recomputeSeq, it = state;
@@ -1004,8 +1051,9 @@ function scheduleRecompute() {
     if (seq === recomputeSeq && state === it && !a.error) renderAnalysis(a);
   }, 120);
 }
+$("company").addEventListener("input", e => { if (state) state.record.company = e.target.value.trim() || null; });
 
-// Email generation
+// Email follow-up
 $("emailBtn").onclick = async () => {
   if (!state) return;
   const d = await api("/email", { record: state.record });
@@ -1013,20 +1061,30 @@ $("emailBtn").onclick = async () => {
   $("email").value = d.email || d.error;
 };
 
-// PDF Report
+// Generate PDF Report
 $("reportBtn").onclick = async () => {
   const good = items.filter(x => x.ok);
-  const r = await fetch("/report", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ records: good.map(x => x.record), failed: items.length - good.length }) });
-  if (!r.ok) { banner(`Report failed: HTTP ${r.status}`); return; }
+  const r = await fetch("/report", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ records: good.map(x => x.record), failed: items.length - good.length })
+  });
+  if (!r.ok) { banner(`Report generation failed: HTTP ${r.status}`); return; }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(await r.blob());
   a.download = "fundaudit_quarterly_report.pdf";
-  document.body.appendChild(a); a.click(); a.remove();
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 };
 
-$("update").addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") $("extractBtn").click(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    $("benchModal").hidden = true;
+    $("ingestModal").hidden = true;
+  }
+});
 </script>
 </body>
 </html>
