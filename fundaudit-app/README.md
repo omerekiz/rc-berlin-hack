@@ -25,8 +25,28 @@ cp .env.example .env           # set DISTIL_API_KEY and DISTIL_ENDPOINT (model n
 python app.py
 ```
 
-`PORT` changes the port. The only outbound call is to
-`https://inference.distillabs.ai/v1`. The system prompt is read from
+### Against a local model
+
+Serve the base model plus the LoRA adapter with vLLM (run from the folder that
+contains `model-adapter/`; on a Mac this needs vllm-metal):
+
+```sh
+vllm serve LiquidAI/LFM2.5-350M --served-model-name base --enable-lora \
+  --lora-modules model=./model-adapter --max-lora-rank 64 \
+  --api-key EMPTY --host 127.0.0.1
+```
+
+Then set in `.env`:
+
+```sh
+DISTIL_BASE_URL=http://127.0.0.1:8000/v1
+DISTIL_API_KEY=EMPTY
+DISTIL_ENDPOINT=model
+MOCK=0
+```
+
+`PORT` changes the port. The only model call goes to
+`DISTIL_BASE_URL` (default `https://inference.distillabs.ai/v1`). The system prompt is read from
 `job_description.json` on each call.
 
 **Mock mode** returns the matching answer when the text is exactly a `test.jsonl`

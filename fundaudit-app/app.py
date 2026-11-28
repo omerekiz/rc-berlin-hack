@@ -13,7 +13,7 @@ import report_pdf
 BASE = Path(__file__).resolve().parent
 JOB_FILE = BASE / "job_description.json"
 TEST_FILE = BASE / "test.jsonl"
-BASE_URL = "https://inference.distillabs.ai/v1"
+DEFAULT_BASE_URL = "https://inference.distillabs.ai/v1"
 PREFIX = "Extract the fund report fields from this founder update.\n\nUpdate:\n"
 
 
@@ -31,6 +31,8 @@ def load_dotenv(path=BASE / ".env"):
 
 load_dotenv()
 MOCK = os.environ.get("MOCK") == "1"
+# Point this at a local OpenAI-compatible server to run without the hosted model.
+BASE_URL = os.environ.get("DISTIL_BASE_URL") or DEFAULT_BASE_URL
 app = Flask(__name__)
 
 
@@ -172,5 +174,5 @@ def report():
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "5050"))
-    print(f"PORTIQ on http://127.0.0.1:{port}  {'[MOCK MODE]' if MOCK else ''}")
+    print(f"PORTIQ on http://127.0.0.1:{port}  {'[MOCK MODE]' if MOCK else 'model server: ' + BASE_URL}")
     app.run(host="127.0.0.1", port=port, debug=False)
