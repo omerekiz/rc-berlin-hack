@@ -203,12 +203,8 @@ def extract():
         return jsonify({"error": "Paste a founder update first."}), 400
     try:
         raw = call_model(text)
-    except Exception as e:  # never crash; never echo secrets
-        msg = str(e)
-        for secret in (os.environ.get("DISTIL_API_KEY"),):
-            if secret:
-                msg = msg.replace(secret, "***")
-        return jsonify({"error": f"Model call failed: {type(e).__name__}: {msg}"}), 502
+    except Exception as e:
+        return jsonify({"error": f"Model call failed: {type(e).__name__}"}), 502
     record, err = logic.parse_model_output(raw)
     body = {"raw": raw, "mock": MOCK}
     if err:

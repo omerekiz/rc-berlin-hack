@@ -79,9 +79,10 @@ def parse_model_output(raw):
     if not isinstance(raw, str) or not raw.strip():
         return None, "empty model output"
     candidates = [raw.strip()]
-    m = re.search(r"\{.*\}", raw, re.DOTALL)  # first '{' to last '}'
-    if m:
-        candidates.append(m.group(0))
+    start = raw.find('{')
+    end = raw.rfind('}')
+    if start != -1 and end != -1 and end > start:
+        candidates.append(raw[start:end+1])
     for c in candidates:
         try:
             obj = json.loads(c)

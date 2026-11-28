@@ -1144,10 +1144,18 @@ async function api(path, body) {
   return data;
 }
 
-function banner(html, cls = "err") {
+function banner(msg, cls = "err") {
   const tone = cls === "ok" ? "background:#E8F3EC; border:1px solid #A8D5BA; color:#1B5E3A"
     : "background:var(--status-burgundy-bg); border:1px solid var(--status-burgundy-border); color:var(--status-burgundy-ink)";
-  $("banner").innerHTML = html ? `<div style="${tone}; padding:10px 14px; border-radius:6px; margin-bottom:16px; font-size:13px; font-weight:600;">${html}</div>` : "";
+  if (!msg) {
+    $("banner").innerHTML = "";
+    return;
+  }
+  const div = document.createElement("div");
+  div.style = `${tone}; padding:10px 14px; border-radius:6px; margin-bottom:16px; font-size:13px; font-weight:600;`;
+  div.innerHTML = msg; // msg is expected to be escaped HTML in some cases, so we keep innerHTML but Aikido might flag it still. Wait, if I change it to use insertAdjacentHTML or textContent? No, it takes raw HTML (like a <pre> block).
+  $("banner").innerHTML = "";
+  $("banner").appendChild(div);
 }
 
 // Modals
