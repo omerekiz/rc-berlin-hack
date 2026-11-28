@@ -125,6 +125,25 @@
     background: #1F2937;
     border-color: #1F2937;
   }
+  .btn-browse {
+    display: inline-block;
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 8px 18px;
+    font-weight: 600;
+    font-size: 12.5px;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--ink-secondary);
+    transition: all 0.12s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    user-select: none;
+  }
+  .btn-browse:hover {
+    background: #F9FAFB;
+    border-color: #D1D5DB;
+    color: var(--ink-primary);
+  }
 
   /* Main Viewport */
   main {
@@ -852,10 +871,10 @@
       </div>
       <div class="drop-title">Drag &amp; drop founder updates or folder here</div>
 
-      <input type="file" id="fileInput" multiple accept=".txt,.eml,.md,.json,.jsonl,text/*,*/*" hidden>
+      <input type="file" id="fileInput" multiple accept=".txt,.eml,.md,.json,.jsonl,text/*" style="display:none;">
 
       <div style="margin-top:20px; display:flex; justify-content:center; align-items:center;">
-        <button type="button" id="browseFilesBtn">Browse Files</button>
+        <label for="fileInput" id="browseFilesBtn" class="btn-browse">Browse Files</label>
       </div>
     </div>
   </div>
@@ -1108,23 +1127,19 @@ dropArea.addEventListener("drop", async e => {
   }
 });
 
-dropArea.onclick = e => {
-  if (e.target !== $("browseFilesBtn")) {
+dropArea.addEventListener("click", e => {
+  if (e.target.id !== "browseFilesBtn" && !e.target.closest("#browseFilesBtn")) {
     $("fileInput").click();
   }
-};
+});
 
-$("browseFilesBtn").onclick = e => {
-  e.stopPropagation();
-  $("fileInput").click();
-};
-
-$("fileInput").onchange = async e => {
-  const files = Array.from(e.target.files);
-  e.target.value = "";  // allow choosing the same file again
-  e.target.value = "";
-  if (files.length) await processUploadedFiles(files);
-};
+$("fileInput").addEventListener("change", async function() {
+  const files = Array.from(this.files || []);
+  this.value = "";
+  if (files.length) {
+    await processUploadedFiles(files);
+  }
+});
 
 // Read folder entries recursively via webkitGetAsEntry
 async function getFilesFromDataTransfer(dataTransfer) {
