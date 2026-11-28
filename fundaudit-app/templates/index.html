@@ -966,7 +966,12 @@ async function showPortfolio() {
     </div>`;
 
   if (failed.length) {
-    html += `<div style="background:var(--status-red-bg); border:1px solid var(--status-red-border); color:var(--status-red-ink); padding:10px 14px; border-radius:6px; margin-bottom:16px;">${failed.length} company update(s) failed parsing.</div>`;
+    const textNoun = failed.length === 1 ? "1 company update" : `${failed.length} company updates`;
+    const verb = failed.length === 1 ? "was" : "were";
+    html += `<div style="background:#F8FAFC; border:1px solid #E2E8F0; color:#475569; padding:10px 16px; border-radius:6px; margin-bottom:18px; font-size:12.5px; display:flex; align-items:center; gap:8px;">
+      <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#94A3B8;"></span>
+      <span>${textNoun} could not be extracted and ${verb} excluded from totals.</span>
+    </div>`;
   }
 
   html += `
