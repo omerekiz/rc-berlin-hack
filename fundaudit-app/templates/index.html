@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PORTIQ — Private Investment Intelligence</title>
+<title>PORTIQ: Private Investment Intelligence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -260,7 +260,30 @@
     margin-bottom: 12px;
     display: flex;
     justify-content: space-between;
+    align-items: center;
   }
+  .active-filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    background: #FFF1F2;
+    border: 1px solid #FECDD3;
+    color: #881337;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .active-filter-pill button {
+    background: transparent;
+    border: none;
+    color: #881337;
+    font-size: 11px;
+    padding: 0;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
   .rank-table {
     list-style: none;
     margin: 0;
@@ -384,6 +407,11 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--ink-muted);
+    margin: 0 0 8px;
+  }
+  .box-card-sub {
+    font-size: 12px;
+    color: var(--ink-muted);
     margin: 0 0 16px;
   }
   .flags-wrap {
@@ -392,25 +420,36 @@
     gap: 10px;
   }
   .flag-badge {
-    font-size: 13.5px;
-    padding: 6px 12px;
-    border-radius: 5px;
+    font-size: 13px;
+    padding: 7px 14px;
+    border-radius: 6px;
     font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+  }
+  .flag-badge:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  }
+  .flag-badge.active-filter {
+    outline: 2px solid #111827;
+    outline-offset: 1px;
   }
   .flag-badge.critical {
     background: var(--status-burgundy-bg);
     color: var(--status-burgundy-ink);
-    border: 1px solid var(--status-burgundy-border);
+    border-color: var(--status-burgundy-border);
   }
   .flag-badge.warning {
     background: var(--status-monitoring-bg);
     color: var(--status-monitoring-ink);
-    border: 1px solid var(--status-monitoring-border);
+    border-color: var(--status-monitoring-border);
   }
   .flag-badge.neutral {
     background: #F3F4F6;
     color: var(--ink-secondary);
-    border: 1px solid var(--border);
+    border-color: var(--border);
   }
 
   /* Single Company Audit Card View */
@@ -715,10 +754,10 @@
 <body>
 
 <header>
-  <div class="brand-seal">PQ</div>
+  <div class="brand-seal">RC</div>
   <div class="brand-name">PORTIQ</div>
   <div class="header-divider"></div>
-  <div class="compliance-tag">Portfolio Intelligence • On-Premise SLM • GDPR Art. 28 Compliant</div>
+  <div class="compliance-tag">RC Berlin Ventures • On-Premise SLM • GDPR Art. 28 Compliant</div>
 
   <span class="spacer"></span>
 
@@ -748,7 +787,7 @@
     <div id="actionAlertBox" class="action-alert-banner" hidden></div>
 
     <div class="card-toolbar">
-      <button id="backBtn">← Return to Portfolio Overview</button>
+      <button id="backBtn">&larr; Return to Portfolio Overview</button>
       <span style="font-size:12px; color:var(--ink-muted);">Modifying numbers recalculates net burn and hard runway in real time.</span>
     </div>
 
@@ -766,15 +805,15 @@
       <div class="cmp-box" id="cmpBurn">
         <h4>Monthly Net Burn</h4>
         <div class="num-pair">
-          <div><span>Founder Stated:</span> <b id="nbS">–</b></div>
-          <div style="text-align:right"><span>Audited (Gross − MRR):</span> <b id="nbC">–</b></div>
+          <div><span>Founder Stated:</span> <b id="nbS">-</b></div>
+          <div style="text-align:right"><span>Audited (Gross - MRR):</span> <b id="nbC">-</b></div>
         </div>
       </div>
       <div class="cmp-box" id="cmpRunway">
         <h4>Operational Runway (Months)</h4>
         <div class="num-pair">
-          <div><span>Founder Claimed:</span> <b id="rwS">–</b></div>
-          <div style="text-align:right"><span>Hard Cash Runway:</span> <b id="rwC">–</b></div>
+          <div><span>Founder Claimed:</span> <b id="rwS">-</b></div>
+          <div style="text-align:right"><span>Hard Cash Runway:</span> <b id="rwC">-</b></div>
         </div>
       </div>
     </div>
@@ -800,7 +839,7 @@
       
       <div id="emailContainer" class="email-preview-card" hidden>
         <div class="email-meta-line"><span>To:</span> <b id="emailTo">founder@company.com</b></div>
-        <div class="email-meta-line"><span>Subject:</span> <b id="emailSubj">PORTIQ Fund II — Fiduciary Review &amp; Data Verification</b></div>
+        <div class="email-meta-line"><span>Subject:</span> <b id="emailSubj">RC Berlin Ventures: Q3 Portfolio Audit &amp; Data Verification</b></div>
         <textarea id="email" class="email-textarea"></textarea>
         <div style="display:flex; justify-content:flex-end; margin-top:10px;">
           <button id="copyEmailBtn" style="padding:7px 16px; font-size:12px;">Copy Email to Clipboard</button>
@@ -811,7 +850,7 @@
 
   <!-- Bottom Institutional Verification Bar -->
   <div class="audit-verification-footer">
-    <div>PORTIQ Institutional Platform • Local SLM Execution • All Data Remains On-Premise</div>
+    <div>PORTIQ Platform • RC Berlin Ventures • Local SLM Execution • All Data Remains On-Premise</div>
     <div><button id="benchBtn" style="padding:4px 10px; font-size:11.5px;">Technical Model Verification</button></div>
   </div>
 </main>
@@ -856,7 +895,7 @@
       <div class="score-tile" style="border-color:#BAE6FD; background:#F0F9FF;">
         <h5 style="color:#0284C7;">PORTIQ Fine-Tuned SLM</h5>
         <div class="score-num win" style="color:#0284C7;">50.00%</div>
-        <div style="font-size:11.5px; color:#0284C7; margin-top:4px;">Accuracy Score (0% ➔ 50%)</div>
+        <div style="font-size:11.5px; color:#0284C7; margin-top:4px;">Accuracy Score (0% -&gt; 50%)</div>
         <div style="font-size:11.5px; color:#0284C7; margin-top:4px;">ROUGE Overlap: 65.62% (+3.5x boost)</div>
       </div>
     </div>
@@ -880,8 +919,10 @@ let state = null;
 let items = [];
 let batch = 0;
 let samples = [];
+let activeFlagFilter = null;
+let lastAggregatedData = null;
 
-const fmt = v => v === null || v === undefined ? "–"
+const fmt = v => v === null || v === undefined ? "-"
   : Number(v).toLocaleString("en-US", { maximumFractionDigits: 2 });
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -892,7 +933,7 @@ function parseNum(s) {
   return Number.isFinite(n) ? n : NaN;
 }
 
-const capStr = s => s ? s.trim().charAt(0).toUpperCase() + s.trim().slice(1) : "";
+const capStr = s => (s && typeof s === "string") ? s.trim().charAt(0).toUpperCase() + s.trim().slice(1) : "";
 
 // Convert developer error codes into human-readable institutional audit terms
 function humanizeFlag(code, field) {
@@ -971,7 +1012,7 @@ async function runExtraction(texts) {
   $("loading").hidden = false;
   $("portfolio").hidden = true;
   $("card").hidden = true;
-  items = []; state = null; banner("");
+  items = []; state = null; banner(""); activeFlagFilter = null;
 
   $("loadingMsg").textContent = `Extracting & auditing ${texts.length} portfolio companies with on-premise SLM...`;
 
@@ -1007,6 +1048,7 @@ async function showPortfolio() {
   const good = items.filter(x => x.ok), failed = items.filter(x => !x.ok);
   const p = await api("/aggregate", { records: good.map(x => x.record) });
   if (p.error) { banner(esc(p.error)); return; }
+  lastAggregatedData = p;
 
   const tile = (label, value, note) => `
     <div class="kpi-card">
@@ -1019,9 +1061,9 @@ async function showPortfolio() {
   let html = `
     <div class="dash-intro">
       <div>
-        <div class="fund-label">Apex European Partners • Fund II (Vintage 2026)</div>
-        <h2>Portfolio Performance &amp; Fiduciary Triage</h2>
-        <div class="dash-meta">${p.count} companies actively monitored • Priority ranking sorted by capital urgency</div>
+        <div class="fund-label">RC Berlin Ventures • Fund II (Vintage 2026)</div>
+        <h2>Portfolio Capital Health &amp; Risk Monitoring</h2>
+        <div class="dash-meta">${p.count} companies actively monitored • Priority review sorted by capital urgency</div>
       </div>
       <div style="font-size:11.5px; font-weight:600; color:#0369A1; background:#F0F9FF; border:1px solid #BAE6FD; padding:5px 12px; border-radius:4px; display:inline-flex; align-items:center; gap:6px;">
         <span class="dot-indicator" style="background:#0284C7;"></span>
@@ -1058,14 +1100,39 @@ async function showPortfolio() {
     </div>`;
   }
 
+  // Determine which companies match active filter
+  const activeRanking = activeFlagFilter
+    ? p.ranking.filter(idx => {
+        const a = p.results[idx];
+        return a.flags.some(f => {
+          if (activeFlagFilter.startsWith("MISSING: ")) {
+            const field = activeFlagFilter.replace("MISSING: ", "").trim();
+            return f.code === "MISSING" && f.field === field;
+          }
+          return f.code === activeFlagFilter;
+        });
+      })
+    : p.ranking;
+
   html += `
     <div class="section-label">
-      <span>Priority Triage Ranking (Critical / Action Required First)</span>
-      <span>Click any row to review audit card</span>
+      <span>Priority Review (Capital Urgency First)</span>
+      <div>
+        ${activeFlagFilter ? `
+          <span class="active-filter-pill">
+            <span>Filtered by: ${humanizeFlag(activeFlagFilter.startsWith("MISSING: ") ? "MISSING" : activeFlagFilter, activeFlagFilter.replace("MISSING: ", "").trim())} (${activeRanking.length})</span>
+            <button id="clearFilterBtn">Clear Filter</button>
+          </span>
+        ` : `<span>Click any row to review audit card</span>`}
+      </div>
     </div>
     <ul class="rank-table">`;
 
-  p.ranking.forEach((idx, pos) => {
+  if (!activeRanking.length) {
+    html += `<li style="padding:30px; text-align:center; color:var(--ink-muted);">No portfolio companies match this filter.</li>`;
+  }
+
+  activeRanking.forEach((idx, pos) => {
     const it = good[idx], a = p.results[idx], r = a.record;
     const isCritical = a.triage === "CRITICAL";
     const positive = a.net_burn_computed !== null && a.net_burn_computed <= 0;
@@ -1080,7 +1147,7 @@ async function showPortfolio() {
           <span class="row-num">#${pos + 1}</span>
           <div>
             <div class="co-name">${esc(r.company || "Company " + it.n)}</div>
-            <div class="co-sub">${it.latency_ms}ms on-device latency · verified</div>
+            <div class="co-sub">${it.latency_ms}ms on-device latency • verified</div>
           </div>
           <div class="metric-cell">
             ${runway}
@@ -1089,7 +1156,7 @@ async function showPortfolio() {
           <div>
             <span class="status-tag ${a.triage}">${humanizeStatus(a.triage)}</span>
           </div>
-          <span class="action-arrow">Review →</span>
+          <span class="action-arrow">Review &rarr;</span>
         </button>
       </li>`;
   });
@@ -1098,13 +1165,14 @@ async function showPortfolio() {
   // Two Column Section
   html += `<div class="lower-grid">`;
   
-  // Left: Audit Flags Across Portfolio (excluding positive cashflow)
+  // Left: Audit Flags Across Portfolio (Clickable Interactive Filters)
   const flagNames = Object.entries(p.flag_counts)
     .filter(([rawCode]) => !rawCode.includes("CASHFLOW_POSITIVE"))
     .sort((a, b) => b[1] - a[1]);
   html += `
     <div class="box-card">
       <h3>Portfolio Compliance &amp; Audit Flags</h3>
+      <div class="box-card-sub">Click any flag to filter portfolio companies:</div>
       <div class="flags-wrap">`;
   if (flagNames.length) {
     html += flagNames.map(([rawCode, count]) => {
@@ -1117,19 +1185,21 @@ async function showPortfolio() {
       const isCrit = code === "MISSING" || code === "RUNWAY_MISMATCH";
       const isWarn = code === "BURN_MISMATCH";
       const cls = isCrit ? "critical" : isWarn ? "warning" : "neutral";
-      return `<span class="flag-badge ${cls}">${esc(human)} <small style="font-weight:700">(${count})</small></span>`;
+      const isActive = activeFlagFilter === rawCode;
+      return `<button class="flag-badge ${cls} ${isActive ? 'active-filter' : ''}" data-flag="${esc(rawCode)}">${esc(human)} <small style="font-weight:700">(${count})</small></button>`;
     }).join("");
   } else {
     html += `<span style="color:var(--ink-muted); font-size:13px;">No critical anomalies detected.</span>`;
   }
   html += `</div></div>`;
 
-  // Right: Unified Founder Asks (Larger 14px typography & capitalized)
+  // Right: Unified Founder Asks (Larger 14px typography & strictly capitalized)
   const asks = p.ranking.flatMap(i => p.results[i].record.asks.map(x =>
     `<li><b style="color:var(--ink-primary);">${esc(p.results[i].record.company || "Company " + good[i].n)}:</b> ${esc(capStr(x))}</li>`));
   html += `
     <div class="box-card">
-      <h3>Unified Founder Requests (GTM &amp; Capital)</h3>`;
+      <h3>Unified Founder Requests (GTM &amp; Capital)</h3>
+      <div class="box-card-sub">Syndicate co-investment, customer introductions, and key talent needs:</div>`;
   if (asks.length) {
     html += `<ul style="margin:0; padding-left:20px; font-size:14px; color:var(--ink-secondary); line-height:1.8;">${asks.join("")}</ul>`;
   } else {
@@ -1140,6 +1210,23 @@ async function showPortfolio() {
   $("portfolio").innerHTML = html;
   $("portfolio").hidden = false;
   $("portfolio").querySelectorAll(".rank-row button").forEach(b => b.onclick = () => openItem(Number(b.dataset.i)));
+
+  // Attach interactive click handlers to flag badges
+  $("portfolio").querySelectorAll(".flag-badge").forEach(btn => {
+    btn.onclick = () => {
+      const clicked = btn.dataset.flag;
+      activeFlagFilter = (activeFlagFilter === clicked) ? null : clicked;
+      showPortfolio();
+    };
+  });
+
+  const clearBtn = $("clearFilterBtn");
+  if (clearBtn) {
+    clearBtn.onclick = () => {
+      activeFlagFilter = null;
+      showPortfolio();
+    };
+  }
 }
 
 async function openItem(i) {
@@ -1202,7 +1289,7 @@ function renderAnalysis(a) {
   
   if (isCritical || hasMissing || hasSpin || hasBurn) {
     $("actionAlertBox").hidden = false;
-    let bText = `<b>Action Required — Fiduciary Audit Alert:</b> `;
+    let bText = `<b>Action Required: Fiduciary Audit Alert:</b> `;
     if (hasMissing) {
       bText += `Core metrics are missing from this update (highlighted below). Use the <b>Draft Founder Inquiry</b> section to request bank verification. `;
     }
@@ -1265,7 +1352,7 @@ $("emailBtn").onclick = async () => {
   const d = await api("/email", { record: state.record });
   $("emailContainer").hidden = false;
   $("emailTo").textContent = `founder@${(state.record.company || "company").toLowerCase().replace(/[^a-z0-9]/g, "")}.com`;
-  $("emailSubj").textContent = `PORTIQ Fund II — Q3 Portfolio Audit & Data Verification (${state.record.company || "Update"})`;
+  $("emailSubj").textContent = `RC Berlin Ventures: Q3 Portfolio Audit & Data Verification (${state.record.company || "Update"})`;
   $("email").value = d.email || d.error;
 };
 

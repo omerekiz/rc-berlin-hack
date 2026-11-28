@@ -293,8 +293,8 @@ def draft_email(record):
     lines.append("Please let us know how we can be helpful with customer introductions or syndicate introductions.")
     lines.append("")
     lines.append("Best regards,")
-    lines.append("The Investment & Fiduciary Team")
-    lines.append("PORTIQ Capital Partners")
+    lines.append("The Investment & Portfolio Team")
+    lines.append("RC Berlin Ventures")
     return "\n".join(lines)
 
 

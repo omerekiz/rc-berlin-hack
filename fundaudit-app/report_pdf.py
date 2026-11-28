@@ -1,4 +1,4 @@
-"""PORTIQ — Institutional Quarterly Portfolio Report Generator (PDF)
+"""PORTIQ: Institutional Quarterly Portfolio Report Generator (PDF)
 Designed to ILPA (Institutional Limited Partners Association) and European Private Wealth standards.
 Includes formal GP Memorandum, Executive Fund Snapshot, and Audited Financial Accounting Tables.
 """
@@ -234,7 +234,7 @@ def format_flag_human(flag):
 def _flags_formatted(result):
     flags = [f for f in (result.get("flags") or []) if f.get("code") != "CASHFLOW_POSITIVE"]
     if not flags:
-        return Paragraph("<font color='#94A3B8'>—</font>", STYLE_TD_LEFT)
+        return Paragraph("<font color='#94A3B8'>-</font>", STYLE_TD_LEFT)
     items = []
     for f in flags:
         human_text = format_flag_human(f)
@@ -283,7 +283,7 @@ def build_pdf(records, failed=0, mock=False):
     # ==================== PAGE 1: COVER & GP PARTNER MEMORANDUM ====================
     memo_top = [
         [
-            Paragraph("<b>PORTIQ CAPITAL PARTNERS</b> &nbsp;|&nbsp; EUROPEAN VENTURE FUND II, L.P.", STYLE_MEMO_HEADER),
+            Paragraph("<b>RC BERLIN VENTURES</b> &nbsp;|&nbsp; EUROPEAN VENTURE FUND II, L.P.", STYLE_MEMO_HEADER),
             Paragraph(f"<b>REPORTING DATE:</b> Q3 2026 &nbsp;|&nbsp; {now_utc}", ParagraphStyle("TopR", parent=STYLE_MEMO_HEADER, alignment=2)),
         ]
     ]
@@ -299,14 +299,14 @@ def build_pdf(records, failed=0, mock=False):
     story.append(Spacer(1, 1 * mm))
     story.append(HRFlowable(width="100%", thickness=1.5, color=COLOR_INK_DARK, spaceBefore=0, spaceAfter=3 * mm))
 
-    story.append(Paragraph("Quarterly Fiduciary Performance Review &amp; Portfolio Audit", STYLE_TITLE))
+    story.append(Paragraph("Quarterly Portfolio Performance &amp; Capital Health Review", STYLE_TITLE))
     story.append(Paragraph("Memorandum to the Limited Partners &nbsp;•&nbsp; ILPA Standard Attribution &amp; Capital Stewardship", STYLE_SUBTITLE))
     story.append(Spacer(1, 3.5 * mm))
 
     # Professional ILPA-Aligned Partner Letter
     letter_text_1 = (
         "<b>Dear Limited Partners,</b><br/><br/>"
-        "We are pleased to present the Q3 2026 Portfolio Performance and Fiduciary Review for PORTIQ European Fund II, L.P. "
+        "We are pleased to present the Q3 2026 Portfolio Performance and Capital Health Review for RC Berlin Ventures European Fund II, L.P. "
         "The broader European venture landscape continues to demonstrate a clear flight to capital efficiency, with institutional "
         "investors prioritizing disciplined unit economics over unhedged growth. Against an extended enterprise procurement cycle across "
         "Northern Europe and the DACH region, our portfolio companies have demonstrated robust capital stewardship and operational resilience."
@@ -339,7 +339,7 @@ def build_pdf(records, failed=0, mock=False):
     story.append(Paragraph(letter_text_3, STYLE_LETTER_BODY))
     story.append(Spacer(1, 3.5 * mm))
 
-    sign_text = "Respectfully submitted on behalf of the General Partnership,<br/><b>The Investment &amp; Fiduciary Committee</b> &nbsp;•&nbsp; PORTIQ Capital Partners (Berlin • London • Zürich)"
+    sign_text = "Respectfully submitted on behalf of the General Partnership,<br/><b>The Investment &amp; Portfolio Committee</b> &nbsp;•&nbsp; RC Berlin Ventures (Berlin • London • Zürich)"
     story.append(Paragraph(sign_text, STYLE_LETTER_SIGN))
     story.append(Spacer(1, 4 * mm))
 
@@ -350,7 +350,7 @@ def build_pdf(records, failed=0, mock=False):
         ("NET MONTHLY CASH BURN", f"${total_burn_str}/mo", f"{t['net_burn']['count']} companies actively burning"),
         ("LIQUID CASH RESERVES", f"${total_cash_str}", f"{t['cash']['count']} bank balances verified"),
         ("MEDIAN HARD RUNWAY", f"{median_rw_str} Months", "Audited operational runway"),
-        ("PORTFOLIO HEALTH", f"{p['triage_counts']['HEALTHY']} Stable / {crit_count} Critical", "Fiduciary capital triage"),
+        ("PORTFOLIO HEALTH", f"{p['triage_counts']['HEALTHY']} Stable / {crit_count} Critical", "Capital health distribution"),
     ]
 
     col_w = WIDTH / 5.0
@@ -381,8 +381,8 @@ def build_pdf(records, failed=0, mock=False):
     story.append(PageBreak())
 
     # ==================== PAGE 2: AUDITED FINANCIAL ACCOUNTING TABLES ====================
-    story.append(Paragraph("TABLE I: PORTFOLIO COMPANIES — AUDIT &amp; FIDUCIARY REVIEW", STYLE_H2))
-    story.append(Paragraph("Classified by fiduciary priority: assets requiring immediate capital bridge allocation or governance review are listed first.", STYLE_SUBTITLE))
+    story.append(Paragraph("TABLE I: PORTFOLIO COMPANIES: AUDIT &amp; CAPITAL HEALTH REVIEW", STYLE_H2))
+    story.append(Paragraph("Classified by capital urgency: holdings requiring immediate bridge financing or governance review are listed first.", STYLE_SUBTITLE))
     story.append(Spacer(1, 2.5 * mm))
 
     # Priority Ranking (Critical First!)
@@ -420,8 +420,8 @@ def build_pdf(records, failed=0, mock=False):
         triage = a.get("triage", "HEALTHY")
         is_crit = triage == "CRITICAL"
 
-        arr_val = f"${logic.fmt(rec.get('arr'))}" if rec.get("arr") is not None else "—"
-        net_val = f"${logic.fmt(a.get('net_burn_computed'))}" if a.get("net_burn_computed") is not None else "—"
+        arr_val = f"${logic.fmt(rec.get('arr'))}" if rec.get("arr") is not None else "-"
+        net_val = f"${logic.fmt(a.get('net_burn_computed'))}" if a.get("net_burn_computed") is not None else "-"
         cash_val = f"${logic.fmt(rec.get('cash'))}" if rec.get("cash") is not None else "<font color='#881337'><b>Missing</b></font>"
         rw_str = _runway_str(a)
         status_str = TIER_DISPLAY_NAMES.get(triage, triage.replace("_", " ").title())
@@ -511,7 +511,7 @@ def build_pdf(records, failed=0, mock=False):
     # Footer Notice
     story.append(Spacer(1, 4 * mm))
     footer_text = (
-        "CONFIDENTIALITY NOTICE: This document contains proprietary portfolio intelligence intended exclusively for registered Limited Partners of PORTIQ European Fund II. "
+        "CONFIDENTIALITY NOTICE: This document contains proprietary portfolio intelligence intended exclusively for registered Limited Partners of RC Berlin Ventures European Fund II. "
         "Unauthorized reproduction, transmission, or dissemination is strictly prohibited under European fiduciary covenants."
     )
     story.append(Paragraph(footer_text, STYLE_SUBTITLE))
@@ -521,7 +521,7 @@ def build_pdf(records, failed=0, mock=False):
     doc = SimpleDocTemplate(
         out,
         pagesize=landscape(A4),
-        title="PORTIQ Quarterly Investment Performance Report",
+        title="RC Berlin Ventures Quarterly Investment Performance Report",
         leftMargin=14 * mm,
         rightMargin=14 * mm,
         topMargin=12 * mm,
