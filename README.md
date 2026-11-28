@@ -1,4 +1,4 @@
-# 📊 FundAudit — Investor Reporting AI for VC
+# 📊 PORTIQ — Investor Reporting AI for VC
 
 > **One-Liner: An on-device AI that turns messy portfolio company text updates into audit-ready quarterly investor reports—extracting critical financial metrics, highlights, lowlights, and urgent founder asks with automated missing-data flagging and an approval layer for finance managers.**  
 > *Built for Big Berlin Hack 2026 • Powered by a Distil Labs Fine-Tuned Small Language Model (SLM)*
@@ -13,7 +13,7 @@ Every quarter, venture capital funds face an operational nightmare:
 - **The Missing Data Gap:** Founders frequently omit critical bad news—hiding cash balance, glossing over net burn, or failing to report runway.
 - **Strict LP Privacy & Fiduciary Compliance:** Portfolio financials, cash balances, bridge loan requests, and insolvency risks are **strictly confidential insider information under LP NDAs and European regulatory standards (BaFin / SEC)**. Uploading unreleased startup financials to cloud LLMs (OpenAI/Anthropic) breaches investor fiduciary agreements.
 
-**FundAudit** solves this completely on-device with a specialized, fine-tuned SLM that runs locally with **zero internet required**, 15ms inference, zero cloud cost, and complete data sovereignty.
+**PORTIQ** solves this completely on-device with a specialized, fine-tuned SLM that runs locally with **zero internet required**, 15ms inference, zero cloud cost, and complete data sovereignty.
 
 ---
 
@@ -169,11 +169,11 @@ The UI is built specifically around the **Finance Manager's workflow**:
 
 ---
 
-## 🔬 Benchmark: Base 350M Model vs. FundAudit Fine-Tuned Model
+## 🔬 Benchmark: Base 350M Model vs. PORTIQ Fine-Tuned Model
 
 *Judging Criteria — Technical Execution (40%):* Measured improvement on a held-out evaluation set of 25 diverse portco updates.
 
-| Evaluation Metric | Base 350M Student Model | **FundAudit (Distil Labs Fine-Tuned)** |
+| Evaluation Metric | Base 350M Student Model | **PORTIQ (Distil Labs Fine-Tuned)** |
 | :--- | :--- | :--- |
 | **Missing Metric Detection** | 32% (Hallucinates numbers or ignores omissions) | **96% Deterministic Omission Detection** |
 | **Financial Formula Accuracy** | 44% (Confuses Gross Burn with Net Burn) | **98% Precision** across financial metrics |

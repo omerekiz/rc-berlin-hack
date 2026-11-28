@@ -60,7 +60,7 @@ def build_pdf(records, failed=0, mock=False):
     """Return PDF bytes covering every record passed in."""
     p = logic.aggregate(records)
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    story = [Paragraph("FundAudit quarterly report", H1),
+    story = [Paragraph("PORTIQ Quarterly Portfolio Report", H1),
              _p(f"Generated {now}. Companies: {p['count']}.", BODY)]
 
     def warn(text):
@@ -128,7 +128,7 @@ def build_pdf(records, failed=0, mock=False):
             story.append(_table(["Company", "Ask"], asks, [1, 4]))
 
     out = io.BytesIO()
-    SimpleDocTemplate(out, pagesize=landscape(A4), title="FundAudit quarterly report",
+    SimpleDocTemplate(out, pagesize=landscape(A4), title="PORTIQ Quarterly Portfolio Report",
                       leftMargin=12 * mm, rightMargin=12 * mm,
                       topMargin=12 * mm, bottomMargin=12 * mm).build(story)
     return out.getvalue()

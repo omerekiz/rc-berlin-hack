@@ -1,4 +1,4 @@
-# FundAudit
+# PORTIQ — Investor Reporting AI for VC
 
 Paste a founder's quarterly update, get an audited metric card. A hosted small
 language model only **extracts** fields; all arithmetic, flags and triage are
