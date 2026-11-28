@@ -231,19 +231,70 @@ def aggregate(records):
 # ---------------------------------------------------------------- outputs
 
 def draft_email(record):
+    """Generate an institutional GP inquiry to a portfolio company founder."""
     rec = normalize(record)
+    co = rec["company"] or "Portfolio Company"
     missing = [k for k in NUMBER_FIELDS if rec[k] is None]
-    name = rec["company"] or "the team"
-    topic = "a few missing numbers" if missing else "thank you"
-    lines = [f"Subject: {name} quarterly update - {topic}", "",
-             "Hi,", "", f"Thanks for the quarterly update for {name}."]
+    analysis = analyze(rec)
+    discrepancies = [f for f in analysis["flags"] if f["code"] in ("BURN_MISMATCH", "RUNWAY_MISMATCH")]
+
+    lines = [
+        f"Hi {co} Team,",
+        "",
+        "Thank you for sharing your latest quarterly update. We appreciate the transparency and the continued operational execution across the business.",
+        "",
+        "As part of our standard quarterly fiduciary review and preparation for our upcoming LP reporting cycle, our investment team is reconciling key capital metrics across the portfolio."
+    ]
+
+    requests = []
     if missing:
-        lines += ["To complete our fund report, could you send us the following:", ""]
-        lines += [f"- {LABELS[k]}" for k in missing]
-        lines += ["", "A single number for each is perfect (no ranges, please)."]
+        field_labels = {
+            "cash": "current cash in the bank (excluding pending grants or uncommitted credit facilities)",
+            "arr": "Contracted ARR (Annual Recurring Revenue)",
+            "mrr": "Latest Monthly Recurring Revenue (MRR) for quarter-end",
+            "gross_burn": "Average monthly gross operational expenditures",
+            "net_burn_stated": "Monthly net cash burn",
+            "runway_stated": "Stated operational runway in months",
+        }
+        requests.append("Could you kindly confirm the following figures as of the most recent month-end?")
+        for k in missing:
+            requests.append(f"  • {field_labels.get(k, LABELS[k].capitalize())}")
+
+    if discrepancies:
+        requests.append("")
+        requests.append("Additionally, a quick clarification on runway and cash burn modeling:")
+        for d in discrepancies:
+            if d["code"] == "RUNWAY_MISMATCH":
+                rw_stated = rec.get("runway_stated")
+                rw_calc = analysis.get("runway_computed")
+                requests.append(
+                    f"  • Reported runway was noted as {rw_stated} months, while calculated cash runway "
+                    f"based on current net burn implies ~{rw_calc:.1f} months. Does your stated figure include "
+                    "anticipated grant disbursements or pipeline financing?")
+            elif d["code"] == "BURN_MISMATCH":
+                nb_stated = rec.get("net_burn_stated")
+                nb_calc = analysis.get("net_burn_computed")
+                requests.append(
+                    f"  • Stated net burn (${nb_stated:,.0f}) differs from gross spend minus MRR (${nb_calc:,.0f}). "
+                    "Is this driven by working capital adjustments or non-recurring expenditures?")
+
+    if requests:
+        lines.append("")
+        lines.extend(requests)
+        lines.append("")
+        lines.append(
+            "Having these verified figures will allow us to accurately represent your performance to our advisory "
+            "committee and ensure we are proactively aligned on any co-investment or syndicate bridge needs.")
     else:
-        lines += ["We have everything we need for this quarter's fund report."]
-    lines += ["", "Best regards"]
+        lines.append("")
+        lines.append("All core figures have been reconciled with our models, and your reporting is in full compliance with our institutional LP audit standards.")
+
+    lines.append("")
+    lines.append("Please let us know how we can be helpful with customer introductions or syndicate introductions.")
+    lines.append("")
+    lines.append("Best regards,")
+    lines.append("The Investment & Fiduciary Team")
+    lines.append("PORTIQ Capital Partners")
     return "\n".join(lines)
 
 

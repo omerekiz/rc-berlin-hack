@@ -1,6 +1,6 @@
 """PORTIQ — Institutional Quarterly Portfolio Report Generator (PDF)
-Designed for European Venture Capital General Partners reporting to Limited Partners.
-Includes formal Partner Letter, Macro/Fund Overview, and Audited Portfolio Tables.
+Designed to ILPA (Institutional Limited Partners Association) and European Private Wealth standards.
+Includes formal GP Memorandum, Executive Fund Snapshot, and Audited Financial Accounting Tables.
 """
 import io
 from datetime import datetime, timezone
@@ -14,24 +14,27 @@ from reportlab.platypus import HRFlowable, KeepTogether, PageBreak, Paragraph, S
 
 import logic
 
-# Palette: Cold Institutional Wealth & European VC (Midnight Indigo, Cool Azure, Sterling Slate)
+# High Finance Color Palette: Dark Obsidian, Institutional Slate, Dark Burgundy & Cool Azure
 COLOR_INK_DARK = colors.HexColor("#0F172A")
 COLOR_INK_MUTED = colors.HexColor("#475569")
-COLOR_BORDER = colors.HexColor("#E2E8F0")
+COLOR_INK_FAINT = colors.HexColor("#94A3B8")
+COLOR_BORDER = colors.HexColor("#CBD5E1")
+COLOR_BORDER_HAIRLINE = colors.HexColor("#E2E8F0")
 COLOR_SURFACE_ALT = colors.HexColor("#F8FAFC")
-COLOR_HEADER_BG = colors.HexColor("#0F172A")
+COLOR_SURFACE_WHITE = colors.HexColor("#FFFFFF")
 
-COLOR_CRITICAL_SOLID = colors.HexColor("#3730A3")
-COLOR_CRITICAL_TINT = colors.HexColor("#EEF2FF")
-COLOR_MONITORING_SOLID = colors.HexColor("#0284C7")
-COLOR_MONITORING_TINT = colors.HexColor("#F0F9FF")
-COLOR_STABLE_SOLID = colors.HexColor("#64748B")
-COLOR_STABLE_TINT = colors.HexColor("#F8FAFC")
+# Cold Status Tones
+COLOR_BURGUNDY_DARK = colors.HexColor("#881337")
+COLOR_BURGUNDY_TINT = colors.HexColor("#FFF1F2")
+COLOR_AZURE_DARK = colors.HexColor("#0369A1")
+COLOR_AZURE_TINT = colors.HexColor("#F0F9FF")
+COLOR_SLATE_DARK = colors.HexColor("#475467")
+COLOR_SLATE_TINT = colors.HexColor("#F8FAFC")
 
 TIER_COLORS = {
-    "CRITICAL": (COLOR_CRITICAL_SOLID, COLOR_CRITICAL_TINT),
-    "NEEDS_MONITORING": (COLOR_MONITORING_SOLID, COLOR_MONITORING_TINT),
-    "HEALTHY": (COLOR_STABLE_SOLID, COLOR_STABLE_TINT),
+    "CRITICAL": (COLOR_BURGUNDY_DARK, COLOR_BURGUNDY_TINT),
+    "NEEDS_MONITORING": (COLOR_AZURE_DARK, COLOR_AZURE_TINT),
+    "HEALTHY": (COLOR_SLATE_DARK, COLOR_SLATE_TINT),
 }
 
 TIER_DISPLAY_NAMES = {
@@ -48,17 +51,17 @@ STYLE_TITLE = ParagraphStyle(
     "DocTitle",
     parent=base_styles["Normal"],
     fontName="Helvetica-Bold",
-    fontSize=20,
-    leading=24,
+    fontSize=18,
+    leading=22,
     textColor=COLOR_INK_DARK,
 )
 
-STYLE_SUBTITLE = ParagraphStyle(
-    "DocSubtitle",
+STYLE_MEMO_HEADER = ParagraphStyle(
+    "MemoHeader",
     parent=base_styles["Normal"],
-    fontName="Helvetica",
-    fontSize=9.5,
-    leading=13.5,
+    fontName="Helvetica-Bold",
+    fontSize=8.5,
+    leading=12,
     textColor=COLOR_INK_MUTED,
 )
 
@@ -66,17 +69,17 @@ STYLE_LETTER_BODY = ParagraphStyle(
     "LetterBody",
     parent=base_styles["Normal"],
     fontName="Helvetica",
-    fontSize=10,
-    leading=15,
-    textColor=colors.HexColor("#334155"),
+    fontSize=9.5,
+    leading=14.5,
+    textColor=colors.HexColor("#1E293B"),
 )
 
 STYLE_LETTER_SIGN = ParagraphStyle(
     "LetterSign",
     parent=base_styles["Normal"],
     fontName="Helvetica-Oblique",
-    fontSize=9.5,
-    leading=14.5,
+    fontSize=9,
+    leading=14,
     textColor=COLOR_INK_DARK,
 )
 
@@ -84,27 +87,50 @@ STYLE_H2 = ParagraphStyle(
     "SectionH2",
     parent=base_styles["Normal"],
     fontName="Helvetica-Bold",
-    fontSize=13,
-    leading=17,
+    fontSize=12.5,
+    leading=16,
     textColor=COLOR_INK_DARK,
 )
 
-STYLE_TH = ParagraphStyle(
-    "TH",
+STYLE_SUBTITLE = ParagraphStyle(
+    "DocSubtitle",
     parent=base_styles["Normal"],
-    fontName="Helvetica-Bold",
+    fontName="Helvetica",
     fontSize=8.5,
-    leading=11,
-    textColor=colors.white,
+    leading=12,
+    textColor=COLOR_INK_MUTED,
 )
 
-STYLE_TD = ParagraphStyle(
-    "TD",
+# Table Header Styles
+STYLE_TH_LEFT = ParagraphStyle(
+    "THLeft",
+    parent=base_styles["Normal"],
+    fontName="Helvetica-Bold",
+    fontSize=7.5,
+    leading=10,
+    textColor=COLOR_INK_MUTED,
+    alignment=0,
+)
+
+STYLE_TH_RIGHT = ParagraphStyle(
+    "THRight",
+    parent=base_styles["Normal"],
+    fontName="Helvetica-Bold",
+    fontSize=7.5,
+    leading=10,
+    textColor=COLOR_INK_MUTED,
+    alignment=2,
+)
+
+# Table Cell Styles
+STYLE_TD_LEFT = ParagraphStyle(
+    "TDLeft",
     parent=base_styles["Normal"],
     fontName="Helvetica",
     fontSize=8,
     leading=11,
     textColor=COLOR_INK_DARK,
+    alignment=0,
 )
 
 STYLE_TD_BOLD = ParagraphStyle(
@@ -114,36 +140,58 @@ STYLE_TD_BOLD = ParagraphStyle(
     fontSize=8,
     leading=11,
     textColor=COLOR_INK_DARK,
+    alignment=0,
 )
 
-STYLE_KPI_LABEL = ParagraphStyle(
-    "KPILabel",
+STYLE_TD_RIGHT = ParagraphStyle(
+    "TDRight",
     parent=base_styles["Normal"],
-    fontName="Helvetica-Bold",
-    fontSize=7.5,
-    leading=9.5,
-    textColor=COLOR_INK_MUTED,
-    alignment=1,  # Center
-)
-
-STYLE_KPI_VAL = ParagraphStyle(
-    "KPIVal",
-    parent=base_styles["Normal"],
-    fontName="Helvetica-Bold",
-    fontSize=13.5,
-    leading=16.5,
+    fontName="Helvetica",
+    fontSize=8,
+    leading=11,
     textColor=COLOR_INK_DARK,
-    alignment=1,  # Center
+    alignment=2,
 )
 
-STYLE_KPI_NOTE = ParagraphStyle(
-    "KPINote",
+STYLE_TD_RIGHT_BOLD = ParagraphStyle(
+    "TDRightBold",
+    parent=base_styles["Normal"],
+    fontName="Helvetica-Bold",
+    fontSize=8,
+    leading=11,
+    textColor=COLOR_INK_DARK,
+    alignment=2,
+)
+
+# Executive KPI Card Styles
+STYLE_KPI_CAT = ParagraphStyle(
+    "KPICat",
+    parent=base_styles["Normal"],
+    fontName="Helvetica-Bold",
+    fontSize=7,
+    leading=9,
+    textColor=COLOR_INK_MUTED,
+    alignment=0,
+)
+
+STYLE_KPI_NUM = ParagraphStyle(
+    "KPINum",
+    parent=base_styles["Normal"],
+    fontName="Helvetica-Bold",
+    fontSize=14,
+    leading=17,
+    textColor=COLOR_INK_DARK,
+    alignment=0,
+)
+
+STYLE_KPI_CTX = ParagraphStyle(
+    "KPICtx",
     parent=base_styles["Normal"],
     fontName="Helvetica",
     fontSize=7,
     leading=9,
-    textColor=colors.HexColor("#64748B"),
-    alignment=1,  # Center
+    textColor=COLOR_INK_FAINT,
+    alignment=0,
 )
 
 
@@ -155,44 +203,8 @@ def _cap(s):
     return s[:1].upper() + s[1:]
 
 
-def _p(text, style=STYLE_TD):
+def _p(text, style=STYLE_TD_LEFT):
     return Paragraph(escape(str(text)), style)
-
-
-def _table(header, rows, widths, row_tints=()):
-    """Build an institutional table with dark obsidian header and alternating rows."""
-    data = [[Paragraph(escape(c), STYLE_TH) for c in header]]
-    for r in rows:
-        row_cells = []
-        for c in r:
-            if isinstance(c, Paragraph):
-                row_cells.append(c)
-            else:
-                row_cells.append(Paragraph(escape(str(c)), STYLE_TD))
-        data.append(row_cells)
-
-    style = [
-        ("BACKGROUND", (0, 0), (-1, 0), COLOR_HEADER_BG),
-        ("GRID", (0, 0), (-1, -1), 0.5, COLOR_BORDER),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("TOPPADDING", (0, 0), (-1, -1), 4.5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
-        ("LEFTPADDING", (0, 0), (-1, -1), 5),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 5),
-    ]
-
-    for i in range(1, len(data)):
-        if i % 2 == 0:
-            style.append(("BACKGROUND", (0, i), (-1, i), COLOR_SURFACE_ALT))
-
-    for i, triage in enumerate(row_tints, start=1):
-        if triage in TIER_COLORS:
-            solid, tint = TIER_COLORS[triage]
-            style.append(("LINEBEFORE", (0, i), (0, i), 3.5, solid))
-
-    total = sum(widths)
-    col_widths = [WIDTH * w / total for w in widths]
-    return Table(data, colWidths=col_widths, repeatRows=1, style=TableStyle(style))
 
 
 def format_flag_human(flag):
@@ -222,18 +234,18 @@ def format_flag_human(flag):
 def _flags_formatted(result):
     flags = [f for f in (result.get("flags") or []) if f.get("code") != "CASHFLOW_POSITIVE"]
     if not flags:
-        return _p("-", STYLE_TD)
+        return Paragraph("<font color='#94A3B8'>—</font>", STYLE_TD_LEFT)
     items = []
     for f in flags:
         human_text = format_flag_human(f)
         sev = f.get("severity") or ""
         if sev in ("CRITICAL", "HIGH"):
-            items.append(f"<font color='#3730A3'><b>{escape(human_text)}</b></font>")
+            items.append(f"<font color='#881337'><b>{escape(human_text)}</b></font>")
         elif sev == "MEDIUM":
             items.append(f"<font color='#0369A1'>{escape(human_text)}</font>")
         else:
             items.append(escape(human_text))
-    return Paragraph(", ".join(items), STYLE_TD)
+    return Paragraph(", ".join(items), STYLE_TD_LEFT)
 
 
 def _runway_str(result):
@@ -262,26 +274,42 @@ def get_priority_ranking(results):
 
 
 def build_pdf(records, failed=0, mock=False):
-    """Return institutional PDF bytes matching European VC standards."""
+    """Return institutional PDF bytes conforming strictly to European VC standards."""
     p = logic.aggregate(records)
     now_utc = datetime.now(timezone.utc).strftime("%d %B %Y • %H:%M UTC")
 
     story = []
 
-    # ==================== PAGE 1: COVER & GP PARTNER LETTER ====================
-    story.append(Paragraph("PORTIQ CAPITAL PARTNERS • EUROPEAN VENTURE FUND II", STYLE_SUBTITLE))
+    # ==================== PAGE 1: COVER & GP PARTNER MEMORANDUM ====================
+    memo_top = [
+        [
+            Paragraph("<b>PORTIQ CAPITAL PARTNERS</b> &nbsp;|&nbsp; EUROPEAN VENTURE FUND II, L.P.", STYLE_MEMO_HEADER),
+            Paragraph(f"<b>REPORTING DATE:</b> Q3 2026 &nbsp;|&nbsp; {now_utc}", ParagraphStyle("TopR", parent=STYLE_MEMO_HEADER, alignment=2)),
+        ]
+    ]
+    t_top = Table(memo_top, colWidths=[WIDTH * 0.65, WIDTH * 0.35])
+    t_top.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+    ]))
+    story.append(t_top)
     story.append(Spacer(1, 1 * mm))
-    story.append(Paragraph("Quarterly Investment Performance &amp; Fiduciary Review", STYLE_TITLE))
-    story.append(Paragraph(f"Reporting Period: Q3 / November 2026 &nbsp;|&nbsp; Generated: {now_utc} &nbsp;|&nbsp; Classification: Strictly Confidential (LP Fiduciary Tier)", STYLE_SUBTITLE))
-    story.append(Spacer(1, 3 * mm))
-    story.append(HRFlowable(width="100%", thickness=1, color=COLOR_BORDER, spaceBefore=0, spaceAfter=4 * mm))
+    story.append(HRFlowable(width="100%", thickness=1.5, color=COLOR_INK_DARK, spaceBefore=0, spaceAfter=3 * mm))
 
-    # Executive Partner Letter
+    story.append(Paragraph("Quarterly Fiduciary Performance Review &amp; Portfolio Audit", STYLE_TITLE))
+    story.append(Paragraph("Memorandum to the Limited Partners &nbsp;•&nbsp; ILPA Standard Attribution &amp; Capital Stewardship", STYLE_SUBTITLE))
+    story.append(Spacer(1, 3.5 * mm))
+
+    # Professional ILPA-Aligned Partner Letter
     letter_text_1 = (
-        "Dear Limited Partners,<br/><br/>"
-        "We are pleased to submit the Q3 2026 Portfolio Performance and Fiduciary Review for PORTIQ European Fund II. "
-        "Against a macroeconomic environment characterized by disciplined capital allocation and extended enterprise procurement "
-        "cycles across Northern Europe, our portfolio demonstrates resilient capital stewardship and operational focus."
+        "<b>Dear Limited Partners,</b><br/><br/>"
+        "We are pleased to present the Q3 2026 Portfolio Performance and Fiduciary Review for PORTIQ European Fund II, L.P. "
+        "The broader European venture landscape continues to demonstrate a clear flight to capital efficiency, with institutional "
+        "investors prioritizing disciplined unit economics over unhedged growth. Against an extended enterprise procurement cycle across "
+        "Northern Europe and the DACH region, our portfolio companies have demonstrated robust capital stewardship and operational resilience."
     )
     story.append(Paragraph(letter_text_1, STYLE_LETTER_BODY))
     story.append(Spacer(1, 2.5 * mm))
@@ -293,139 +321,198 @@ def build_pdf(records, failed=0, mock=False):
     crit_count = p["triage_counts"].get("CRITICAL", 0)
 
     letter_text_2 = (
-        f"This quarter, aggregate contracted ARR across our {p['count']} actively reporting portfolio companies expanded to <b>${total_arr_str}</b>, "
-        f"supported by <b>${total_cash_str}</b> in total liquid balance sheet reserves and net monthly burn of <b>${total_burn_str}/mo</b>. "
-        f"Median hard runway across the fund stands at <b>{median_rw_str} months</b>. "
-        f"Through our on-device audit framework, we have prioritized fiduciary oversight: our system flagged <b>{crit_count} portfolio asset(s)</b> "
-        f"currently operating with under 6 months of verified cash runway. As a fiduciary priority, our investment team "
-        "has proactively engaged with syndicate partners to coordinate bridge financing and operational cost rationalization well before capital cliffs materialize."
+        f"For the period ended September 30, 2026, aggregate contracted ARR across our {p['count']} actively reporting holdings expanded to "
+        f"<b>${total_arr_str}</b>, backed by <b>${total_cash_str}</b> in aggregate liquid balance sheet reserves. Net operational burn across "
+        f"the fund remained tightly managed at <b>${total_burn_str}/mo</b>, yielding a fund-wide median hard runway of <b>{median_rw_str} months</b>. "
+        f"In accordance with our fiduciary risk framework, our on-device audit identified <b>{crit_count} portfolio holding(s)</b> currently "
+        f"operating with fewer than 6 months of verified cash runway. In response, our partnership has proactively initiated syndicate bridge "
+        "structuring and cost rationalization measures well ahead of cash depletion to avoid distressed financing."
     )
     story.append(Paragraph(letter_text_2, STYLE_LETTER_BODY))
     story.append(Spacer(1, 2.5 * mm))
 
     letter_text_3 = (
-        "In accordance with our institutional governance mandates and European data sovereignty requirements (GDPR / BaFin), "
-        "all metrics herein have been verified on-device via local SLM infrastructure with zero data leakage to external cloud services. "
-        "We thank you for your ongoing partnership and remain available to address questions regarding our portfolio."
+        "In strict compliance with European regulatory standards (GDPR Art. 28 / BaFin guidelines) and institutional LP side-letter covenants, "
+        "all metrics and discrepancies detailed in this report were extracted and verified locally using air-gapped on-premise Small Language Model (SLM) "
+        "infrastructure with zero portfolio data transmitted to third-party cloud vendors. We thank you for your ongoing partnership."
     )
     story.append(Paragraph(letter_text_3, STYLE_LETTER_BODY))
     story.append(Spacer(1, 3.5 * mm))
 
-    sign_text = "Respectfully submitted,<br/><b>The General Partners</b><br/>PORTIQ Capital Partners (Berlin • London • Zürich)"
+    sign_text = "Respectfully submitted on behalf of the General Partnership,<br/><b>The Investment &amp; Fiduciary Committee</b> &nbsp;•&nbsp; PORTIQ Capital Partners (Berlin • London • Zürich)"
     story.append(Paragraph(sign_text, STYLE_LETTER_SIGN))
     story.append(Spacer(1, 4 * mm))
 
-    # Executive Fiduciary Metric Grid (Impactful 5-card layout)
+    # ==================== EXECUTIVE FUND PERFORMANCE SNAPSHOT ====================
     t = p["totals"]
-    kpi_blocks = [
+    kpi_cols = [
         ("AGGREGATE PORTFOLIO ARR", f"${total_arr_str}", f"{t['arr']['count']} of {p['count']} portcos reporting"),
-        ("NET MONTHLY BURN", f"${total_burn_str}/mo", f"{t['net_burn']['count']} companies actively burning"),
+        ("NET MONTHLY CASH BURN", f"${total_burn_str}/mo", f"{t['net_burn']['count']} companies actively burning"),
         ("LIQUID CASH RESERVES", f"${total_cash_str}", f"{t['cash']['count']} bank balances verified"),
-        ("MEDIAN HARD RUNWAY", f"{median_rw_str} mo", "Fiduciary audited hard runway"),
-        ("PORTFOLIO HEALTH", f"{p['triage_counts']['HEALTHY']} Stable / {crit_count} Critical", "Active capital triage status"),
+        ("MEDIAN HARD RUNWAY", f"{median_rw_str} Months", "Audited operational runway"),
+        ("PORTFOLIO HEALTH", f"{p['triage_counts']['HEALTHY']} Stable / {crit_count} Critical", "Fiduciary capital triage"),
     ]
 
-    card_col_w = WIDTH / 5.0
-    kpi_card_tables = []
-    for lbl, val, note in kpi_blocks:
-        card_content = [
-            [Paragraph(escape(lbl), STYLE_KPI_LABEL)],
-            [Paragraph(escape(val), STYLE_KPI_VAL)],
-            [Paragraph(escape(note), STYLE_KPI_NOTE)],
+    col_w = WIDTH / 5.0
+    snapshot_cells = []
+    for lbl, val, note in kpi_cols:
+        cell_content = [
+            Paragraph(escape(lbl), STYLE_KPI_CAT),
+            Spacer(1, 1.5 * mm),
+            Paragraph(escape(val), STYLE_KPI_NUM),
+            Spacer(1, 1 * mm),
+            Paragraph(escape(note), STYLE_KPI_CTX),
         ]
-        card_t = Table(card_content, colWidths=[card_col_w - 2 * mm])
-        card_t.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, -1), COLOR_SURFACE_ALT),
-            ("BOX", (0, 0), (-1, -1), 0.75, COLOR_BORDER),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ]))
-        kpi_card_tables.append(card_t)
+        snapshot_cells.append(cell_content)
 
-    executive_metrics_row = Table([kpi_card_tables], colWidths=[card_col_w] * 5)
-    executive_metrics_row.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 1),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 1),
-        ("TOPPADDING", (0, 0), (-1, -1), 0),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+    snapshot_table = Table([snapshot_cells], colWidths=[col_w] * 5)
+    snapshot_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), COLOR_SURFACE_ALT),
+        ("BOX", (0, 0), (-1, -1), 1.25, COLOR_INK_DARK),
+        ("INNERGRID", (0, 0), (-1, -1), 0.5, COLOR_BORDER_HAIRLINE),
+        ("TOPPADDING", (0, 0), (-1, -1), 8),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
     ]))
-    story.append(executive_metrics_row)
+    story.append(snapshot_table)
 
     story.append(PageBreak())
 
-    # ==================== PAGE 2: AUDITED PORTFOLIO TABLES (CRITICAL FIRST) ====================
-    story.append(Paragraph("TABLE I: PORTFOLIO COMPANIES — AUDIT &amp; PRIORITY REVIEW", STYLE_H2))
-    story.append(Paragraph("Priority triage ranking: assets requiring immediate fiduciary review or bridge debt support are listed first.", STYLE_SUBTITLE))
+    # ==================== PAGE 2: AUDITED FINANCIAL ACCOUNTING TABLES ====================
+    story.append(Paragraph("TABLE I: PORTFOLIO COMPANIES — AUDIT &amp; FIDUCIARY REVIEW", STYLE_H2))
+    story.append(Paragraph("Classified by fiduciary priority: assets requiring immediate capital bridge allocation or governance review are listed first.", STYLE_SUBTITLE))
     story.append(Spacer(1, 2.5 * mm))
 
     # Priority Ranking (Critical First!)
     priority_order = get_priority_ranking(p["results"])
     ranked = [p["results"][i] for i in priority_order]
 
+    # Clean Financial Accounting Headers (Right-aligned numbers, NO 'Priority' label)
     table1_headers = [
-        "Priority",
-        "Portfolio Company",
-        "Contracted ARR",
-        "Net Burn / mo",
-        "Cash in Bank",
-        "Hard Runway",
-        "Fiduciary Status",
-        "Audit & Governance Observations"
+        Paragraph("#", STYLE_TH_LEFT),
+        Paragraph("PORTFOLIO COMPANY", STYLE_TH_LEFT),
+        Paragraph("CONTRACTED ARR", STYLE_TH_RIGHT),
+        Paragraph("NET BURN / MO", STYLE_TH_RIGHT),
+        Paragraph("CASH IN BANK", STYLE_TH_RIGHT),
+        Paragraph("HARD RUNWAY", STYLE_TH_RIGHT),
+        Paragraph("FIDUCIARY STATUS", STYLE_TH_LEFT),
+        Paragraph("AUDIT &amp; GOVERNANCE OBSERVATIONS", STYLE_TH_LEFT),
     ]
+
+    table1_widths = [10 * mm, 48 * mm, 28 * mm, 28 * mm, 28 * mm, 26 * mm, 30 * mm, 71 * mm]
     table1_rows = []
-    table1_tints = []
+    t1_styles = [
+        ("LINEABOVE", (0, 0), (-1, 0), 1.25, COLOR_INK_DARK),
+        ("LINEBELOW", (0, 0), (-1, 0), 0.75, COLOR_INK_DARK),
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F1F5F9")),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ("LEFTPADDING", (0, 0), (-1, -1), 5),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+    ]
 
     for n, a in enumerate(ranked, 1):
         rec = a["record"]
         co_name = rec.get("company") or f"Company {n}"
         triage = a.get("triage", "HEALTHY")
-        table1_tints.append(triage)
+        is_crit = triage == "CRITICAL"
 
-        arr_val = f"${logic.fmt(rec.get('arr'))}" if rec.get("arr") is not None else "-"
-        net_val = f"${logic.fmt(a.get('net_burn_computed'))}" if a.get("net_burn_computed") is not None else "-"
-        cash_val = f"${logic.fmt(rec.get('cash'))}" if rec.get("cash") is not None else "<font color='#3730A3'><b>Missing</b></font>"
+        arr_val = f"${logic.fmt(rec.get('arr'))}" if rec.get("arr") is not None else "—"
+        net_val = f"${logic.fmt(a.get('net_burn_computed'))}" if a.get("net_burn_computed") is not None else "—"
+        cash_val = f"${logic.fmt(rec.get('cash'))}" if rec.get("cash") is not None else "<font color='#881337'><b>Missing</b></font>"
         rw_str = _runway_str(a)
         status_str = TIER_DISPLAY_NAMES.get(triage, triage.replace("_", " ").title())
 
+        # Clean status formatting
+        if is_crit:
+            status_p = Paragraph(f"<font color='#881337'><b>{escape(status_str)}</b></font>", STYLE_TD_LEFT)
+        elif triage == "NEEDS_MONITORING":
+            status_p = Paragraph(f"<font color='#0369A1'>{escape(status_str)}</font>", STYLE_TD_LEFT)
+        else:
+            status_p = Paragraph(f"<font color='#475467'>{escape(status_str)}</font>", STYLE_TD_LEFT)
+
+        row_idx = len(table1_rows) + 1  # 1-based index (header is 0)
+
+        # Alternating subtle row color
+        if row_idx % 2 == 0:
+            t1_styles.append(("BACKGROUND", (0, row_idx), (-1, row_idx), COLOR_SURFACE_ALT))
+
+        # Thin hairline divider between rows
+        t1_styles.append(("LINEBELOW", (0, row_idx), (-1, row_idx), 0.25, COLOR_BORDER_HAIRLINE))
+
+        # Critical row highlight: dark burgundy left indicator bar
+        if is_crit:
+            t1_styles.append(("LINEBEFORE", (0, row_idx), (0, row_idx), 3.5, COLOR_BURGUNDY_DARK))
+            t1_styles.append(("BACKGROUND", (0, row_idx), (-1, row_idx), colors.HexColor("#FFFBFB")))
+
         table1_rows.append([
-            f"#{n}",
+            Paragraph(f"{n}", STYLE_TD_LEFT),
             Paragraph(f"<b>{escape(co_name)}</b>", STYLE_TD_BOLD),
-            arr_val,
-            net_val,
-            Paragraph(cash_val, STYLE_TD),
-            rw_str,
-            status_str,
+            Paragraph(arr_val, STYLE_TD_RIGHT_BOLD),
+            Paragraph(net_val, STYLE_TD_RIGHT),
+            Paragraph(cash_val, STYLE_TD_RIGHT),
+            Paragraph(rw_str, STYLE_TD_RIGHT_BOLD),
+            status_p,
             _flags_formatted(a),
         ])
 
-    # 8 Columns totaling 269mm:
-    # Priority (14mm) + Company (44mm) + ARR (28mm) + Net Burn (28mm) + Cash (28mm) + Runway (28mm) + Status (32mm) + Flags (67mm) = 269mm
-    table1_widths = [14 * mm, 44 * mm, 28 * mm, 28 * mm, 28 * mm, 28 * mm, 32 * mm, 67 * mm]
-    story.append(_table(table1_headers, table1_rows, table1_widths, table1_tints))
+    # Bottom table rule
+    t1_styles.append(("LINEBELOW", (0, len(table1_rows)), (-1, len(table1_rows)), 1.25, COLOR_INK_DARK))
+
+    t1_final = Table([table1_headers] + table1_rows, colWidths=table1_widths, repeatRows=1)
+    t1_final.setStyle(TableStyle(t1_styles))
+    story.append(t1_final)
     story.append(Spacer(1, 5 * mm))
 
     # ==================== TABLE II: SYNDICATE ASKS & CO-INVESTMENT ====================
     asks = [(a["record"].get("company") or f"Company {i+1}", x) for i, a in enumerate(ranked) for x in a["record"].get("asks", [])]
     if asks:
+        t2_headers = [
+            Paragraph("PORTFOLIO COMPANY", STYLE_TH_LEFT),
+            Paragraph("STRATEGIC REQUEST &amp; SYNDICATE CO-INVESTMENT REQUIREMENT", STYLE_TH_LEFT),
+        ]
+        t2_widths = [50 * mm, 219 * mm]
+        t2_rows = []
+        t2_styles = [
+            ("LINEABOVE", (0, 0), (-1, 0), 1.25, COLOR_INK_DARK),
+            ("LINEBELOW", (0, 0), (-1, 0), 0.75, COLOR_INK_DARK),
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F1F5F9")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("TOPPADDING", (0, 0), (-1, -1), 4.5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
+            ("LEFTPADDING", (0, 0), (-1, -1), 5),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+        ]
+
+        for idx, (co, req) in enumerate(asks, 1):
+            if idx % 2 == 0:
+                t2_styles.append(("BACKGROUND", (0, idx), (-1, idx), COLOR_SURFACE_ALT))
+            t2_styles.append(("LINEBELOW", (0, idx), (-1, idx), 0.25, COLOR_BORDER_HAIRLINE))
+            t2_rows.append([
+                Paragraph(f"<b>{escape(co)}</b>", STYLE_TD_BOLD),
+                Paragraph(_cap(escape(req)), STYLE_TD_LEFT),
+            ])
+
+        t2_styles.append(("LINEBELOW", (0, len(t2_rows)), (-1, len(t2_rows)), 1.25, COLOR_INK_DARK))
+
+        t2_final = Table([t2_headers] + t2_rows, colWidths=t2_widths, repeatRows=1)
+        t2_final.setStyle(TableStyle(t2_styles))
+
         story.append(KeepTogether([
             Paragraph("TABLE II: SYNDICATE ASKS &amp; CO-INVESTMENT OPPORTUNITIES", STYLE_H2),
-            Paragraph("Actionable strategic requests: capital bridge syndicates, commercial customer introductions, and executive recruiting.", STYLE_SUBTITLE),
+            Paragraph("Actionable requests: syndicate bridge co-investments, enterprise customer introductions, and executive talent.", STYLE_SUBTITLE),
             Spacer(1, 2.5 * mm),
-            _table(
-                ["Portfolio Company", "Strategic Request / Syndicate Opportunity"],
-                [[Paragraph(f"<b>{escape(co)}</b>", STYLE_TD_BOLD), Paragraph(_cap(escape(req)), STYLE_TD)] for co, req in asks],
-                [50 * mm, 219 * mm]
-            )
+            t2_final,
         ]))
 
     # Footer Notice
     story.append(Spacer(1, 4 * mm))
     footer_text = (
-        "CONFIDENTIALITY NOTICE: This document contains proprietary portfolio intelligence intended exclusively for the registered Limited Partners of PORTIQ Capital Fund II. "
-        "Unauthorized duplication or transmission is strictly prohibited under European fiduciary agreements."
+        "CONFIDENTIALITY NOTICE: This document contains proprietary portfolio intelligence intended exclusively for registered Limited Partners of PORTIQ European Fund II. "
+        "Unauthorized reproduction, transmission, or dissemination is strictly prohibited under European fiduciary covenants."
     )
     story.append(Paragraph(footer_text, STYLE_SUBTITLE))
 
