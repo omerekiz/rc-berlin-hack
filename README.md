@@ -88,6 +88,8 @@ A generic base model or simple keyword search fails catastrophically on this tas
 
 ## 📋 Concrete Input & Output Specification
 
+![FundAudit Input to Output Transformation](docs/input_output_example.svg)
+
 ### Input (Raw, Unstructured Founder Update):
 ```text
 Portfolio Company: CyberMesh AI (Fund II)
