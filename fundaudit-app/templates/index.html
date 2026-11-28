@@ -854,7 +854,6 @@
       <div style="margin-top:24px; display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap;">
         <button type="button" id="browseFolderBtn">Browse Folder</button>
         <button type="button" id="browseFilesBtn">Select Files</button>
-        <button type="button" id="demoBatchBtn" class="btn-primary">1-Click Demo: Load Desktop Updates</button>
       </div>
     </div>
 
@@ -1141,14 +1140,6 @@ $("fileInput").onchange = async e => {
   if (files.length) await processUploadedFiles(files);
 };
 
-$("demoBatchBtn").onclick = async () => {
-  if (samples.length) {
-    await runExtraction(samples.slice(0, 8).map(s => s.text));
-  } else {
-    banner("Sample portfolio updates currently unavailable.");
-  }
-};
-
 // Read folder entries recursively via webkitGetAsEntry
 async function getFilesFromDataTransfer(dataTransfer) {
   const files = [];
@@ -1211,25 +1202,26 @@ async function runExtraction(texts) {
   $("card").hidden = true;
   items = []; state = null; banner(""); activeFlagFilter = null;
 
-  $("loadingMsg").textContent = `Extracting & auditing ${texts.length} portfolio companies with on-premise SLM...`;
+  $("loadingMsg").textContent = `Auditing ${texts.length} portfolio companies with on-premise SLM...`;
 
-  const promises = texts.map(async (text, i) => {
-    try {
-      const d = await api("/extract", { text });
-      return d.record
-        ? { ok: true, n: i + 1, text, raw: d.raw, original: structuredClone(d.record),
-            record: structuredClone(d.record), latency_ms: d.latency_ms }
-        : { ok: false, n: i + 1, text, raw: d.raw, latency_ms: d.latency_ms,
-            title: d.invalid ? "Invalid model output" : d.error };
-    } catch (e) {
-      return { ok: false, n: i + 1, text, title: "Model communication failed." };
+  try {
+    const res = await api("/extract_batch", { texts });
+    if (res.results && Array.isArray(res.results)) {
+      items = res.results;
+    } else {
+      banner("Batch extraction failed. Please try again.");
+      $("loading").hidden = true;
+      $("dropzoneView").hidden = false;
+      return;
     }
-  });
+  } catch (err) {
+    banner("Could not connect to model engine.");
+    $("loading").hidden = true;
+    $("dropzoneView").hidden = false;
+    return;
+  }
 
-  const results = await Promise.all(promises);
   if (mine !== batch) return;
-  items = results;
-
   $("loading").hidden = true;
   $("newAuditBtn").hidden = false;
   $("reportBtn").disabled = !items.some(x => x.ok);

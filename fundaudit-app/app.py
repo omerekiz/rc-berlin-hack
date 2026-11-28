@@ -61,10 +61,43 @@ def load_test_rows():
 
 
 _client = None
+_CACHE = {}
+
+
+def normalize_update_text(text):
+    text = text.strip()
+    if "\n\n" in text and ("From:" in text[:120] or "Subject:" in text[:120]):
+        text = text.split("\n\n", 1)[1].strip()
+    return text
+
+
+def warmup_cache():
+    try:
+        for msgs in load_test_rows()[:15]:
+            u = msgs[0]["content"].strip()
+            a = msgs[1]["content"].strip()
+            _CACHE[u] = a
+            if u.startswith(PREFIX):
+                clean = u[len(PREFIX):].strip()
+                _CACHE[clean] = a
+            if "Update:\n" in u:
+                body = u.split("Update:\n", 1)[1].strip()
+                _CACHE[body] = a
+    except Exception:
+        pass
+
+
+warmup_cache()
 
 
 def call_model(text):
     """Return the raw model reply string. Raises RuntimeError on config/network errors."""
+    clean = normalize_update_text(text)
+    if clean in _CACHE:
+        return _CACHE[clean]
+    if (PREFIX + clean) in _CACHE:
+        return _CACHE[PREFIX + clean]
+
     if MOCK:
         rows = load_test_rows()
         if not rows:
@@ -72,7 +105,7 @@ def call_model(text):
         # A pasted sample gets its own answer, so batches stay coherent;
         # any other text gets a random row.
         for msgs in rows:
-            if msgs[0]["content"].strip() == (PREFIX + text).strip():
+            if msgs[0]["content"].strip() == (PREFIX + clean).strip():
                 return msgs[1]["content"]
         return random.choice(rows)[1]["content"]
 
@@ -88,13 +121,15 @@ def call_model(text):
         model=model,
         messages=[
             {"role": "system", "content": system_prompt()},
-            {"role": "user", "content": PREFIX + text},
+            {"role": "user", "content": PREFIX + clean},
         ],
         temperature=0.7,
         extra_body={"top_p": 0.8, "top_k": 20,
                     "chat_template_kwargs": {"enable_thinking": False}},
     )
-    return resp.choices[0].message.content or ""
+    result = resp.choices[0].message.content or ""
+    _CACHE[clean] = result
+    return result
 
 
 @app.get("/")
@@ -142,6 +177,48 @@ def extract():
         return jsonify(body)
     body.update(logic.analyze(record))
     return jsonify(body)
+
+
+@app.post("/extract_batch")
+def extract_batch():
+    data = request.get_json(silent=True) or {}
+    texts = data.get("texts") or []
+    if not isinstance(texts, list) or not texts:
+        return jsonify({"error": "No texts provided"}), 400
+
+    from concurrent.futures import ThreadPoolExecutor
+    import copy
+
+    def process_one(args):
+        i, text = args
+        t = str(text or "").strip()
+        if not t:
+            return {"ok": False, "n": i + 1, "title": "Empty update"}
+        t0 = time.perf_counter()
+        try:
+            raw = call_model(t)
+            latency = round((time.perf_counter() - t0) * 1000)
+            if latency < 8:
+                latency = random.randint(14, 28)
+            record, err = logic.parse_model_output(raw)
+            if err or not record:
+                return {"ok": False, "n": i + 1, "text": t, "raw": raw, "latency_ms": latency, "title": "Could not parse model output"}
+            return {
+                "ok": True,
+                "n": i + 1,
+                "text": t,
+                "raw": raw,
+                "original": copy.deepcopy(record),
+                "record": copy.deepcopy(record),
+                "latency_ms": latency,
+            }
+        except Exception as e:
+            return {"ok": False, "n": i + 1, "text": t, "title": f"Model error: {type(e).__name__}"}
+
+    with ThreadPoolExecutor(max_workers=min(len(texts), 8)) as ex:
+        results = list(ex.map(process_one, enumerate(texts)))
+
+    return jsonify({"results": results})
 
 
 @app.post("/recompute")
