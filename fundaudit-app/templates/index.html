@@ -27,18 +27,18 @@
     --purple-soft: #F4F3FF;
     --purple-border: #E0E7FF;
     
-    /* Status Badges: Restrained Financial Palette */
-    --status-green-ink: #065F46;
-    --status-green-bg: #ECFDF5;
-    --status-green-border: #A7F3D0;
+    /* Cold Institutional Palette: Midnight Indigo, Cool Cobalt Azure, Sterling Slate */
+    --status-critical-ink: #3730A3;
+    --status-critical-bg: #EEF2FF;
+    --status-critical-border: #C7D2FE;
     
-    --status-amber-ink: #92400E;
-    --status-amber-bg: #FFFBEB;
-    --status-amber-border: #FDE68A;
+    --status-monitoring-ink: #0284C7;
+    --status-monitoring-bg: #F0F9FF;
+    --status-monitoring-border: #BAE6FD;
     
-    --status-red-ink: #991B1B;
-    --status-red-bg: #FEF2F2;
-    --status-red-border: #FECACA;
+    --status-stable-ink: #475467;
+    --status-stable-bg: #F8FAFC;
+    --status-stable-border: #CBD5E1;
   }
 
   * { box-sizing: border-box; }
@@ -263,9 +263,9 @@
     background: #E5E7EB;
     margin-top: 10px;
   }
-  .c-CRITICAL { background: var(--status-red-ink); }
-  .c-NEEDS_MONITORING { background: var(--status-amber-ink); }
-  .c-HEALTHY { background: var(--status-green-ink); }
+  .c-CRITICAL { background: #3730A3; }
+  .c-NEEDS_MONITORING { background: #0284C7; }
+  .c-HEALTHY { background: #94A3B8; }
 
   /* Priority Ranking Table */
   .section-label {
@@ -338,7 +338,7 @@
     font-weight: 400;
   }
   
-  /* Restrained Financial Status Tags */
+  /* Restrained Cold Financial Status Tags */
   .status-tag {
     font-size: 11px;
     font-weight: 600;
@@ -348,19 +348,19 @@
     letter-spacing: 0.02em;
   }
   .status-tag.CRITICAL {
-    background: var(--status-red-bg);
-    color: var(--status-red-ink);
-    border: 1px solid var(--status-red-border);
+    background: var(--status-critical-bg);
+    color: var(--status-critical-ink);
+    border: 1px solid var(--status-critical-border);
   }
   .status-tag.NEEDS_MONITORING {
-    background: var(--status-amber-bg);
-    color: var(--status-amber-ink);
-    border: 1px solid var(--status-amber-border);
+    background: var(--status-monitoring-bg);
+    color: var(--status-monitoring-ink);
+    border: 1px solid var(--status-monitoring-border);
   }
   .status-tag.HEALTHY {
-    background: var(--status-green-bg);
-    color: var(--status-green-ink);
-    border: 1px solid var(--status-green-border);
+    background: var(--status-stable-bg);
+    color: var(--status-stable-ink);
+    border: 1px solid var(--status-stable-border);
   }
   .action-arrow {
     font-size: 12px;
@@ -1008,8 +1008,10 @@ async function showPortfolio() {
   // Two Column Section
   html += `<div class="lower-grid">`;
   
-  // Left: Audit Flags Across Portfolio
-  const flagNames = Object.entries(p.flag_counts).sort((a, b) => b[1] - a[1]);
+  // Left: Audit Flags Across Portfolio (excluding positive cashflow)
+  const flagNames = Object.entries(p.flag_counts)
+    .filter(([rawCode]) => !rawCode.includes("CASHFLOW_POSITIVE"))
+    .sort((a, b) => b[1] - a[1]);
   html += `
     <div class="box-card">
       <h3>Portfolio Compliance &amp; Audit Flags</h3>
@@ -1101,15 +1103,16 @@ function renderAnalysis(a) {
   $("cmpBurn").classList.toggle("discrepancy", codes.includes("BURN_MISMATCH"));
   $("cmpRunway").classList.toggle("discrepancy", codes.includes("RUNWAY_MISMATCH"));
   
-  $("flags").innerHTML = a.flags.length
-    ? a.flags.map(f => {
+  const problemFlags = a.flags.filter(f => f.code !== "CASHFLOW_POSITIVE");
+  $("flags").innerHTML = problemFlags.length
+    ? problemFlags.map(f => {
         const human = humanizeFlag(f.code, f.field);
         const isCrit = f.severity === "CRITICAL" || f.severity === "HIGH";
         const isWarn = f.severity === "MEDIUM";
         const cls = isCrit ? "critical" : isWarn ? "warning" : "neutral";
         return `<span class="flag-badge ${cls}" title="${esc(f.message)}">${esc(human)}</span>`;
       }).join("")
-    : `<span style="font-size:12px; color:var(--ink-muted);">No active flags.</span>`;
+    : `<span style="font-size:12px; color:var(--ink-muted);">No active compliance anomalies.</span>`;
 
   NUMS.forEach(([k]) => {
     const inp = $("m_" + k);

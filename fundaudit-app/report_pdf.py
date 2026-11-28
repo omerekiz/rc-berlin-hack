@@ -14,30 +14,30 @@ from reportlab.platypus import HRFlowable, KeepTogether, PageBreak, Paragraph, S
 
 import logic
 
-# Palette: Refined Institutional Wealth & European VC
+# Palette: Cold Institutional Wealth & European VC (Midnight Indigo, Cool Azure, Sterling Slate)
 COLOR_INK_DARK = colors.HexColor("#0F172A")
 COLOR_INK_MUTED = colors.HexColor("#475569")
 COLOR_BORDER = colors.HexColor("#E2E8F0")
 COLOR_SURFACE_ALT = colors.HexColor("#F8FAFC")
 COLOR_HEADER_BG = colors.HexColor("#0F172A")
 
-COLOR_GREEN_SOLID = colors.HexColor("#166534")
-COLOR_GREEN_TINT = colors.HexColor("#F0FDF4")
-COLOR_AMBER_SOLID = colors.HexColor("#92400E")
-COLOR_AMBER_TINT = colors.HexColor("#FFFBEB")
-COLOR_RED_SOLID = colors.HexColor("#991B1B")
-COLOR_RED_TINT = colors.HexColor("#FEF2F2")
+COLOR_CRITICAL_SOLID = colors.HexColor("#3730A3")
+COLOR_CRITICAL_TINT = colors.HexColor("#EEF2FF")
+COLOR_MONITORING_SOLID = colors.HexColor("#0284C7")
+COLOR_MONITORING_TINT = colors.HexColor("#F0F9FF")
+COLOR_STABLE_SOLID = colors.HexColor("#64748B")
+COLOR_STABLE_TINT = colors.HexColor("#F8FAFC")
 
 TIER_COLORS = {
-    "CRITICAL": (COLOR_RED_SOLID, COLOR_RED_TINT),
-    "NEEDS_MONITORING": (COLOR_AMBER_SOLID, COLOR_AMBER_TINT),
-    "HEALTHY": (COLOR_GREEN_SOLID, COLOR_GREEN_TINT),
+    "CRITICAL": (COLOR_CRITICAL_SOLID, COLOR_CRITICAL_TINT),
+    "NEEDS_MONITORING": (COLOR_MONITORING_SOLID, COLOR_MONITORING_TINT),
+    "HEALTHY": (COLOR_STABLE_SOLID, COLOR_STABLE_TINT),
 }
 
 TIER_DISPLAY_NAMES = {
     "CRITICAL": "Critical Attention",
-    "NEEDS_MONITORING": "Under Review",
-    "HEALTHY": "Performing",
+    "NEEDS_MONITORING": "Monitoring",
+    "HEALTHY": "On Track",
 }
 
 WIDTH = landscape(A4)[0] - 28 * mm  # ~269mm printable width
@@ -180,7 +180,7 @@ def format_flag_human(flag):
 
 
 def _flags_formatted(result):
-    flags = result.get("flags") or []
+    flags = [f for f in (result.get("flags") or []) if f.get("code") != "CASHFLOW_POSITIVE"]
     if not flags:
         return _p("-", STYLE_TD)
     items = []
@@ -188,9 +188,9 @@ def _flags_formatted(result):
         human_text = format_flag_human(f)
         sev = f.get("severity") or ""
         if sev in ("CRITICAL", "HIGH"):
-            items.append(f"<font color='#991B1B'><b>{escape(human_text)}</b></font>")
+            items.append(f"<font color='#3730A3'><b>{escape(human_text)}</b></font>")
         elif sev == "MEDIUM":
-            items.append(f"<font color='#92400E'>{escape(human_text)}</font>")
+            items.append(f"<font color='#0369A1'>{escape(human_text)}</font>")
         else:
             items.append(escape(human_text))
     return Paragraph(", ".join(items), STYLE_TD)
