@@ -141,6 +141,56 @@
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
   }
 
+  /* Dropzone Landing View */
+  .drop-landing-card {
+    text-align: center;
+    padding: 60px 40px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  }
+  .drop-target-area {
+    border: 2px dashed #CBD5E1;
+    border-radius: 12px;
+    padding: 52px 32px;
+    background: #F9FAFB;
+    margin: 28px auto 0;
+    max-width: 660px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+  .drop-target-area.drag-over {
+    border-color: #635BFF;
+    background: #F4F2FF;
+    transform: scale(1.01);
+  }
+  .drop-icon-box {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  }
+  .drop-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    margin-bottom: 6px;
+  }
+  .drop-subtitle {
+    font-size: 13px;
+    color: var(--ink-muted);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
   /* Dashboard Header */
   .dash-intro {
     display: flex;
@@ -767,8 +817,9 @@
 
   <span class="spacer"></span>
 
+  <button id="newAuditBtn" hidden>New Audit Batch</button>
   <button id="ingestBtn">Paste Update</button>
-  <button id="reportBtn" class="btn-primary" title="Open institutional quarterly report in a new tab">
+  <button id="reportBtn" class="btn-primary" title="Open institutional quarterly report in a new tab" disabled>
     Generate Quarterly Report
   </button>
 </header>
@@ -776,8 +827,46 @@
 <main>
   <div id="banner"></div>
 
+  <!-- Initial Interactive Landing / Dropzone Screen -->
+  <div id="dropzoneView" class="drop-landing-card">
+    <div class="fund-label">RC Berlin Ventures • Fund II (Vintage 2026)</div>
+    <h2 style="font-size:26px; font-weight:800; margin:6px 0 8px; color:var(--ink-primary); letter-spacing:-0.02em;">
+      Initiate Q3 Quarterly Portfolio Audit
+    </h2>
+    <p style="color:var(--ink-muted); font-size:13.5px; max-width:540px; margin:0 auto 28px;">
+      Drop your portfolio founder updates or email batch folder here to execute private, on-premise SLM audit extraction.
+    </p>
+
+    <div id="dropArea" class="drop-target-area">
+      <div class="drop-icon-box">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </div>
+      <div class="drop-title">Drag &amp; drop founder updates or folder here</div>
+      <div class="drop-subtitle">
+        Drop the <code>Q3_Portfolio_Founder_Updates</code> folder from your Desktop
+      </div>
+
+      <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+      <input type="file" id="fileInput" multiple hidden>
+
+      <div style="margin-top:24px; display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap;">
+        <button type="button" id="browseFolderBtn">Browse Folder</button>
+        <button type="button" id="browseFilesBtn">Select Files</button>
+        <button type="button" id="demoBatchBtn" class="btn-primary">1-Click Demo: Load Desktop Updates</button>
+      </div>
+    </div>
+
+    <div style="margin-top:36px; display:flex; justify-content:center; gap:32px; font-size:12px; color:var(--ink-muted);">
+      <span>• 100% On-Premise SLM</span>
+      <span>• Zero Cloud Leakage</span>
+      <span>• GDPR Art. 28 / BaFin Compliant</span>
+    </div>
+  </div>
+
   <!-- Loading State -->
-  <div id="loading" class="loading-box">
+  <div id="loading" class="loading-box" hidden>
     <div class="spinner-simple"></div>
     <h3 style="margin:0 0 6px; font-size:17px; font-weight:700;">Auditing Portfolio Assets...</h3>
     <p id="loadingMsg" style="color:var(--ink-muted); font-size:13px; margin:0;">
@@ -790,7 +879,7 @@
 
   <!-- Single Company Card -->
   <div id="card" class="panel" hidden>
-    <div id="actionAlertBox" class="action-alert-banner" hidden></div>
+    <div id="actionAlertBox" class="audit-note-banner" hidden></div>
 
     <div class="card-toolbar">
       <button id="backBtn">&larr; Return to Portfolio Overview</button>
@@ -984,6 +1073,14 @@ $("ingestBtn").onclick = () => { $("ingestModal").hidden = false; };
 $("ingestCloseBtn").onclick = $("ingestCancelBtn").onclick = () => { $("ingestModal").hidden = true; };
 $("ingestModal").onclick = e => { if (e.target === $("ingestModal")) $("ingestModal").hidden = true; };
 
+$("newAuditBtn").onclick = () => {
+  $("dropzoneView").hidden = false;
+  $("portfolio").hidden = true;
+  $("card").hidden = true;
+  $("newAuditBtn").hidden = true;
+  $("reportBtn").disabled = true;
+};
+
 const SEP = /^[ \t]*={3,}[ \t]*$/m;
 const splitUpdates = t => t.split(SEP).map(x => x.trim()).filter(Boolean);
 
@@ -994,27 +1091,121 @@ $("ingestRunBtn").onclick = () => {
   runExtraction(texts);
 };
 
-// AUTO LOAD SAMPLES & EXTRACT ON PAGE LOAD
+// INITIALIZE DEMO LANDING & LOAD SAMPLES
 window.addEventListener("DOMContentLoaded", async () => {
   try {
     const list = await api("/samples");
     samples = Array.isArray(list) ? list : [];
-    if (samples.length) {
-      await runExtraction(samples.slice(0, 8).map(s => s.text));
-    } else {
-      $("loading").hidden = true;
-      $("portfolio").hidden = false;
-      $("portfolio").innerHTML = `<div style="text-align:center; padding:60px 20px; color:var(--ink-muted);">No portfolio updates currently registered. Click <b>Paste Update</b> to begin.</div>`;
-    }
   } catch (err) {
-    $("loading").hidden = true;
     banner("Could not connect to PORTIQ local intelligence service.");
   }
 });
 
+// Drag and Drop & Folder Upload Listeners
+const dropArea = $("dropArea");
+
+["dragenter", "dragover"].forEach(eventName => {
+  dropArea.addEventListener(eventName, e => {
+    e.preventDefault();
+    e.stopPropagation();
+    dropArea.classList.add("drag-over");
+  });
+});
+
+["dragleave", "drop"].forEach(eventName => {
+  dropArea.addEventListener(eventName, e => {
+    e.preventDefault();
+    e.stopPropagation();
+    dropArea.classList.remove("drag-over");
+  });
+});
+
+dropArea.addEventListener("drop", async e => {
+  e.preventDefault();
+  const files = await getFilesFromDataTransfer(e.dataTransfer);
+  if (files && files.length) {
+    await processUploadedFiles(files);
+  }
+});
+
+$("browseFolderBtn").onclick = () => $("folderInput").click();
+$("browseFilesBtn").onclick = () => $("fileInput").click();
+
+$("folderInput").onchange = async e => {
+  const files = Array.from(e.target.files);
+  if (files.length) await processUploadedFiles(files);
+};
+
+$("fileInput").onchange = async e => {
+  const files = Array.from(e.target.files);
+  if (files.length) await processUploadedFiles(files);
+};
+
+$("demoBatchBtn").onclick = async () => {
+  if (samples.length) {
+    await runExtraction(samples.slice(0, 8).map(s => s.text));
+  } else {
+    banner("Sample portfolio updates currently unavailable.");
+  }
+};
+
+// Read folder entries recursively via webkitGetAsEntry
+async function getFilesFromDataTransfer(dataTransfer) {
+  const files = [];
+  const items = dataTransfer.items;
+  if (items && items.length) {
+    async function traverseEntry(entry) {
+      if (entry.isFile) {
+        const file = await new Promise((res, rej) => entry.file(res, rej));
+        files.push(file);
+      } else if (entry.isDirectory) {
+        const dirReader = entry.createReader();
+        const entries = await new Promise((res, rej) => dirReader.readEntries(res, rej));
+        for (const child of entries) {
+          await traverseEntry(child);
+        }
+      }
+    }
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (item.webkitGetAsEntry) {
+        const entry = item.webkitGetAsEntry();
+        if (entry) await traverseEntry(entry);
+      } else if (item.kind === "file") {
+        files.push(item.getAsFile());
+      }
+    }
+  } else if (dataTransfer.files && dataTransfer.files.length) {
+    for (let i = 0; i < dataTransfer.files.length; i++) {
+      files.push(dataTransfer.files[i]);
+    }
+  }
+  return files;
+}
+
+async function processUploadedFiles(files) {
+  // Filter for text files
+  const textFiles = files.filter(f => !f.name.startsWith(".") && (f.name.endsWith(".txt") || f.name.endsWith(".eml") || f.name.endsWith(".md") || f.type.startsWith("text/")));
+  if (!textFiles.length) {
+    banner("No text or email update files found in the dropped folder.");
+    return;
+  }
+  const readPromises = textFiles.map(f => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsText(f);
+  }));
+  const texts = (await Promise.all(readPromises)).filter(Boolean);
+  if (texts.length) {
+    await runExtraction(texts);
+  }
+}
+
 async function runExtraction(texts) {
   const mine = ++batch;
   $("reportBtn").disabled = true;
+  $("dropzoneView").hidden = true;
   $("loading").hidden = false;
   $("portfolio").hidden = true;
   $("card").hidden = true;
@@ -1040,6 +1231,7 @@ async function runExtraction(texts) {
   items = results;
 
   $("loading").hidden = true;
+  $("newAuditBtn").hidden = false;
   $("reportBtn").disabled = !items.some(x => x.ok);
   showPortfolio();
 }
