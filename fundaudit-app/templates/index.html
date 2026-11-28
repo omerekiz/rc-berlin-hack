@@ -464,24 +464,87 @@
     margin-top: 30px;
   }
   @media (max-width: 860px) { .lower-grid { grid-template-columns: 1fr; } }
+  /* Collapsible Box Cards with Silky Smooth Transitions */
   .box-card {
     background: #FFFFFF;
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 24px 26px;
+    border-radius: 10px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
-  .box-card h3 {
-    font-size: 12.5px;
+  .box-card:hover {
+    border-color: #D1D5DB;
+  }
+  .box-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    padding: 2px 0;
+  }
+  .box-card-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .box-card-title-group h3 {
+    margin: 0;
+    font-size: 13px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
+    color: var(--ink-primary);
+  }
+  .count-pill {
+    font-size: 11px;
+    font-weight: 600;
+    background: #F3F4F6;
+    color: var(--ink-secondary);
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  .collapse-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
     color: var(--ink-muted);
-    margin: 0 0 8px;
+    transition: color 0.15s ease;
+  }
+  .box-card-header:hover .collapse-toggle {
+    color: var(--ink-primary);
+  }
+  .chevron-icon {
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .chevron-icon.is-collapsed {
+    transform: rotate(-90deg);
+  }
+
+  /* Smooth Collapsible Content */
+  .collapsible-body {
+    max-height: 800px;
+    opacity: 1;
+    overflow: hidden;
+    transition: max-height 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.25s ease,
+                margin-top 0.25s ease;
+    margin-top: 14px;
+  }
+  .collapsible-body.is-collapsed {
+    max-height: 0;
+    opacity: 0;
+    margin-top: 0;
+    pointer-events: none;
   }
   .box-card-sub {
     font-size: 12px;
     color: var(--ink-muted);
-    margin: 0 0 16px;
+    margin: 0 0 14px;
   }
   .flags-wrap {
     display: flex;
@@ -1023,6 +1086,8 @@ let batch = 0;
 let samples = [];
 let activeFlagFilter = null;
 let lastAggregatedData = null;
+let isFlagsCollapsed = false;
+let isAsksCollapsed = false;
 
 const fmt = v => v === null || v === undefined ? "-"
   : Number(v).toLocaleString("en-US", { maximumFractionDigits: 2 });
@@ -1562,9 +1627,21 @@ async function showPortfolio() {
     });
   html += `
     <div class="box-card">
-      <h3>Portfolio Compliance &amp; Audit Flags</h3>
-      <div class="box-card-sub">Click any flag to filter portfolio companies:</div>
-      <div class="flags-wrap">`;
+      <div class="box-card-header" id="flagsToggleHeader">
+        <div class="box-card-title-group">
+          <h3>Portfolio Compliance &amp; Audit Flags</h3>
+          <span class="count-pill">${flagNames.length} categories</span>
+        </div>
+        <div class="collapse-toggle">
+          <span id="flagsToggleText">${isFlagsCollapsed ? "Expand" : "Collapse"}</span>
+          <svg id="flagsChevron" class="chevron-icon ${isFlagsCollapsed ? 'is-collapsed' : ''}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+      <div id="flagsContent" class="collapsible-body ${isFlagsCollapsed ? 'is-collapsed' : ''}">
+        <div class="box-card-sub">Click any flag to filter portfolio companies:</div>
+        <div class="flags-wrap">`;
   if (flagNames.length) {
     html += flagNames.map(([rawCode, count]) => {
       let code = rawCode, field = "";
@@ -1582,29 +1659,63 @@ async function showPortfolio() {
   } else {
     html += `<span style="color:var(--ink-muted); font-size:13px;">No critical anomalies detected.</span>`;
   }
-  html += `</div></div>`;
+  html += `</div></div></div>`;
 
-  // Right: Unified Founder Asks (Larger 14px typography & strictly capitalized)
+  // Right: Unified Founder Asks (Collapsible Box Card)
   const asks = p.ranking.flatMap(i => p.results[i].record.asks.map(x =>
     `<li><b style="color:var(--ink-primary);">${esc(p.results[i].record.company || "Company " + good[i].n)}:</b> ${esc(capStr(x))}</li>`));
   html += `
     <div class="box-card">
-      <h3>Unified Founder Requests (GTM &amp; Capital)</h3>
-      <div class="box-card-sub">Syndicate co-investment, customer introductions, and key talent needs:</div>`;
+      <div class="box-card-header" id="asksToggleHeader">
+        <div class="box-card-title-group">
+          <h3>Unified Founder Requests (GTM &amp; Capital)</h3>
+          <span class="count-pill">${asks.length} requests</span>
+        </div>
+        <div class="collapse-toggle">
+          <span id="asksToggleText">${isAsksCollapsed ? "Expand" : "Collapse"}</span>
+          <svg id="asksChevron" class="chevron-icon ${isAsksCollapsed ? 'is-collapsed' : ''}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+      <div id="asksContent" class="collapsible-body ${isAsksCollapsed ? 'is-collapsed' : ''}">
+        <div class="box-card-sub">Syndicate co-investment, customer introductions, and key talent needs:</div>`;
   if (asks.length) {
     html += `<ul style="margin:0; padding-left:20px; font-size:14px; color:var(--ink-secondary); line-height:1.8;">${asks.join("")}</ul>`;
   } else {
     html += `<span style="color:var(--ink-muted); font-size:13px;">No partner introductions currently requested.</span>`;
   }
-  html += `</div></div>`;
+  html += `</div></div></div>`;
 
   $("portfolio").innerHTML = html;
   $("portfolio").hidden = false;
   $("portfolio").querySelectorAll(".rank-row button").forEach(b => b.onclick = () => openItem(Number(b.dataset.i)));
 
+  // Attach smooth collapsible header toggles
+  const flagsHeader = $("flagsToggleHeader");
+  if (flagsHeader) {
+    flagsHeader.onclick = () => {
+      isFlagsCollapsed = !isFlagsCollapsed;
+      $("flagsContent").classList.toggle("is-collapsed", isFlagsCollapsed);
+      $("flagsChevron").classList.toggle("is-collapsed", isFlagsCollapsed);
+      $("flagsToggleText").textContent = isFlagsCollapsed ? "Expand" : "Collapse";
+    };
+  }
+
+  const asksHeader = $("asksToggleHeader");
+  if (asksHeader) {
+    asksHeader.onclick = () => {
+      isAsksCollapsed = !isAsksCollapsed;
+      $("asksContent").classList.toggle("is-collapsed", isAsksCollapsed);
+      $("asksChevron").classList.toggle("is-collapsed", isAsksCollapsed);
+      $("asksToggleText").textContent = isAsksCollapsed ? "Expand" : "Collapse";
+    };
+  }
+
   // Attach interactive click handlers to flag badges
   $("portfolio").querySelectorAll(".flag-badge").forEach(btn => {
-    btn.onclick = () => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
       const clicked = btn.dataset.flag;
       activeFlagFilter = (activeFlagFilter === clicked) ? null : clicked;
       showPortfolio();
