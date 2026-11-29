@@ -1,0 +1,316 @@
+{
+  "model": "gemini-3.5-flash",
+  "generated_at": "2026-11-29T09:22:50Z",
+  "source_judgments": "gemini_case_judgments.json",
+  "stats": {
+    "cases_judged": 5,
+    "fields_checked": 30,
+    "issues_found": 4,
+    "cases_with_issues": 2,
+    "missed_by_distil_judge": [
+      5
+    ],
+    "mean_gemini_score": 0.93,
+    "mean_distil_judge": 0.8
+  },
+  "issues": [
+    {
+      "case": 2,
+      "company": "VoltaGrid",
+      "kind": "missed",
+      "field": "arr",
+      "detail": "Update states €10,000 revenue for the month, which equates to €120,000 ARR."
+    },
+    {
+      "case": 2,
+      "company": "VoltaGrid",
+      "kind": "missed",
+      "field": "mrr",
+      "detail": "Update explicitly states €10,000 revenue for the month."
+    },
+    {
+      "case": 2,
+      "company": "VoltaGrid",
+      "kind": "missing data not flagged",
+      "detail": "The model correctly calculated hard runway (3.9 months) and flagged the grant-dependent runway overstatement. However, it completely missed the €10,000 monthly revenue figure explicitly stated in the update."
+    },
+    {
+      "case": 5,
+      "company": "KryptoVault",
+      "kind": "hallucination",
+      "detail": "Misattributed primary financial metric currencies as EUR instead of USD."
+    }
+  ],
+  "headline": "The fine-tuned extraction model shows vulnerability in mapping monthly revenue figures to MRR/ARR and preserving exact currency symbols across financial metrics.",
+  "weak_points": [
+    {
+      "title": "Failure to Extract Monthly Revenue as MRR/ARR",
+      "description": "The model fails to identify explicitly stated monthly revenue figures as MRR and omits computing the corresponding annualized ARR.",
+      "evidence_cases": [
+        2
+      ],
+      "impact": "Omits key revenue metrics from LP reports, understating portfolio growth and valuation context."
+    },
+    {
+      "title": "Currency Misattribution in Financial Metrics",
+      "description": "The model misattributes currency units across primary financial metrics, defaulting to EUR when USD or other currencies are stated.",
+      "evidence_cases": [
+        5
+      ],
+      "impact": "Introduces valuation distortion and reporting errors in multi-currency fund tracking."
+    }
+  ],
+  "reinforcement_cases": [
+    {
+      "weak_point_title": "Failure to Extract Monthly Revenue as MRR/ARR",
+      "founder_update": "October 2026 Update - BioPulse Analytics. We generated $25,000 in revenue for the month, bringing our monthly run rate to $25,000. Cash in bank stands at $400,000 with a net monthly burn of $50,000, leaving us with 8 months of runway. We closed 3 new clinical pilot accounts. Asking for intros to healthtech recruiters.",
+      "teaching_point": "Extract monthly revenue into MRR and extrapolate ARR by multiplying by 12 while maintaining proper metric tagging.",
+      "extraction": {
+        "company_name": "BioPulse Analytics",
+        "period": "October 2026",
+        "financial_metrics": {
+          "arr": {
+            "value": 300000,
+            "currency": "USD",
+            "is_missing": false
+          },
+          "mrr": {
+            "value": 25000,
+            "currency": "USD",
+            "is_missing": false
+          },
+          "gross_burn_monthly": {
+            "value": null,
+            "currency": null,
+            "is_missing": true
+          },
+          "net_burn_monthly": {
+            "value": 50000,
+            "currency": "USD",
+            "is_missing": false
+          },
+          "cash_in_bank": {
+            "value": 400000,
+            "currency": "USD",
+            "is_missing": false
+          },
+          "runway_months": {
+            "value": 8,
+            "is_missing": false
+          }
+        },
+        "missing_data_flags": [
+          {
+            "metric": "gross_burn_monthly",
+            "severity": "LOW",
+            "action_required": "Gross burn omitted by founder"
+          }
+        ],
+        "audit_discrepancies": [],
+        "highlights": [
+          "Generated $25,000 monthly revenue ($300k ARR)",
+          "Closed 3 new clinical pilot accounts"
+        ],
+        "lowlights": [],
+        "founder_asks": [
+          {
+            "category": "HIRING",
+            "description": "Intros to healthtech recruiters",
+            "actionee": "Talent Partner"
+          }
+        ],
+        "health_triage": "NEEDS_MONITORING",
+        "lp_report_summary": "BioPulse Analytics reached $25k MRR ($300k ARR) with 8 months of runway remaining on $400k cash."
+      },
+      "schema_valid": true
+    },
+    {
+      "weak_point_title": "Failure to Extract Monthly Revenue as MRR/ARR",
+      "founder_update": "November 2026 Update - SolarLogistics. We hit €15,000 in revenue for the month. Cash balance is €600,000 with gross monthly burn at €30,000 and net monthly burn at €15,000, giving us 40 months of runway. Highlights: Signed major logistics customer in Munich. Ask: Intros to European supply chain partners.",
+      "teaching_point": "Recognize monthly revenue in non-USD currencies as MRR and annualize correctly to ARR.",
+      "extraction": {
+        "company_name": "SolarLogistics",
+        "period": "November 2026",
+        "financial_metrics": {
+          "arr": {
+            "value": 180000,
+            "currency": "EUR",
+            "is_missing": false
+          },
+          "mrr": {
+            "value": 15000,
+            "currency": "EUR",
+            "is_missing": false
+          },
+          "gross_burn_monthly": {
+            "value": 30000,
+            "currency": "EUR",
+            "is_missing": false
+          },
+          "net_burn_monthly": {
+            "value": 15000,
+            "currency": "EUR",
+            "is_missing": false
+          },
+          "cash_in_bank": {
+            "value": 600000,
+            "currency": "EUR",
+            "is_missing": false
+          },
+          "runway_months": {
+            "value": 40,
+            "is_missing": false
+          }
+        },
+        "missing_data_flags": [],
+        "audit_discrepancies": [],
+        "highlights": [
+          "Reached €15,000 monthly revenue (€180,000 ARR)",
+          "Signed major logistics customer in Munich"
+        ],
+        "lowlights": [],
+        "founder_asks": [
+          {
+            "category": "INTRODUCTIONS",
+            "description": "Intros to European supply chain partners",
+            "actionee": "Network Partner"
+          }
+        ],
+        "health_triage": "EFFICIENT_GROWTH",
+        "lp_report_summary": "SolarLogistics hit €15k monthly revenue (€180k ARR) with 40 months of runway on €600k cash reserves."
+      },
+      "schema_valid": true
+    },
+    {
+      "weak_point_title": "Currency Misattribution in Financial Metrics",
+      "founder_update": "Q3 2026 Update - FinTech Ledger. Current ARR reached $1,200,000 ($100,000 MRR). Cash balance is $2,400,000 and monthly net burn is $40,000, providing 60 months of runway. Highlights: Crossed $1.2M ARR milestone. Lowlights: VP Sales hiring delayed. Ask: Intros to enterprise sales leaders.",
+      "teaching_point": "Maintain strict currency fidelity to USD when dollar symbols are present in input texts.",
+      "extraction": {
+        "company_name": "FinTech Ledger",
+        "period": "Q3 2026",
+        "financial_metrics": {
+          "arr": {
+            "value": 1200000,
+            "currency": "USD",
+            "is_missing": false
+          },
+          "mrr": {
+            "value": 100000,
+            "currency": "USD",
+            "is_missing": false
+          },
+          "gross_burn_monthly": {
+            "value": null,
+            "currency": null,
+            "is_missing": true
+          },
+          "net_burn_monthly": {
+            "value": 40000,
+            "currency": "USD",
+            "is_missing": false
+          },
+          "cash_in_bank": {
+            "value": 2400000,
+            "currency": "USD",
+            "is_missing": false
+          },
+          "runway_months": {
+            "value": 60,
+            "is_missing": false
+          }
+        },
+        "missing_data_flags": [
+          {
+            "metric": "gross_burn_monthly",
+            "severity": "LOW",
+            "action_required": "Gross burn omitted by founder"
+          }
+        ],
+        "audit_discrepancies": [],
+        "highlights": [
+          "Crossed $1.2M ARR milestone ($100k MRR)"
+        ],
+        "lowlights": [
+          "VP Sales hiring delayed"
+        ],
+        "founder_asks": [
+          {
+            "category": "HIRING",
+            "description": "Intros to enterprise sales leaders",
+            "actionee": "Talent Partner"
+          }
+        ],
+        "health_triage": "TIER_1_OUTPERFORMER",
+        "lp_report_summary": "FinTech Ledger surpassed $1.2M ARR with 60 months of runway on $2.4M cash, though VP Sales hiring is delayed."
+      },
+      "schema_valid": true
+    },
+    {
+      "weak_point_title": "Currency Misattribution in Financial Metrics",
+      "founder_update": "November 2026 Update - CyberShield. ARR reached $500,000 ($41,667 MRR). Cash balance is $1,000,000 with net monthly burn of $100,000 (10 months runway). Highlights: Passed SOC2 Type II audit. Lowlights: Gross churn increased to 2%. Founder Ask: Recommendation for enterprise cybersecurity legal counsel.",
+      "teaching_point": "Ensure all monetary values explicitly marked with $ are mapped to USD rather than defaulting to alternative currency units.",
+      "extraction": {
+        "company_name": "CyberShield",
+        "period": "November 2026",
+        "financial_metrics": {
+          "arr": {
+            "value": 500000,
+            "currency": "USD",
+            "is_missing": false
+          },
+          "mrr": {
+            "value": 41667,
+            "currency": "USD",
+            "is_missing": false
+          },
+          "gross_burn_monthly": {
+            "value": null,
+            "currency": null,
+            "is_missing": true
+          },
+          "net_burn_monthly": {
+            "value": 100000,
+            "currency": "USD",
+            "is_missing": false
+          },
+          "cash_in_bank": {
+            "value": 1000000,
+            "currency": "USD",
+            "is_missing": false
+          },
+          "runway_months": {
+            "value": 10,
+            "is_missing": false
+          }
+        },
+        "missing_data_flags": [
+          {
+            "metric": "gross_burn_monthly",
+            "severity": "LOW",
+            "action_required": "Gross burn omitted by founder"
+          }
+        ],
+        "audit_discrepancies": [],
+        "highlights": [
+          "Reached $500,000 ARR",
+          "Passed SOC2 Type II audit"
+        ],
+        "lowlights": [
+          "Gross churn increased to 2%"
+        ],
+        "founder_asks": [
+          {
+            "category": "ADVISORY",
+            "description": "Recommendation for enterprise cybersecurity legal counsel",
+            "actionee": "Legal Counsel Partner"
+          }
+        ],
+        "health_triage": "NEEDS_MONITORING",
+        "lp_report_summary": "CyberShield reached $500k ARR and completed SOC2 Type II audit, but net burn of $100k leaves 10 months runway amidst a slight churn increase."
+      },
+      "schema_valid": true
+    }
+  ],
+  "training_file": "reinforcement_cases.jsonl",
+  "training_rows_written": 4
+}

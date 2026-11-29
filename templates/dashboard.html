@@ -39,8 +39,8 @@
                     
                     <div class="flex justify-between items-center mb-6">
                         <div>
-                            <h2 class="text-2xl font-bold text-gray-800">Edge-Case Evaluation Results</h2>
-                            <p class="text-gray-500">20 challenging seeds testing missing data, formatting, and runway spin.</p>
+                            <h2 class="text-2xl font-bold text-gray-800">Synthetic Test Set Evaluation Results</h2>
+                            <p class="text-gray-500">200 challenging test cases covering missing data, formatting, and runway spin.</p>
                         </div>
                         <button onclick="runGeminiEval()" id="gemini-btn" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-6 rounded shadow flex items-center gap-2 transition-colors">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
@@ -60,24 +60,7 @@
 
                     <!-- Performance Summary Table -->
                     <div class="mb-8">
-                        <h3 class="text-xl font-bold text-gray-800 mb-4">Performance Comparison (20 Edge Cases)</h3>
-                        <div class="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
-                            <table class="min-w-full divide-y divide-gray-200">
-                                <thead class="bg-gray-100" id="metrics-table-head">
-                                    <tr>
-                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Metric</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="metrics-table-body" class="bg-white divide-y divide-gray-200">
-                                    <tr><td class="px-6 py-4 text-center text-gray-500">Loading performance data...</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- Performance Summary Table (200 Test Cases) -->
-                    <div class="mb-8">
-                        <h3 class="text-xl font-bold text-gray-800 mb-4">Performance Comparison (200 Synthetic Test Cases)</h3>
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Performance Comparison</h3>
                         <div class="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
                             <table class="min-w-full divide-y divide-gray-200">
                                 <thead class="bg-gray-100" id="metrics-200-table-head">
@@ -86,7 +69,7 @@
                                     </tr>
                                 </thead>
                                 <tbody id="metrics-200-table-body" class="bg-white divide-y divide-gray-200">
-                                    <tr><td class="px-6 py-4 text-center text-gray-500">Loading 200-case test data...</td></tr>
+                                    <tr><td class="px-6 py-4 text-center text-gray-500">Loading test data...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -99,35 +82,29 @@
                             <table class="min-w-full divide-y divide-gray-200">
                                 <thead class="bg-gray-100">
                                     <tr>
-                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Model Architecture</th>
-                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Inference Latency (per doc)</th>
-                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Cost per 1M Tokens</th>
-                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Privacy / Deployment</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider bg-gray-100">Metric</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Base Qwen3.5-4B (untuned)</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-indigo-700 uppercase tracking-wider bg-indigo-50">NEW Fine-Tuned (Qwen 4B)</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Frontier Teacher (GLM 5.3)</th>
                                     </tr>
                                 </thead>
                                 <tbody class="bg-white divide-y divide-gray-200">
-                                    <tr>
-                                        <td class="px-6 py-4 text-sm font-medium text-gray-900">Base SLM (LFM 350M)</td>
-                                        <td class="px-6 py-4 text-sm text-gray-700">~15ms</td>
-                                        <td class="px-6 py-4 text-sm text-gray-700">$0.00 (Local) / $0.20 (Cloud)</td>
-                                        <td class="px-6 py-4 text-sm text-green-600 font-semibold">100% On-Device (Secure)</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-6 py-4 text-sm font-medium text-gray-900">Legacy Fine-Tuned (LFM 350M)</td>
-                                        <td class="px-6 py-4 text-sm text-gray-700">~18ms</td>
-                                        <td class="px-6 py-4 text-sm text-gray-700">$0.00 (Local) / $0.20 (Cloud)</td>
-                                        <td class="px-6 py-4 text-sm text-green-600 font-semibold">100% On-Device (Secure)</td>
-                                    </tr>
-                                    <tr class="bg-blue-50">
-                                        <td class="px-6 py-4 text-sm font-medium text-blue-900">NEW Fine-Tuned (Qwen 4B)</td>
-                                        <td class="px-6 py-4 text-sm text-blue-800">~25ms</td>
-                                        <td class="px-6 py-4 text-sm text-blue-800">$0.00 (Local) / $0.40 (Cloud)</td>
-                                        <td class="px-6 py-4 text-sm text-green-700 font-bold">100% On-Device (Secure)</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-6 py-4 text-sm font-medium text-gray-900">Frontier Teacher (GLM 5.3)</td>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4 text-sm font-bold text-gray-800 border-r border-gray-200">Inference Latency (per doc)</td>
+                                        <td class="px-6 py-4 text-sm text-gray-700">~25ms</td>
+                                        <td class="px-6 py-4 text-sm text-blue-800 bg-indigo-50/50">~25ms</td>
                                         <td class="px-6 py-4 text-sm text-red-600 font-medium">~1,500ms</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 border-t border-gray-200">
+                                        <td class="px-6 py-4 text-sm font-bold text-gray-800 border-r border-gray-200">Cost per 1M Tokens</td>
+                                        <td class="px-6 py-4 text-sm text-gray-700">$0.00 (Local) / $0.40 (Cloud)</td>
+                                        <td class="px-6 py-4 text-sm text-blue-800 bg-indigo-50/50">$0.00 (Local) / $0.40 (Cloud)</td>
                                         <td class="px-6 py-4 text-sm text-red-600 font-medium">$5.00</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 border-t border-gray-200">
+                                        <td class="px-6 py-4 text-sm font-bold text-gray-800 border-r border-gray-200">Privacy / Deployment</td>
+                                        <td class="px-6 py-4 text-sm text-green-600 font-semibold">100% On-Device (Secure)</td>
+                                        <td class="px-6 py-4 text-sm text-green-700 font-bold bg-indigo-50/50">100% On-Device (Secure)</td>
                                         <td class="px-6 py-4 text-sm text-red-600 font-bold">Cloud Only (Data Leak Risk)</td>
                                     </tr>
                                 </tbody>
@@ -135,23 +112,66 @@
                         </div>
                     </div>
 
-                    <!-- Detailed Extraction Table -->
+                    <!-- Gemini weak-point report -->
+                    <div class="mb-8 rounded-xl border border-purple-200 bg-gradient-to-br from-purple-50 to-white p-6 shadow-sm">
+                        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                            <div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-purple-600">Gemini · Google DeepMind</div>
+                                <h3 class="text-2xl font-bold text-gray-900">Weak-Point Report &amp; Reinforcement Plan</h3>
+                                <p class="text-sm text-gray-500 mt-1">Gemini audits the fine-tuned Qwen3.5-4B case by case, groups what it got wrong into weak points, and writes new training cases that show the correct handling.</p>
+                            </div>
+                            <button onclick="rebuildReport()" id="report-btn" class="bg-white border border-purple-300 hover:bg-purple-50 text-purple-700 text-sm font-bold py-2 px-4 rounded shadow-sm transition-colors">Rebuild report</button>
+                        </div>
+                        <div id="report-content"><p class="text-gray-500">Loading report...</p></div>
+                    </div>
+
+                    <!-- Per-case Gemini judge -->
                     <div class="mb-8">
-                        <h3 class="text-xl font-bold text-gray-800 mb-4">Detailed Extraction Results</h3>
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                            <h3 class="text-xl font-bold text-gray-800">Per-Case Gemini Judge <span class="text-sm font-normal text-gray-500">· fine-tuned Qwen3.5-4B</span></h3>
+                            <button onclick="runCaseJudge()" id="judge-btn" class="bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold py-2 px-4 rounded shadow transition-colors">Judge top 5 cases with Gemini</button>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-3">Gemini reviews one case at a time against the founder update and the ground truth, and returns a structured verdict for each financial field. Distil's own per-case judge score is shown alongside for comparison.</p>
+                        <div id="judge-summary" class="text-sm text-gray-700 mb-3"></div>
                         <div class="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
-                            <table class="min-w-full divide-y divide-gray-200">
+                            <table class="min-w-full divide-y divide-gray-200 text-sm">
                                 <thead class="bg-gray-100">
                                     <tr>
-                                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider w-1/6">Input Update</th>
-                                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider w-1/6">Ground Truth</th>
-                                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider w-1/6">Base SLM</th>
-                                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider w-1/6">Legacy Fine-Tuned</th>
-                                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider w-1/6">NEW Fine-Tuned (Qwen 4B)</th>
-                                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider w-1/6">Teacher (GLM 5.3)</th>
+                                        <th class="px-4 py-2 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Case</th>
+                                        <th class="px-4 py-2 text-left text-xs font-bold text-purple-700 uppercase tracking-wider">Gemini score</th>
+                                        <th class="px-4 py-2 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Distil judge</th>
+                                        <th class="px-4 py-2 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Field verdicts</th>
+                                        <th class="px-4 py-2 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Checks</th>
+                                        <th class="px-4 py-2 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Gemini summary</th>
                                     </tr>
                                 </thead>
-                                <tbody id="detailed-table-body" class="bg-white divide-y divide-gray-200 align-top">
-                                    <tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">Loading detailed data...</td></tr>
+                                <tbody id="judge-body" class="bg-white divide-y divide-gray-200 align-top">
+                                    <tr><td colspan="6" class="px-4 py-3 text-center text-gray-500">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Gemini (Google DeepMind) activity log -->
+                    <div class="mb-8">
+                        <div class="flex items-baseline justify-between mb-2">
+                            <h3 class="text-xl font-bold text-gray-800">Gemini Activity Log <span class="text-sm font-normal text-gray-500">· Google DeepMind</span></h3>
+                            <span id="gemini-log-model" class="text-xs font-mono text-purple-700 bg-purple-50 border border-purple-200 rounded px-2 py-1"></span>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-3">Each run of the meta-evaluator sends the full model comparison to Gemini, which reviews the fine-tuned Qwen output for hallucinations, missing-data handling and highlight/lowlight mix-ups. Every call is logged here.</p>
+                        <div class="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
+                            <table class="min-w-full divide-y divide-gray-200 text-sm">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Time (UTC)</th>
+                                        <th class="px-4 py-2 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Status</th>
+                                        <th class="px-4 py-2 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Tokens in / out</th>
+                                        <th class="px-4 py-2 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Latency</th>
+                                        <th class="px-4 py-2 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Output excerpt</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="gemini-log-body" class="bg-white divide-y divide-gray-200 align-top">
+                                    <tr><td colspan="5" class="px-4 py-3 text-center text-gray-500">Loading Gemini log...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -201,57 +221,6 @@
         }
 
         // Load Evaluation Data
-        async function loadEvalData() {
-            try {
-                const res = await fetch('/api/eval-metrics');
-                const metrics = await res.json();
-                
-                const thead = document.getElementById('metrics-table-head');
-                const tbody = document.getElementById('metrics-table-body');
-                
-                const models = ["Base SLM", "Legacy Fine-Tuned SLM", "New Fine-Tuned SLM", "Teacher Model"];
-                
-                let headHtml = '<tr><th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider bg-gray-100">Metric</th>';
-                models.forEach(model => {
-                    let colorClass = model.includes("New") ? "text-indigo-700 font-bold bg-indigo-50" : "text-gray-600 bg-gray-100";
-                    headHtml += `<th class="px-6 py-3 text-left text-xs ${colorClass} uppercase tracking-wider">${model}</th>`;
-                });
-                headHtml += '</tr>';
-                thead.innerHTML = headHtml;
-                
-                tbody.innerHTML = '';
-                
-                let tr1 = document.createElement('tr');
-                tr1.className = "hover:bg-gray-50";
-                let tr1Html = '<td class="px-6 py-4 text-sm font-bold text-gray-800 border-r border-gray-200">Perfect Match Rate</td>';
-                models.forEach(model => {
-                    if(!metrics[model]) return;
-                    const data = metrics[model];
-                    const color = data.perfect_match_rate > 80 ? 'text-green-600' : 'text-gray-700';
-                    const bg = model.includes("New") ? "bg-indigo-50/50" : "";
-                    tr1Html += `<td class="px-6 py-4 text-sm font-medium ${color} ${bg}">${data.perfect_match_rate}% (${data.perfect_match}/${data.total_cases})</td>`;
-                });
-                tr1.innerHTML = tr1Html;
-                tbody.appendChild(tr1);
-                
-                let tr2 = document.createElement('tr');
-                tr2.className = "hover:bg-gray-50 border-t border-gray-200";
-                let tr2Html = '<td class="px-6 py-4 text-sm font-bold text-gray-800 border-r border-gray-200">Field Extraction Accuracy</td>';
-                models.forEach(model => {
-                    if(!metrics[model]) return;
-                    const data = metrics[model];
-                    const color = data.field_accuracy > 80 ? 'text-green-600' : 'text-gray-700';
-                    const bg = model.includes("New") ? "bg-indigo-50/50" : "";
-                    tr2Html += `<td class="px-6 py-4 text-sm font-medium ${color} ${bg}">${data.field_accuracy}% (${data.correct_fields}/${data.total_fields})</td>`;
-                });
-                tr2.innerHTML = tr2Html;
-                tbody.appendChild(tr2);
-
-            } catch (e) {
-                console.error("Failed to load eval metrics", e);
-            }
-        }
-
         async function loadEvalData200() {
             try {
                 const res = await fetch('/api/eval-metrics-200');
@@ -260,12 +229,13 @@
                 const thead = document.getElementById('metrics-200-table-head');
                 const tbody = document.getElementById('metrics-200-table-body');
                 
-                const models = ["Base SLM", "Legacy Fine-Tuned SLM", "New Fine-Tuned SLM", "Teacher Model"];
+                const models = ["Base SLM", "New Fine-Tuned SLM", "Teacher Model"];
+                const labels = {"Base SLM": "Base Qwen3.5-4B (untuned)", "New Fine-Tuned SLM": "New Fine-Tuned (Qwen3.5-4B)", "Teacher Model": "Teacher Model"};
                 
                 let headHtml = '<tr><th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider bg-gray-100">Metric</th>';
                 models.forEach(model => {
                     let colorClass = model.includes("New") ? "text-indigo-700 font-bold bg-indigo-50" : "text-gray-600 bg-gray-100";
-                    headHtml += `<th class="px-6 py-3 text-left text-xs ${colorClass} uppercase tracking-wider">${model}</th>`;
+                    headHtml += `<th class="px-6 py-3 text-left text-xs ${colorClass} uppercase tracking-wider">${labels[model] || model}</th>`;
                 });
                 headHtml += '</tr>';
                 thead.innerHTML = headHtml;
@@ -297,6 +267,7 @@
                 });
                 tr2.innerHTML = tr2Html;
                 tbody.appendChild(tr2);
+
 
             } catch (e) {
                 console.error("Failed to load 200 eval metrics", e);
@@ -327,93 +298,198 @@
             } finally {
                 btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg> Run Gemini AI Meta-Evaluator`;
                 btn.disabled = false;
+                loadGeminiLog();
             }
         }
 
-        function formatJsonToHtml(jsonStr) {
-            if (!jsonStr || jsonStr === "N/A" || jsonStr.includes("Error")) return `<div class="text-red-500 font-medium">${jsonStr}</div>`;
-            try {
-                const data = JSON.parse(jsonStr);
-                let html = '<div class="space-y-3 text-xs">';
-                
-                const company = data.company_name || data.company || "N/A";
-                html += `<div><span class="font-bold text-gray-700">🏢 Company:</span> ${company}</div>`;
-                
-                let fin = data.financial_metrics;
-                html += `<div><span class="font-bold text-gray-700">💰 Financials:</span><ul class="list-disc pl-4 mt-1 space-y-1">`;
-                if (fin) {
-                    for (const [k, v] of Object.entries(fin)) {
-                        if (v && typeof v === 'object' && v.value !== undefined) {
-                            const val = v.value !== null ? v.value.toLocaleString() : 'null';
-                            const curr = v.currency ? ` ${v.currency}` : '';
-                            const miss = v.is_missing ? ' <span class="text-red-500">(missing)</span>' : '';
-                            html += `<li><span class="font-semibold capitalize">${k.replace(/_/g, ' ')}:</span> ${val}${curr}${miss}</li>`;
-                        }
-                    }
-                } else {
-                     if (data.arr !== undefined) html += `<li><span class="font-semibold">ARR:</span> ${data.arr !== null ? data.arr : 'null'}</li>`;
-                     if (data.mrr !== undefined) html += `<li><span class="font-semibold">MRR:</span> ${data.mrr !== null ? data.mrr : 'null'}</li>`;
-                     if (data.cash !== undefined) html += `<li><span class="font-semibold">Cash:</span> ${data.cash !== null ? data.cash : 'null'}</li>`;
-                     if (data.net_burn_stated !== undefined) html += `<li><span class="font-semibold">Net Burn:</span> ${data.net_burn_stated !== null ? data.net_burn_stated : 'null'}</li>`;
-                }
-                html += `</ul></div>`;
-                
-                if (data.highlights) {
-                    html += `<div><span class="font-bold text-gray-700">📈 Highlights:</span><ul class="list-disc pl-4 mt-1">`;
-                    let h = Array.isArray(data.highlights) ? data.highlights : [data.highlights];
-                    h.forEach(item => html += `<li>${item}</li>`);
-                    html += `</ul></div>`;
-                }
-                
-                if (data.lowlights) {
-                    html += `<div><span class="font-bold text-gray-700">📉 Lowlights:</span><ul class="list-disc pl-4 mt-1">`;
-                    let h = Array.isArray(data.lowlights) ? data.lowlights : [data.lowlights];
-                    h.forEach(item => html += `<li>${item}</li>`);
-                    html += `</ul></div>`;
-                }
-                
-                if (data.health_triage) {
-                    let color = data.health_triage.includes("CRITICAL") ? "text-red-600" : "text-green-600";
-                    html += `<div><span class="font-bold text-gray-700">🏥 Health:</span> <span class="font-semibold ${color}">${data.health_triage.replace(/_/g, ' ')}</span></div>`;
-                }
+        const escHtml = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+        const VERDICT_STYLE = {
+            correct: 'bg-green-100 text-green-800', correctly_missing: 'bg-green-50 text-green-700',
+            wrong_value: 'bg-red-100 text-red-800', hallucinated: 'bg-red-200 text-red-900', missed: 'bg-yellow-100 text-yellow-800'
+        };
+        const FIELD_SHORT = {arr: 'ARR', mrr: 'MRR', gross_burn_monthly: 'Gross burn', net_burn_monthly: 'Net burn', cash_in_bank: 'Cash', runway_months: 'Runway'};
 
-                html += '</div>';
-                return html;
+        async function loadReport() {
+            try {
+                const res = await fetch('/api/gemini-report');
+                renderReport(await res.json());
             } catch (e) {
-                return `<pre class="text-xs text-red-500">Failed to parse JSON</pre>`;
+                document.getElementById('report-content').innerHTML = '<p class="text-red-500">Could not load report.</p>';
             }
         }
 
-        async function loadDetailedData() {
+        async function rebuildReport() {
+            const btn = document.getElementById('report-btn');
+            btn.disabled = true;
+            btn.textContent = 'Gemini is writing the report...';
             try {
-                const res = await fetch('/api/eval-data');
-                const data = await res.json();
-                
-                const tbody = document.getElementById('detailed-table-body');
-                tbody.innerHTML = '';
-                
-                data.forEach(row => {
-                    const tr = document.createElement('tr');
-                    tr.className = "hover:bg-gray-50";
-                    tr.innerHTML = `
-                        <td class="px-4 py-4 text-gray-900"><div class="bg-gray-100 p-3 rounded text-xs leading-relaxed font-serif italic border-l-4 border-gray-400">"${row['Raw Founder Update (Prompt)']}"</div></td>
-                        <td class="px-4 py-4"><div class="text-green-900 bg-green-50 p-3 rounded border border-green-200">${formatJsonToHtml(row['Ground Truth (Expected)'])}</div></td>
-                        <td class="px-4 py-4"><div class="text-yellow-900 bg-yellow-50 p-3 rounded border border-yellow-200">${formatJsonToHtml(row['Base SLM Output'])}</div></td>
-                        <td class="px-4 py-4"><div class="text-red-900 bg-red-50 p-3 rounded border border-red-200">${formatJsonToHtml(row['Fine-Tuned SLM Output'])}</div></td>
-                        <td class="px-4 py-4"><div class="text-indigo-900 bg-indigo-50 p-3 rounded border border-indigo-200">${formatJsonToHtml(row['NEW Fine-Tuned SLM Output'])}</div></td>
-                        <td class="px-4 py-4"><div class="text-blue-900 bg-blue-50 p-3 rounded border border-blue-200">${formatJsonToHtml(row['Teacher Model Output'])}</div></td>
-                    `;
-                    tbody.appendChild(tr);
+                const res = await fetch('/api/gemini-report', {method: 'POST'});
+                renderReport(await res.json());
+            } catch (e) {
+                renderReport({error: 'Request to /api/gemini-report failed.'});
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Rebuild report';
+                loadGeminiLog();
+            }
+        }
+
+        function renderReport(rep) {
+            const el = document.getElementById('report-content');
+            if (rep.error) { el.innerHTML = `<p class="text-red-600">${escHtml(rep.error)}</p>`; return; }
+            if (!rep.stats) { el.innerHTML = '<p class="text-gray-500">No report yet. Judge cases below, then click "Rebuild report".</p>'; return; }
+            const st = rep.stats;
+            const pct = v => (v === null || v === undefined) ? 'n/a' : Math.round(v * 100) + '%';
+            const tile = (value, label, accent) => `<div class="rounded-lg bg-white border border-gray-200 px-4 py-3"><div class="text-2xl font-bold ${accent || 'text-gray-900'}">${value}</div><div class="text-xs text-gray-500 uppercase tracking-wider mt-1">${label}</div></div>`;
+            const missed = st.missed_by_distil_judge.length ? st.missed_by_distil_judge.map(n => '#' + n).join(', ') : 'none';
+            let html = `<div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
+                ${tile(st.cases_judged, 'Cases audited')}
+                ${tile(st.fields_checked, 'Fields checked')}
+                ${tile(st.issues_found, 'Issues found', 'text-red-600')}
+                ${tile(pct(st.mean_gemini_score), 'Gemini score', 'text-purple-700')}
+                ${tile(missed, 'Missed by distil judge', 'text-yellow-600')}
+            </div>
+            <p class="text-gray-800 font-medium mb-5">${escHtml(rep.headline)}</p>`;
+
+            if (rep.weak_points.length) {
+                html += `<h4 class="text-sm font-bold uppercase tracking-wider text-gray-600 mb-2">Weak points found</h4><div class="grid md:grid-cols-2 gap-3 mb-6">`;
+                rep.weak_points.forEach((w, i) => {
+                    html += `<div class="rounded-lg bg-white border-l-4 border-red-400 border border-gray-200 p-4">
+                        <div class="flex items-baseline justify-between gap-2"><div class="font-bold text-gray-900">${i + 1}. ${escHtml(w.title)}</div><div class="text-xs text-gray-500 whitespace-nowrap">case ${w.evidence_cases.map(n => '#' + n).join(', ')}</div></div>
+                        <p class="text-sm text-gray-700 mt-1">${escHtml(w.description)}</p>
+                        <p class="text-xs text-red-700 mt-2"><b>Why it matters:</b> ${escHtml(w.impact)}</p>
+                    </div>`;
                 });
+                html += `</div>`;
+            }
+
+            if (rep.reinforcement_cases.length) {
+                const money = v => (v === null || v === undefined) ? '<span class="text-gray-400">missing</span>' : v.toLocaleString();
+                html += `<h4 class="text-sm font-bold uppercase tracking-wider text-gray-600 mb-2">Reinforcement cases written by Gemini <span class="normal-case font-normal text-gray-500">· correct handling</span></h4><div class="grid md:grid-cols-2 gap-3">`;
+                rep.reinforcement_cases.forEach(c => {
+                    const fm = (c.extraction && c.extraction.financial_metrics) || {};
+                    const cur = f => fm[f] && fm[f].currency ? ' ' + fm[f].currency : '';
+                    const row = (label, f) => `<div class="flex justify-between"><span class="text-gray-500">${label}</span><span class="font-mono">${fm[f] ? money(fm[f].value) : 'n/a'}${cur(f)}</span></div>`;
+                    html += `<div class="rounded-lg bg-white border border-gray-200 p-4 flex flex-col">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-purple-100 text-purple-800">${escHtml(c.weak_point_title)}</span>
+                            ${c.schema_valid ? '<span class="text-xs text-green-700">✓ schema valid</span>' : '<span class="text-xs text-red-600">✗ rejected</span>'}
+                        </div>
+                        <p class="text-xs text-gray-600 italic mb-3">“${escHtml(c.founder_update)}”</p>
+                        <div class="text-xs space-y-0.5 bg-green-50 border border-green-100 rounded p-2 mb-2">
+                            ${row('ARR', 'arr')}${row('MRR', 'mrr')}${row('Net burn / mo', 'net_burn_monthly')}${row('Cash', 'cash_in_bank')}${row('Runway (months)', 'runway_months')}
+                            <div class="flex justify-between"><span class="text-gray-500">Health triage</span><span class="font-mono">${escHtml(c.extraction ? c.extraction.health_triage : 'n/a')}</span></div>
+                        </div>
+                        <p class="text-xs text-gray-800 mt-auto"><b>Teaches:</b> ${escHtml(c.teaching_point)}</p>
+                    </div>`;
+                });
+                html += `</div>
+                <p class="text-xs text-gray-500 mt-3">${rep.training_rows_written} validated cases exported to <span class="font-mono">${escHtml(rep.training_file)}</span> in the training-set format, ready to add to the seed data for the next distil training run.</p>`;
+            }
+            html += `<p class="text-xs text-gray-400 mt-2">Generated ${escHtml(rep.generated_at)} by <span class="font-mono">${escHtml(rep.model)}</span></p>`;
+            el.innerHTML = html;
+        }
+
+        function renderJudgments(rep) {
+            const body = document.getElementById('judge-body');
+            const summary = document.getElementById('judge-summary');
+            if (rep.error) {
+                body.innerHTML = `<tr><td colspan="6" class="px-4 py-3 text-center text-red-600">${escHtml(rep.error)}</td></tr>`;
+                return;
+            }
+            if (!rep.cases || !rep.cases.length) {
+                summary.innerHTML = '';
+                body.innerHTML = '<tr><td colspan="6" class="px-4 py-3 text-center text-gray-500">Not judged yet. Click "Judge top 5 cases with Gemini".</td></tr>';
+                return;
+            }
+            const pct = v => (v === null || v === undefined) ? 'n/a' : Math.round(v * 100) + '%';
+            summary.innerHTML = `Mean Gemini score <b class="text-purple-700">${pct(rep.mean_gemini_score)}</b> vs mean distil judge <b>${pct(rep.mean_distil_judge)}</b> over ${rep.cases.length} cases · <span class="font-mono text-xs">${escHtml(rep.model)}</span> · ${escHtml(rep.judged_at)}`;
+            body.innerHTML = rep.cases.map(c => {
+                const head = `<td class="px-4 py-3"><div class="font-semibold text-gray-800">#${c.index + 1} ${escHtml(c.company || '')}</div><div class="text-xs text-gray-500 mt-1 max-w-xs">${escHtml(c.update_excerpt)}…</div></td>`;
+                const distil = `<td class="px-4 py-3 font-mono">${pct(c.distil_judge)}</td>`;
+                if (c.status !== 'ok') {
+                    return `<tr>${head}<td class="px-4 py-3 text-red-600" colspan="1">error</td>${distil}<td colspan="3" class="px-4 py-3 text-xs text-red-600">${escHtml(c.error)}</td></tr>`;
+                }
+                const chips = c.field_verdicts.map(v =>
+                    `<span title="${escHtml(v.verdict.replace('_', ' ') + (v.note ? ': ' + v.note : ''))}" class="inline-block px-2 py-0.5 m-0.5 rounded text-xs font-medium ${VERDICT_STYLE[v.verdict] || 'bg-gray-100'}">${FIELD_SHORT[v.field] || v.field}: ${v.verdict.replace('_', ' ')}</span>`).join('');
+                const check = (ok, label) => `<div class="text-xs ${ok ? 'text-green-700' : 'text-red-600'}">${ok ? '✓' : '✗'} ${label}</div>`;
+                const checks = check(c.hallucinations.length === 0, c.hallucinations.length ? `${c.hallucinations.length} hallucination(s)` : 'no hallucinations')
+                    + check(c.missing_data_handled, 'missing data flagged')
+                    + check(c.highlights_lowlights_ok, 'highlights / lowlights')
+                    + check(c.health_triage_ok, 'health triage');
+                const hall = c.hallucinations.length ? `<ul class="list-disc pl-4 mt-1 text-red-700">${c.hallucinations.map(h => `<li>${escHtml(h)}</li>`).join('')}</ul>` : '';
+                const scoreColor = c.overall_score >= 0.8 ? 'text-green-600' : c.overall_score >= 0.5 ? 'text-yellow-600' : 'text-red-600';
+                return `<tr>${head}
+                    <td class="px-4 py-3 font-mono font-bold ${scoreColor}">${pct(c.overall_score)}</td>
+                    ${distil}
+                    <td class="px-4 py-3 max-w-sm">${chips}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">${checks}</td>
+                    <td class="px-4 py-3 text-xs text-gray-700 max-w-sm">${escHtml(c.summary)}${hall}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function loadJudgments() {
+            try {
+                const res = await fetch('/api/gemini-judgments');
+                renderJudgments(await res.json());
             } catch (e) {
-                console.error("Failed to load detailed eval data", e);
+                document.getElementById('judge-body').innerHTML = '<tr><td colspan="6" class="px-4 py-3 text-center text-red-500">Could not load judgments.</td></tr>';
+            }
+        }
+
+        async function runCaseJudge() {
+            const btn = document.getElementById('judge-btn');
+            btn.disabled = true;
+            btn.textContent = 'Gemini is judging 5 cases...';
+            document.getElementById('judge-body').innerHTML = '<tr><td colspan="6" class="px-4 py-3 text-center text-purple-600 animate-pulse">Sending each case to Gemini...</td></tr>';
+            try {
+                const res = await fetch('/api/gemini-judge?limit=5', {method: 'POST'});
+                renderJudgments(await res.json());
+            } catch (e) {
+                renderJudgments({error: 'Request to /api/gemini-judge failed.'});
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Judge top 5 cases with Gemini';
+                loadGeminiLog();
+            }
+        }
+
+        async function loadGeminiLog() {
+            const body = document.getElementById('gemini-log-body');
+            const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+            try {
+                const res = await fetch('/api/gemini-log');
+                const data = await res.json();
+                document.getElementById('gemini-log-model').textContent = data.model;
+                if (!data.calls.length) {
+                    body.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-center text-gray-500">No Gemini calls yet. Click "Run Gemini AI Meta-Evaluator" to make one.</td></tr>';
+                    return;
+                }
+                body.innerHTML = data.calls.map(c => {
+                    const ok = c.status === 'ok';
+                    const badge = ok
+                        ? '<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">ok</span>'
+                        : '<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">error</span>';
+                    const tokens = ok ? `${c.input_tokens ?? '?'} / ${c.output_tokens ?? '?'}` : '—';
+                    return `<tr>
+                        <td class="px-4 py-2 font-mono text-xs text-gray-600 whitespace-nowrap">${esc(c.timestamp.replace('T', ' ').replace('+00:00', ''))}</td>
+                        <td class="px-4 py-2">${badge}</td>
+                        <td class="px-4 py-2 font-mono text-xs">${tokens}</td>
+                        <td class="px-4 py-2 font-mono text-xs">${(c.latency_ms / 1000).toFixed(1)}s</td>
+                        <td class="px-4 py-2 text-xs text-gray-600">${esc(ok ? c.excerpt : c.error)}</td>
+                    </tr>`;
+                }).join('');
+            } catch (e) {
+                body.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-center text-red-500">Could not load Gemini log.</td></tr>';
             }
         }
 
         // Initial load
-        loadEvalData();
         loadEvalData200();
-        loadDetailedData();
+        loadGeminiLog();
+        loadJudgments();
+        loadReport();
 
         // ------------------
         // Live Training Code

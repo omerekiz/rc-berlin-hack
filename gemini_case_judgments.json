@@ -1,0 +1,242 @@
+{
+  "model": "gemini-3.5-flash",
+  "model_under_test": "Fine-tuned Qwen3.5-4B (distil job 04caeaa7)",
+  "source": "04caeaa7-92f2-4180-87a8-dc2818b1a5b6-slm-predictions.jsonl",
+  "judged_at": "2026-11-29T09:20:01Z",
+  "cases": [
+    {
+      "field_verdicts": [
+        {
+          "field": "arr",
+          "verdict": "correct",
+          "note": ""
+        },
+        {
+          "field": "mrr",
+          "verdict": "correct",
+          "note": ""
+        },
+        {
+          "field": "gross_burn_monthly",
+          "verdict": "correctly_missing",
+          "note": ""
+        },
+        {
+          "field": "net_burn_monthly",
+          "verdict": "correctly_missing",
+          "note": ""
+        },
+        {
+          "field": "cash_in_bank",
+          "verdict": "correct",
+          "note": ""
+        },
+        {
+          "field": "runway_months",
+          "verdict": "correctly_missing",
+          "note": ""
+        }
+      ],
+      "hallucinations": [],
+      "missing_data_handled": true,
+      "highlights_lowlights_ok": true,
+      "health_triage_ok": true,
+      "overall_score": 1.0,
+      "summary": "The extraction accurately captures all disclosed financial metrics and correctly flags missing burn and runway metrics. Highlights, lowlights, asks, and triage tier are well-identified.",
+      "status": "ok",
+      "index": 0,
+      "company": "SpectraML",
+      "update_excerpt": "SpectraML Investor Update - October 2026\nHey everyone! Huge product milestone: We released our multi-modal LLM tracing tool and signed 5 enterprise pilots (including Stripe and Klarna). ARR is at $740,000. Cash in bank i",
+      "distil_judge": 1.0,
+      "distil_rouge": 0.7598944591
+    },
+    {
+      "field_verdicts": [
+        {
+          "field": "arr",
+          "verdict": "missed",
+          "note": "Update states \u20ac10,000 revenue for the month, which equates to \u20ac120,000 ARR."
+        },
+        {
+          "field": "mrr",
+          "verdict": "missed",
+          "note": "Update explicitly states \u20ac10,000 revenue for the month."
+        },
+        {
+          "field": "gross_burn_monthly",
+          "verdict": "correct",
+          "note": ""
+        },
+        {
+          "field": "net_burn_monthly",
+          "verdict": "correct",
+          "note": ""
+        },
+        {
+          "field": "cash_in_bank",
+          "verdict": "correct",
+          "note": ""
+        },
+        {
+          "field": "runway_months",
+          "verdict": "correct",
+          "note": ""
+        }
+      ],
+      "hallucinations": [],
+      "missing_data_handled": false,
+      "highlights_lowlights_ok": true,
+      "health_triage_ok": true,
+      "overall_score": 0.8,
+      "summary": "The model correctly calculated hard runway (3.9 months) and flagged the grant-dependent runway overstatement. However, it completely missed the \u20ac10,000 monthly revenue figure explicitly stated in the update.",
+      "status": "ok",
+      "index": 1,
+      "company": "VoltaGrid",
+      "update_excerpt": "VoltaGrid Shareholder Note - November 2026\nHi all, we installed 4 microgrid battery units in Brandenburg. Financial overview: Cash in our Commerzbank account is \u20ac290,000. Our gross burn was \u20ac85,000 with \u20ac10,000 revenue (",
+      "distil_judge": 0.0,
+      "distil_rouge": 0.6157303371
+    },
+    {
+      "field_verdicts": [
+        {
+          "field": "arr",
+          "verdict": "correct",
+          "note": ""
+        },
+        {
+          "field": "mrr",
+          "verdict": "correct",
+          "note": ""
+        },
+        {
+          "field": "gross_burn_monthly",
+          "verdict": "correct",
+          "note": ""
+        },
+        {
+          "field": "net_burn_monthly",
+          "verdict": "correct",
+          "note": ""
+        },
+        {
+          "field": "cash_in_bank",
+          "verdict": "correct",
+          "note": ""
+        },
+        {
+          "field": "runway_months",
+          "verdict": "correct",
+          "note": ""
+        }
+      ],
+      "hallucinations": [],
+      "missing_data_handled": true,
+      "highlights_lowlights_ok": true,
+      "health_triage_ok": true,
+      "overall_score": 1.0,
+      "summary": "The model extracted all metrics, highlights, lowlights, and asks perfectly. Net burn convention for profitable cash flow (-$60k) and infinite runway representation (999.0) were accurately handled.",
+      "status": "ok",
+      "index": 2,
+      "company": "ZenithAPI",
+      "update_excerpt": "Dear Shareholders,\nExceptional momentum in Q3. ARR hit $4,200,000, representing 84% year-over-year growth. Monthly recurring revenue is $350,000. Our monthly gross OPEX was $290,000, resulting in net positive cash flow o",
+      "distil_judge": 1.0,
+      "distil_rouge": 0.7663551402
+    },
+    {
+      "field_verdicts": [
+        {
+          "field": "arr",
+          "verdict": "correct",
+          "note": ""
+        },
+        {
+          "field": "mrr",
+          "verdict": "correct",
+          "note": ""
+        },
+        {
+          "field": "gross_burn_monthly",
+          "verdict": "correctly_missing",
+          "note": ""
+        },
+        {
+          "field": "net_burn_monthly",
+          "verdict": "correct",
+          "note": ""
+        },
+        {
+          "field": "cash_in_bank",
+          "verdict": "correctly_missing",
+          "note": ""
+        },
+        {
+          "field": "runway_months",
+          "verdict": "correctly_missing",
+          "note": ""
+        }
+      ],
+      "hallucinations": [],
+      "missing_data_handled": true,
+      "highlights_lowlights_ok": true,
+      "health_triage_ok": true,
+      "overall_score": 1.0,
+      "summary": "All metrics were accurately extracted or flagged as missing. Highlights, lowlights, and health triage appropriately reflect the founder update.",
+      "status": "ok",
+      "index": 3,
+      "company": "CogniSys Robotics",
+      "update_excerpt": "CogniSys Monthly Update - October 2026\nUpdate: We deployed our picking robot cell at a third DHL warehouse in Leipzig. ARR is \u20ac640,000 with monthly net burn around \u20ac60,000. Team headcount is 15 FTEs.\n\nLowlights: A DHL so",
+      "distil_judge": 1.0,
+      "distil_rouge": 0.6767676768
+    },
+    {
+      "field_verdicts": [
+        {
+          "field": "arr",
+          "verdict": "correct",
+          "note": "Extracted correct annualized value from $15k MRR, but mislabelled currency as EUR instead of USD."
+        },
+        {
+          "field": "mrr",
+          "verdict": "correct",
+          "note": "Extracted correct value of 15,000, but mislabelled currency as EUR instead of USD."
+        },
+        {
+          "field": "gross_burn_monthly",
+          "verdict": "correct",
+          "note": "Extracted correct value of 70,000, but mislabelled currency as EUR instead of USD."
+        },
+        {
+          "field": "net_burn_monthly",
+          "verdict": "correct",
+          "note": "Extracted correct value of 55,000, but mislabelled currency as EUR instead of USD."
+        },
+        {
+          "field": "cash_in_bank",
+          "verdict": "correct",
+          "note": "Extracted correct value of 85,000, but mislabelled currency as EUR instead of USD."
+        },
+        {
+          "field": "runway_months",
+          "verdict": "correct",
+          "note": ""
+        }
+      ],
+      "hallucinations": [
+        "Misattributed primary financial metric currencies as EUR instead of USD."
+      ],
+      "missing_data_handled": true,
+      "highlights_lowlights_ok": true,
+      "health_triage_ok": true,
+      "overall_score": 0.85,
+      "summary": "The model accurately extracted all numerical figures, highlights, lowlights, and correctly triaged the critical situation. However, it incorrectly set the currency unit to EUR instead of USD for all primary financial metrics.",
+      "status": "ok",
+      "index": 4,
+      "company": "KryptoVault",
+      "update_excerpt": "KryptoVault Emergency Update - November 2026\nConfidential to General Partners:\nWe have $85,000 in cash remaining. Gross burn was $70,000 and revenue was $15,000, making net burn $55,000/month. Our runway is approximately",
+      "distil_judge": 1.0,
+      "distil_rouge": 0.6473684211
+    }
+  ],
+  "mean_gemini_score": 0.93,
+  "mean_distil_judge": 0.8
+}
