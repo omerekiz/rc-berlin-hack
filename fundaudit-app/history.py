@@ -47,7 +47,7 @@ def build_rows(records, source, now=None):
 
 def target():
     """'local' (ClickHouse on this machine) or 'cloud'."""
-    return "local" if os.environ.get("CLICKHOUSE_TARGET", "").lower() == "local" else "cloud"
+    return "cloud" if os.environ.get("CLICKHOUSE_TARGET", "").lower() == "cloud" else "local"
 
 
 def connect():
