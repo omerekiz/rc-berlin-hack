@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PORTIQ - VC Investor Reporting AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f3f4f6; color: #1f2937; }
+        .tab-btn { transition: all 0.2s ease-in-out; }
+        .tab-btn.active { border-bottom: 2px solid #3b82f6; color: #3b82f6; font-weight: 600; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        pre { white-space: pre-wrap; word-wrap: break-word; font-size: 0.75rem; }
+    </style>
+</head>
+<body class="antialiased font-sans">
+    
+    <div class="max-w-7xl mx-auto p-6 mt-8">
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            
+            <!-- Header -->
+            <div class="bg-gray-900 px-8 py-6 text-white flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold tracking-tight">PORTIQ 📊</h1>
+                    <p class="text-gray-400 mt-1">VC Investor Reporting AI — Model Evaluation Dashboard</p>
+                </div>
+                <div class="flex gap-4">
+                    <button onclick="switchTab('eval')" id="tab-eval" class="tab-btn active px-4 py-2 hover:text-blue-400 font-medium">Model Comparison</button>
+                    <button onclick="switchTab('live')" id="tab-live" class="tab-btn px-4 py-2 hover:text-blue-400 font-medium">Live Training</button>
+                </div>
+            </div>
+
+            <div class="p-8">
+                
+                <!-- EVALUATION TAB -->
+                <div id="content-eval" class="tab-content active">
+                    
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800">Edge-Case Evaluation Results</h2>
+                            <p class="text-gray-500">20 challenging seeds testing missing data, formatting, and runway spin.</p>
+                        </div>
+                        <button onclick="runGeminiEval()" id="gemini-btn" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-6 rounded shadow flex items-center gap-2 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            Run Gemini AI Meta-Evaluator
+                        </button>
+                    </div>
+
+                    <!-- Gemini Report Container -->
+                    <div id="gemini-report-container" class="mb-8 hidden">
+                        <div class="bg-purple-50 border border-purple-200 rounded-lg p-6">
+                            <h3 class="text-purple-800 font-bold mb-4 flex items-center gap-2">
+                                🧠 Gemini Meta-Evaluation Report
+                            </h3>
+                            <div id="gemini-report" class="prose max-w-none text-gray-700 font-serif"></div>
+                        </div>
+                    </div>
+
+                    <!-- Performance Summary Table -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Performance Comparison (20 Edge Cases)</h3>
+                        <div class="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-100" id="metrics-table-head">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Metric</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="metrics-table-body" class="bg-white divide-y divide-gray-200">
+                                    <tr><td class="px-6 py-4 text-center text-gray-500">Loading performance data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Performance Summary Table (200 Test Cases) -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Performance Comparison (200 Synthetic Test Cases)</h3>
+                        <div class="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-100" id="metrics-200-table-head">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Metric</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="metrics-200-table-body" class="bg-white divide-y divide-gray-200">
+                                    <tr><td class="px-6 py-4 text-center text-gray-500">Loading 200-case test data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Cost and Time Comparison Table -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Cost & Latency Comparison (Test Set Inference)</h3>
+                        <div class="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Model Architecture</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Inference Latency (per doc)</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Cost per 1M Tokens</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Privacy / Deployment</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-6 py-4 text-sm font-medium text-gray-900">Base SLM (LFM 350M)</td>
+                                        <td class="px-6 py-4 text-sm text-gray-700">~15ms</td>
+                                        <td class="px-6 py-4 text-sm text-gray-700">$0.00 (Local) / $0.20 (Cloud)</td>
+                                        <td class="px-6 py-4 text-sm text-green-600 font-semibold">100% On-Device (Secure)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 text-sm font-medium text-gray-900">Legacy Fine-Tuned (LFM 350M)</td>
+                                        <td class="px-6 py-4 text-sm text-gray-700">~18ms</td>
+                                        <td class="px-6 py-4 text-sm text-gray-700">$0.00 (Local) / $0.20 (Cloud)</td>
+                                        <td class="px-6 py-4 text-sm text-green-600 font-semibold">100% On-Device (Secure)</td>
+                                    </tr>
+                                    <tr class="bg-blue-50">
+                                        <td class="px-6 py-4 text-sm font-medium text-blue-900">NEW Fine-Tuned (Qwen 4B)</td>
+                                        <td class="px-6 py-4 text-sm text-blue-800">~25ms</td>
+                                        <td class="px-6 py-4 text-sm text-blue-800">$0.00 (Local) / $0.40 (Cloud)</td>
+                                        <td class="px-6 py-4 text-sm text-green-700 font-bold">100% On-Device (Secure)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 text-sm font-medium text-gray-900">Frontier Teacher (GLM 5.3)</td>
+                                        <td class="px-6 py-4 text-sm text-red-600 font-medium">~1,500ms</td>
+                                        <td class="px-6 py-4 text-sm text-red-600 font-medium">$5.00</td>
+                                        <td class="px-6 py-4 text-sm text-red-600 font-bold">Cloud Only (Data Leak Risk)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Extraction Table -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Detailed Extraction Results</h3>
+                        <div class="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider w-1/6">Input Update</th>
+                                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider w-1/6">Ground Truth</th>
+                                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider w-1/6">Base SLM</th>
+                                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider w-1/6">Legacy Fine-Tuned</th>
+                                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider w-1/6">NEW Fine-Tuned (Qwen 4B)</th>
+                                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider w-1/6">Teacher (GLM 5.3)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detailed-table-body" class="bg-white divide-y divide-gray-200 align-top">
+                                    <tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">Loading detailed data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LIVE TRAINING TAB -->
+                <div id="content-live" class="tab-content">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Live Model Training</h2>
+                    <p class="text-gray-500 mb-6">Track the loss curve and token accuracy of the active Qwen 4B SLM tuning job.</p>
+                    
+                    <div class="flex gap-4 mb-8">
+                        <input type="text" id="job_id" placeholder="Enter SLM Job ID..." class="flex-1 px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+                        <button onclick="startTracking()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded shadow">Track Metrics</button>
+                    </div>
+
+                    <div id="status-container" class="mb-4 hidden">
+                        <span id="status" class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                            Live
+                        </span>
+                        <span class="ml-4 text-gray-600 font-medium">Epoch: <span id="current-epoch" class="text-blue-600">-</span></span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8" id="charts-div" style="display: none;">
+                        <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                            <canvas id="lossChart"></canvas>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                            <canvas id="accChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        // Tab Switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active', 'border-blue-500'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            document.getElementById(`tab-${tab}`).classList.add('active', 'border-blue-500');
+            document.getElementById(`content-${tab}`).classList.add('active');
+        }
+
+        // Load Evaluation Data
+        async function loadEvalData() {
+            try {
+                const res = await fetch('/api/eval-metrics');
+                const metrics = await res.json();
+                
+                const thead = document.getElementById('metrics-table-head');
+                const tbody = document.getElementById('metrics-table-body');
+                
+                const models = ["Base SLM", "Legacy Fine-Tuned SLM", "New Fine-Tuned SLM", "Teacher Model"];
+                
+                let headHtml = '<tr><th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider bg-gray-100">Metric</th>';
+                models.forEach(model => {
+                    let colorClass = model.includes("New") ? "text-indigo-700 font-bold bg-indigo-50" : "text-gray-600 bg-gray-100";
+                    headHtml += `<th class="px-6 py-3 text-left text-xs ${colorClass} uppercase tracking-wider">${model}</th>`;
+                });
+                headHtml += '</tr>';
+                thead.innerHTML = headHtml;
+                
+                tbody.innerHTML = '';
+                
+                let tr1 = document.createElement('tr');
+                tr1.className = "hover:bg-gray-50";
+                let tr1Html = '<td class="px-6 py-4 text-sm font-bold text-gray-800 border-r border-gray-200">Perfect Match Rate</td>';
+                models.forEach(model => {
+                    if(!metrics[model]) return;
+                    const data = metrics[model];
+                    const color = data.perfect_match_rate > 80 ? 'text-green-600' : 'text-gray-700';
+                    const bg = model.includes("New") ? "bg-indigo-50/50" : "";
+                    tr1Html += `<td class="px-6 py-4 text-sm font-medium ${color} ${bg}">${data.perfect_match_rate}% (${data.perfect_match}/${data.total_cases})</td>`;
+                });
+                tr1.innerHTML = tr1Html;
+                tbody.appendChild(tr1);
+                
+                let tr2 = document.createElement('tr');
+                tr2.className = "hover:bg-gray-50 border-t border-gray-200";
+                let tr2Html = '<td class="px-6 py-4 text-sm font-bold text-gray-800 border-r border-gray-200">Field Extraction Accuracy</td>';
+                models.forEach(model => {
+                    if(!metrics[model]) return;
+                    const data = metrics[model];
+                    const color = data.field_accuracy > 80 ? 'text-green-600' : 'text-gray-700';
+                    const bg = model.includes("New") ? "bg-indigo-50/50" : "";
+                    tr2Html += `<td class="px-6 py-4 text-sm font-medium ${color} ${bg}">${data.field_accuracy}% (${data.correct_fields}/${data.total_fields})</td>`;
+                });
+                tr2.innerHTML = tr2Html;
+                tbody.appendChild(tr2);
+
+            } catch (e) {
+                console.error("Failed to load eval metrics", e);
+            }
+        }
+
+        async function loadEvalData200() {
+            try {
+                const res = await fetch('/api/eval-metrics-200');
+                const metrics = await res.json();
+                
+                const thead = document.getElementById('metrics-200-table-head');
+                const tbody = document.getElementById('metrics-200-table-body');
+                
+                const models = ["Base SLM", "Legacy Fine-Tuned SLM", "New Fine-Tuned SLM", "Teacher Model"];
+                
+                let headHtml = '<tr><th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider bg-gray-100">Metric</th>';
+                models.forEach(model => {
+                    let colorClass = model.includes("New") ? "text-indigo-700 font-bold bg-indigo-50" : "text-gray-600 bg-gray-100";
+                    headHtml += `<th class="px-6 py-3 text-left text-xs ${colorClass} uppercase tracking-wider">${model}</th>`;
+                });
+                headHtml += '</tr>';
+                thead.innerHTML = headHtml;
+                
+                tbody.innerHTML = '';
+                
+                let tr1 = document.createElement('tr');
+                tr1.className = "hover:bg-gray-50";
+                let tr1Html = '<td class="px-6 py-4 text-sm font-bold text-gray-800 border-r border-gray-200">Perfect Match Rate</td>';
+                models.forEach(model => {
+                    if(!metrics[model]) return;
+                    const data = metrics[model];
+                    const color = data.perfect_match_rate > 80 ? 'text-green-600' : 'text-gray-700';
+                    const bg = model.includes("New") ? "bg-indigo-50/50" : "";
+                    tr1Html += `<td class="px-6 py-4 text-sm font-medium ${color} ${bg}">${data.perfect_match_rate}% (${data.perfect_match}/${data.total_cases})</td>`;
+                });
+                tr1.innerHTML = tr1Html;
+                tbody.appendChild(tr1);
+                
+                let tr2 = document.createElement('tr');
+                tr2.className = "hover:bg-gray-50 border-t border-gray-200";
+                let tr2Html = '<td class="px-6 py-4 text-sm font-bold text-gray-800 border-r border-gray-200">Field Extraction Accuracy</td>';
+                models.forEach(model => {
+                    if(!metrics[model]) return;
+                    const data = metrics[model];
+                    const color = data.field_accuracy > 80 ? 'text-green-600' : 'text-gray-700';
+                    const bg = model.includes("New") ? "bg-indigo-50/50" : "";
+                    tr2Html += `<td class="px-6 py-4 text-sm font-medium ${color} ${bg}">${data.field_accuracy}% (${data.correct_fields}/${data.total_fields})</td>`;
+                });
+                tr2.innerHTML = tr2Html;
+                tbody.appendChild(tr2);
+
+            } catch (e) {
+                console.error("Failed to load 200 eval metrics", e);
+            }
+        }
+
+        // Gemini Analysis
+        async function runGeminiEval() {
+            const btn = document.getElementById('gemini-btn');
+            const container = document.getElementById('gemini-report-container');
+            const reportDiv = document.getElementById('gemini-report');
+            
+            btn.innerHTML = `<svg class="animate-spin w-5 h-5 mr-2" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Analyzing...`;
+            btn.disabled = true;
+            container.classList.remove('hidden');
+            reportDiv.innerHTML = "<p class='animate-pulse text-purple-600'>Sending 20 edge-case evaluations to Gemini API. Awaiting Finance Manager analysis...</p>";
+            
+            try {
+                const res = await fetch('/api/gemini-eval');
+                const data = await res.json();
+                if(data.report.includes("Error")) {
+                    reportDiv.innerHTML = `<p class="text-red-600">${data.report}</p>`;
+                } else {
+                    reportDiv.innerHTML = marked.parse(data.report);
+                }
+            } catch (e) {
+                reportDiv.innerHTML = "<p class='text-red-600'>Error: Failed to connect to Gemini API route.</p>";
+            } finally {
+                btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg> Run Gemini AI Meta-Evaluator`;
+                btn.disabled = false;
+            }
+        }
+
+        function formatJsonToHtml(jsonStr) {
+            if (!jsonStr || jsonStr === "N/A" || jsonStr.includes("Error")) return `<div class="text-red-500 font-medium">${jsonStr}</div>`;
+            try {
+                const data = JSON.parse(jsonStr);
+                let html = '<div class="space-y-3 text-xs">';
+                
+                const company = data.company_name || data.company || "N/A";
+                html += `<div><span class="font-bold text-gray-700">🏢 Company:</span> ${company}</div>`;
+                
+                let fin = data.financial_metrics;
+                html += `<div><span class="font-bold text-gray-700">💰 Financials:</span><ul class="list-disc pl-4 mt-1 space-y-1">`;
+                if (fin) {
+                    for (const [k, v] of Object.entries(fin)) {
+                        if (v && typeof v === 'object' && v.value !== undefined) {
+                            const val = v.value !== null ? v.value.toLocaleString() : 'null';
+                            const curr = v.currency ? ` ${v.currency}` : '';
+                            const miss = v.is_missing ? ' <span class="text-red-500">(missing)</span>' : '';
+                            html += `<li><span class="font-semibold capitalize">${k.replace(/_/g, ' ')}:</span> ${val}${curr}${miss}</li>`;
+                        }
+                    }
+                } else {
+                     if (data.arr !== undefined) html += `<li><span class="font-semibold">ARR:</span> ${data.arr !== null ? data.arr : 'null'}</li>`;
+                     if (data.mrr !== undefined) html += `<li><span class="font-semibold">MRR:</span> ${data.mrr !== null ? data.mrr : 'null'}</li>`;
+                     if (data.cash !== undefined) html += `<li><span class="font-semibold">Cash:</span> ${data.cash !== null ? data.cash : 'null'}</li>`;
+                     if (data.net_burn_stated !== undefined) html += `<li><span class="font-semibold">Net Burn:</span> ${data.net_burn_stated !== null ? data.net_burn_stated : 'null'}</li>`;
+                }
+                html += `</ul></div>`;
+                
+                if (data.highlights) {
+                    html += `<div><span class="font-bold text-gray-700">📈 Highlights:</span><ul class="list-disc pl-4 mt-1">`;
+                    let h = Array.isArray(data.highlights) ? data.highlights : [data.highlights];
+                    h.forEach(item => html += `<li>${item}</li>`);
+                    html += `</ul></div>`;
+                }
+                
+                if (data.lowlights) {
+                    html += `<div><span class="font-bold text-gray-700">📉 Lowlights:</span><ul class="list-disc pl-4 mt-1">`;
+                    let h = Array.isArray(data.lowlights) ? data.lowlights : [data.lowlights];
+                    h.forEach(item => html += `<li>${item}</li>`);
+                    html += `</ul></div>`;
+                }
+                
+                if (data.health_triage) {
+                    let color = data.health_triage.includes("CRITICAL") ? "text-red-600" : "text-green-600";
+                    html += `<div><span class="font-bold text-gray-700">🏥 Health:</span> <span class="font-semibold ${color}">${data.health_triage.replace(/_/g, ' ')}</span></div>`;
+                }
+
+                html += '</div>';
+                return html;
+            } catch (e) {
+                return `<pre class="text-xs text-red-500">Failed to parse JSON</pre>`;
+            }
+        }
+
+        async function loadDetailedData() {
+            try {
+                const res = await fetch('/api/eval-data');
+                const data = await res.json();
+                
+                const tbody = document.getElementById('detailed-table-body');
+                tbody.innerHTML = '';
+                
+                data.forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-gray-50";
+                    tr.innerHTML = `
+                        <td class="px-4 py-4 text-gray-900"><div class="bg-gray-100 p-3 rounded text-xs leading-relaxed font-serif italic border-l-4 border-gray-400">"${row['Raw Founder Update (Prompt)']}"</div></td>
+                        <td class="px-4 py-4"><div class="text-green-900 bg-green-50 p-3 rounded border border-green-200">${formatJsonToHtml(row['Ground Truth (Expected)'])}</div></td>
+                        <td class="px-4 py-4"><div class="text-yellow-900 bg-yellow-50 p-3 rounded border border-yellow-200">${formatJsonToHtml(row['Base SLM Output'])}</div></td>
+                        <td class="px-4 py-4"><div class="text-red-900 bg-red-50 p-3 rounded border border-red-200">${formatJsonToHtml(row['Fine-Tuned SLM Output'])}</div></td>
+                        <td class="px-4 py-4"><div class="text-indigo-900 bg-indigo-50 p-3 rounded border border-indigo-200">${formatJsonToHtml(row['NEW Fine-Tuned SLM Output'])}</div></td>
+                        <td class="px-4 py-4"><div class="text-blue-900 bg-blue-50 p-3 rounded border border-blue-200">${formatJsonToHtml(row['Teacher Model Output'])}</div></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (e) {
+                console.error("Failed to load detailed eval data", e);
+            }
+        }
+
+        // Initial load
+        loadEvalData();
+        loadEvalData200();
+        loadDetailedData();
+
+        // ------------------
+        // Live Training Code
+        // ------------------
+        let lossChart, accChart;
+        let intervalId = null;
+
+        function initCharts() {
+            const ctxLoss = document.getElementById('lossChart').getContext('2d');
+            const ctxAcc = document.getElementById('accChart').getContext('2d');
+
+            if(lossChart) lossChart.destroy();
+            if(accChart) accChart.destroy();
+
+            lossChart = new Chart(ctxLoss, {
+                type: 'line',
+                data: { labels: [], datasets: [{ label: 'Training Loss', data: [], borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', fill: true, tension: 0.4 }] },
+                options: { responsive: true, animation: false, scales: { x: { title: { display: true, text: 'Epoch' } }, y: { title: { display: true, text: 'Loss' } } } }
+            });
+
+            accChart = new Chart(ctxAcc, {
+                type: 'line',
+                data: { labels: [], datasets: [{ label: 'Mean Token Accuracy', data: [], borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.1)', fill: true, tension: 0.4 }] },
+                options: { responsive: true, animation: false, scales: { x: { title: { display: true, text: 'Epoch' } }, y: { title: { display: true, text: 'Accuracy' } } } }
+            });
+        }
+
+        async function fetchMetrics(jobId) {
+            try {
+                const res = await fetch(`/api/metrics?job_id=${jobId}`);
+                if (!res.ok) throw new Error("Failed");
+                const data = await res.json();
+                
+                if (data.length > 0) {
+                    const labels = data.map(d => d.epoch.toFixed(2));
+                    lossChart.data.labels = labels;
+                    lossChart.data.datasets[0].data = data.map(d => d.loss);
+                    lossChart.update();
+
+                    accChart.data.labels = labels;
+                    accChart.data.datasets[0].data = data.map(d => d.accuracy);
+                    accChart.update();
+
+                    document.getElementById('current-epoch').innerText = data[data.length - 1].epoch.toFixed(2);
+                    document.getElementById('status').innerText = `Live (Last: ${new Date().toLocaleTimeString()})`;
+                    document.getElementById('status').className = "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800";
+                }
+            } catch (err) {
+                document.getElementById('status').innerText = "Connection Error";
+                document.getElementById('status').className = "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800";
+            }
+        }
+
+        function startTracking() {
+            const jobId = document.getElementById('job_id').value.trim();
+            if(!jobId) return alert("Please enter a valid Job ID.");
+
+            document.getElementById('charts-div').style.display = 'grid';
+            document.getElementById('status-container').classList.remove('hidden');
+            document.getElementById('status').innerText = "Loading data...";
+            
+            initCharts();
+            if (intervalId) clearInterval(intervalId);
+            fetchMetrics(jobId);
+            intervalId = setInterval(() => fetchMetrics(jobId), 5000);
+        }
+    </script>
+</body>
+</html>

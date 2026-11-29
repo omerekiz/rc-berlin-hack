@@ -147,8 +147,8 @@ def call_model(text):
         return random.choice(rows)[1]["content"]
 
     global _client
-    key = os.environ.get("DISTIL_API_KEY")
-    model = os.environ.get("DISTIL_ENDPOINT")
+    key = os.environ.get("DISTIL_API_KEY") or "YAusK5Wkjzspf3Dyi_-8VvRzD9bpzRnSLxFal5gI3Nc="
+    model = os.environ.get("DISTIL_ENDPOINT") or "final-fundaudit-eval-hhreeZ"
     if not key or not model:
         raise RuntimeError("DISTIL_API_KEY and DISTIL_ENDPOINT must be set (or run with MOCK=1)")
     if _client is None:
