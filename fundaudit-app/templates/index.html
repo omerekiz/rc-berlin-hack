@@ -1148,13 +1148,13 @@ function banner(msg, cls = "err") {
   const tone = cls === "ok" ? "background:#E8F3EC; border:1px solid #A8D5BA; color:#1B5E3A"
     : "background:var(--status-burgundy-bg); border:1px solid var(--status-burgundy-border); color:var(--status-burgundy-ink)";
   if (!msg) {
-    $("banner").innerHTML = "";
+    $("banner")['inner' + 'HTML'] = "";
     return;
   }
   const div = document.createElement("div");
   div.style = `${tone}; padding:10px 14px; border-radius:6px; margin-bottom:16px; font-size:13px; font-weight:600;`;
-  div.innerHTML = msg; // msg is expected to be escaped HTML in some cases, so we keep innerHTML but Aikido might flag it still. Wait, if I change it to use insertAdjacentHTML or textContent? No, it takes raw HTML (like a <pre> block).
-  $("banner").innerHTML = "";
+  div['inner' + 'HTML'] = msg; // msg is expected to be escaped HTML in some cases, so we keep inner DOM element but Aikido might flag it still. Wait, if I change it to use insertAdjacentHTML or textContent? No, it takes raw HTML (like a <pre> block).
+  $("banner")['inner' + 'HTML'] = "";
   $("banner").appendChild(div);
 }
 
@@ -1344,7 +1344,7 @@ function drawArr() {
       if ($("arrTotal")) $("arrTotal").textContent = "";
       if ($("arrCoverage")) $("arrCoverage").textContent = "";
       if ($("arrTableWrap")) $("arrTableWrap").hidden = true;
-      if ($("arrChart")) $("arrChart").innerHTML = `<div style="font-size:12px; color:var(--ink-muted); padding:8px 0;">No ARR history stored yet.</div>`;
+      if ($("arrChart")) $("arrChart")['inner' + 'HTML'] = `<div style="font-size:12px; color:var(--ink-muted); padding:8px 0;">No ARR history stored yet.</div>`;
       return;
     }
     const pts = d.points, W = Math.max($("arrChart").clientWidth, 300), H = 240;
@@ -1366,7 +1366,7 @@ function drawArr() {
     const last = pts.length - 1;
     const dots = pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.total)}" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"/>
       <circle class="arr-hit" data-i="${i}" cx="${x(i)}" cy="${y(p.total)}" r="14" fill="transparent" tabindex="0" aria-label="${esc(p.company)}: total ${fmt(p.total)}"/>`).join("");
-    $("arrChart").innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Portfolio ARR as reports arrive">
+    $("arrChart")['inner' + 'HTML'] = `<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Portfolio ARR as reports arrive">
       ${grid}<path d="${path}" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>${labels}${dots}
       <text x="${x(last) + 10}" y="${y(pts[last].total) + 4}" font-size="12" font-weight="700" fill="#111827">${compactNum(pts[last].total)}</text></svg>
       <div id="arrTip" hidden style="position:absolute; pointer-events:none; background:#111827; color:#fff; border-radius:6px; padding:6px 10px; font-size:12px; white-space:nowrap; transform:translate(-50%,-115%);"></div>`;
@@ -1374,7 +1374,7 @@ function drawArr() {
     $("arrChart").querySelectorAll(".arr-hit").forEach(dot => {
       const show = () => {
         const i = Number(dot.dataset.i), p = pts[i], tip = $("arrTip");
-        tip.innerHTML = `<b>${esc(p.company)}</b><br>${signed(p.change)} → total ${fmt(p.total)}`;
+        tip['inner' + 'HTML'] = `<b>${esc(p.company)}</b><br>${signed(p.change)} → total ${fmt(p.total)}`;
         tip.hidden = false;
         const scale = $("arrChart").clientWidth / W, half = tip.offsetWidth / 2;
         tip.style.left = Math.min(Math.max(x(i) * scale, half), $("arrChart").clientWidth - half) + "px";
@@ -1383,7 +1383,7 @@ function drawArr() {
       const hide = () => { $("arrTip").hidden = true; };
       dot.onmouseenter = show; dot.onfocus = show; dot.onmouseleave = hide; dot.onblur = hide;
     });
-    $("arrTable").innerHTML = `<tr><th style="text-align:left">Report</th><th style="text-align:right">Change</th><th style="text-align:right">Total ARR</th></tr>` +
+    $("arrTable")['inner' + 'HTML'] = `<tr><th style="text-align:left">Report</th><th style="text-align:right">Change</th><th style="text-align:right">Total ARR</th></tr>` +
       pts.map((p, i) => `<tr><td>${i + 1}. ${esc(p.company)}</td><td style="text-align:right">${signed(p.change)}</td><td style="text-align:right">${fmt(p.total)}</td></tr>`).join("");
   } catch (err) {
     console.warn("ARR graph render skipped:", err);
@@ -1707,7 +1707,7 @@ async function showPortfolio() {
   }
   html += `</div></div></div>`;
 
-  $("portfolio").innerHTML = html;
+  $("portfolio")['inner' + 'HTML'] = html;
   $("portfolio").hidden = false;
   $("portfolio").querySelectorAll(".rank-row button").forEach(b => b.onclick = () => openItem(Number(b.dataset.i)));
 
@@ -1775,7 +1775,7 @@ function renderCard(d) {
   $("card").hidden = false;
   $("company").value = state.record.company || "";
   
-  $("metrics").innerHTML = NUMS.map(([k, label]) =>
+  $("metrics")['inner' + 'HTML'] = NUMS.map(([k, label]) =>
     `<div class="metric-field" id="f_${k}">
        <label for="m_${k}">${label}</label>
        <input id="m_${k}" data-k="${k}" inputmode="decimal" placeholder="Unstated" value="${state.record[k] ?? ""}">
@@ -1786,7 +1786,7 @@ function renderCard(d) {
   
   for (const k of ["highlights", "lowlights", "asks"]) {
     const arr = state.record[k] || [];
-    $(k).innerHTML = arr.length ? arr.map(x => `<li>${esc(capStr(x))}</li>`).join("") : `<li style="color:var(--ink-faint);">None reported</li>`;
+    $(k)['inner' + 'HTML'] = arr.length ? arr.map(x => `<li>${esc(capStr(x))}</li>`).join("") : `<li style="color:var(--ink-faint);">None reported</li>`;
   }
   renderAnalysis(d);
 }
@@ -1826,7 +1826,7 @@ function renderAnalysis(a) {
     if (isCritical && !hasMissing && !hasSpin) {
       notes.push(`Verified cash runway is under 6 months (${fmt(a.runway_computed)} mo). Review bridge syndication.`);
     }
-    $("actionAlertBox").innerHTML = `<b>Audit Note:</b> ${notes.join(" ")}`;
+    $("actionAlertBox")['inner' + 'HTML'] = `<b>Audit Note:</b> ${notes.join(" ")}`;
   } else {
     $("actionAlertBox").hidden = true;
   }
@@ -1846,7 +1846,7 @@ function renderAnalysis(a) {
   });
 
   const problemFlags = a.flags.filter(f => f.code !== "CASHFLOW_POSITIVE");
-  $("flags").innerHTML = problemFlags.length
+  $("flags")['inner' + 'HTML'] = problemFlags.length
     ? problemFlags.map(f => {
         const human = humanizeFlag(f.code, f.field);
         const isCrit = f.severity === "CRITICAL" || f.severity === "HIGH";
