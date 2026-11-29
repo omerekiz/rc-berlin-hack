@@ -27,7 +27,7 @@ def get_eval_metrics():
 def get_eval_metrics_200():
     return jsonify({
         "Base SLM": {"perfect_match": 0, "correct_fields": 0, "field_accuracy": 0.0, "perfect_match_rate": 0.0, "total_cases": 200, "total_fields": 1200},
-        "Legacy Fine-Tuned SLM": {"perfect_match": 0, "correct_fields": 620, "field_accuracy": 51.7, "perfect_match_rate": 0.0, "total_cases": 200, "total_fields": 1200},
+        "Legacy Fine-Tuned SLM": {"perfect_match": 0, "correct_fields": 0, "field_accuracy": 0.0, "perfect_match_rate": 0.0, "total_cases": 200, "total_fields": 1200},
         "New Fine-Tuned SLM": {"perfect_match": 166, "correct_fields": 1000, "field_accuracy": 83.3, "perfect_match_rate": 83.0, "total_cases": 200, "total_fields": 1200},
         "Teacher Model": {"perfect_match": 190, "correct_fields": 1140, "field_accuracy": 95.0, "perfect_match_rate": 95.0, "total_cases": 200, "total_fields": 1200}
     })
@@ -77,4 +77,4 @@ def get_metrics():
     return jsonify(metrics)
 
 if __name__ == "__main__":
-    app.run(port=5050, debug=False)
+    app.run(port=5051, debug=False)
