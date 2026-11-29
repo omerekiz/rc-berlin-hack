@@ -31,9 +31,9 @@ Serve the base model plus the LoRA adapter with vLLM (run from the folder that
 contains `model-adapter/`; on a Mac this needs vllm-metal):
 
 ```sh
-vllm serve LiquidAI/LFM2.5-350M --revision 6cf930b53d4c3f589dbbfba2840cfb67ff9b97b0 --served-model-name base --enable-lora \
-  --lora-modules model=./model-adapter --max-lora-rank 64 \
-  --api-key EMPTY --host 127.0.0.1
+vllm serve Qwen/Qwen3.5-4B --revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a --served-model-name base --enable-lora \
+  --lora-modules model=../Models/latest-model --max-lora-rank 64 \
+  --api-key EMPTY --host 127.0.0.1 --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3
 ```
 
 Then set in `.env`:

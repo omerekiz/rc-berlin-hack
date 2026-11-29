@@ -34,7 +34,7 @@ pip install vllm openai
 
 To start the server, run:
 ```bash
-vllm serve Qwen/Qwen3.5-4B --served-model-name base --enable-lora --lora-modules model=model-adapter --max-lora-rank 64 --dtype bfloat16 --trust-remote-code --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3
+vllm serve Qwen/Qwen3.5-4B --revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a --served-model-name base --enable-lora --lora-modules model=model-adapter --max-lora-rank 64 --dtype bfloat16 --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3
 ```
 
 The command serves the base model, downloaded from Hugging Face, under the name `base` and the fine-tuned LoRA adapter in `model-adapter/` under the name `model`. The client below talks to `model`.
