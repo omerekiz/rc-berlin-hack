@@ -56,6 +56,9 @@ def connect():
              ("CLICKHOUSE_HOST", "CLICKHOUSE_USER", "CLICKHOUSE_PASSWORD"))
     missing = [n for n in names if not os.environ.get(n)]
     if missing:
+        # If running locally without ClickHouse, just return None so the app stays alive
+        if local:
+            return None
         raise RuntimeError("ClickHouse is not set up. Missing in .env: " + ", ".join(missing))
     import clickhouse_connect
     if local:  # the host is fixed, so "local" can never send data elsewhere
@@ -101,6 +104,8 @@ SELECT count(arr), count() FROM (
 
 def arr_history(source):
     client = connect()
+    if client is None:
+        return {"target": target(), "points": [], "with_arr": 0, "companies": 0}
     client.command(SCHEMA)
     points = [{"company": c, "change": d, "total": t} for c, d, t in
               client.query(ARR_POINTS, parameters={"source": source}).result_rows]
@@ -113,6 +118,8 @@ def save(records, source):
     rows, skipped = build_rows(records, source)
     if rows:
         client = connect()
+        if client is None:
+            return len(rows), skipped
         client.command(SCHEMA)
         client.insert(TABLE, rows, column_names=COLUMNS)
     return len(rows), skipped
