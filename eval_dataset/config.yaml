@@ -1,0 +1,51 @@
+base:
+  task: question-answering
+  student_model_name: Qwen3.5-4B
+  teacher_model_name: zai.glm-5.3-low-thinking
+
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+
+synthgen:
+  output_is_json: true
+  train_generation_target: 2000
+  test_generation_target: 500
+
+  mutators:
+    - name: completeness
+      description: how complete and well-formatted the provided data is
+      method: fixed
+      target_distribution: uniform
+      values:
+        - "states no company name"
+        - "gives amounts without saying whether they are monthly or annual"
+        - "completely omits any revenue or cash numbers"
+        - "includes all necessary information clearly"
+
+    - name: business_model
+      description: the company stage and core business model
+      method: fixed
+      target_distribution: uniform
+      values:
+        - "an early-stage B2B SaaS startup with subscription ARR"
+        - "a B2B marketplace with GMV and take rate"
+        - "a deeptech/hardware startup with high R&D burn and lumpy revenue"
+
+    - name: financial_situation
+      description: the financial reality vs what the founder claims
+      method: fixed
+      target_distribution: uniform
+      values:
+        - "strong growth, profitable, cash rich with >24 months runway"
+        - "decent revenue growth, but dangerously high net burn with <4 months runway left"
+        - "completely omitting cash balance while claiming long runway (spin hiding risk)"
+        - "stagnant/declining ARR with customer churn and team departures"
+
+    - name: format_style
+      description: the format and tone of the update
+      method: fixed
+      target_distribution: uniform
+      values:
+        - "an informal, upbeat email with conversational paragraphs hiding bad news"
+        - "a bulleted, dry operational update"
+        - "a rushed, short Slack message with fragmented numbers"
