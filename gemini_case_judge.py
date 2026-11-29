@@ -146,6 +146,9 @@ def judge_case(client, case: dict) -> dict:
         "index": case["index"],
         "company": _company(case["prediction"]) or _company(case["ground_truth"]),
         "update_excerpt": case["update"][:220],
+        "update": case["update"],
+        "prediction": case["prediction"],
+        "ground_truth": case["ground_truth"],
         "distil_judge": case["distil_judge"],
         "distil_rouge": case["distil_rouge"],
     })

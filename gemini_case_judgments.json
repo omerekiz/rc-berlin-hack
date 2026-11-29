@@ -2,7 +2,7 @@
   "model": "gemini-3.5-flash",
   "model_under_test": "Fine-tuned Qwen3.5-4B (distil job 04caeaa7)",
   "source": "04caeaa7-92f2-4180-87a8-dc2818b1a5b6-slm-predictions.jsonl",
-  "judged_at": "2026-11-29T09:20:01Z",
+  "judged_at": "2026-11-29T12:22:06Z",
   "cases": [
     {
       "field_verdicts": [
@@ -42,11 +42,14 @@
       "highlights_lowlights_ok": true,
       "health_triage_ok": true,
       "overall_score": 1.0,
-      "summary": "The extraction accurately captures all disclosed financial metrics and correctly flags missing burn and runway metrics. Highlights, lowlights, asks, and triage tier are well-identified.",
+      "summary": "The extraction is completely accurate and captures all key financial metrics, highlights, lowlights, and asks correctly. Omitted burn metrics were properly flagged without hallucinating values.",
       "status": "ok",
       "index": 0,
       "company": "SpectraML",
       "update_excerpt": "SpectraML Investor Update - October 2026\nHey everyone! Huge product milestone: We released our multi-modal LLM tracing tool and signed 5 enterprise pilots (including Stripe and Klarna). ARR is at $740,000. Cash in bank i",
+      "update": "SpectraML Investor Update - October 2026\nHey everyone! Huge product milestone: We released our multi-modal LLM tracing tool and signed 5 enterprise pilots (including Stripe and Klarna). ARR is at $740,000. Cash in bank is $580,000. We hired 2 senior engineers from Datadog.\n\nChallenges: Pilot conversion to annual paid contracts is taking 90 days instead of 30.\nAsks: Need enterprise sales coach for our engineering founders.",
+      "prediction": "{\"company_name\": \"SpectraML\", \"period\": \"October 2026\", \"financial_metrics\": {\"arr\": {\"value\": 740000, \"currency\": \"USD\", \"is_missing\": false}, \"mrr\": {\"value\": 61667, \"currency\": \"USD\", \"is_missing\": false}, \"gross_burn_monthly\": {\"value\": null, \"currency\": null, \"is_missing\": true}, \"net_burn_monthly\": {\"value\": null, \"currency\": null, \"is_missing\": true}, \"cash_in_bank\": {\"value\": 580000, \"currency\": \"USD\", \"is_missing\": false}, \"runway_months\": {\"value\": null, \"is_missing\": true}}, \"missing_data_flags\": [{\"metric\": \"gross_burn_monthly\", \"severity\": \"HIGH\", \"action_required\": \"Burn rate omitted despite new engineering hires\"}, {\"metric\": \"net_burn_monthly\", \"severity\": \"HIGH\", \"action_required\": \"Net burn not disclosed\"}, {\"metric\": \"runway_months\", \"severity\": \"HIGH\", \"action_required\": \"Runway cannot be computed without burn figures\"}], \"audit_discrepancies\": [], \"highlights\": [\"Released multi-modal LLM tracing product\", \"Signed 5 enterprise pilots including Stripe and Klarna\", \"Hired 2 senior engineers from Datadog\"], \"lowlights\": [\"Enterprise pilot conversion extended from 30 to 90 days\", \"Burn and runway omitted from update\"], \"founder_asks\": [{\"category\": \"TALENT\", \"description\": \"Enterprise sales coaching for engineering-founder leaders\", \"actionee\": \"Investment Team\"}], \"health_triage\": \"NEEDS_MONITORING\", \"lp_report_summary\": \"SpectraML signed 5 enterprise pilots including Stripe and Klarna, but conversion cycles extended to 90 days. Burn and runway were omitted, requiring follow-up on cash position.\"}",
+      "ground_truth": "{\"company_name\": \"SpectraML\", \"period\": \"October 2026\", \"financial_metrics\": {\"arr\": {\"value\": 740000, \"currency\": \"USD\", \"is_missing\": false}, \"mrr\": {\"value\": 61666, \"currency\": \"USD\", \"is_missing\": false}, \"gross_burn_monthly\": {\"value\": null, \"currency\": null, \"is_missing\": true}, \"net_burn_monthly\": {\"value\": null, \"currency\": null, \"is_missing\": true}, \"cash_in_bank\": {\"value\": 580000, \"currency\": \"USD\", \"is_missing\": false}, \"runway_months\": {\"value\": null, \"is_missing\": true}}, \"missing_data_flags\": [{\"metric\": \"net_burn_monthly\", \"severity\": \"CRITICAL\", \"action_required\": \"Founder omitted monthly burn rate entirely\"}, {\"metric\": \"runway_months\", \"severity\": \"CRITICAL\", \"action_required\": \"Cannot compute runway without burn rate\"}], \"audit_discrepancies\": [], \"highlights\": [\"Released multi-modal LLM tracing tool with pilots at Stripe and Klarna\", \"ARR reached $740,000\", \"Hired 2 senior engineers from Datadog\"], \"lowlights\": [\"Enterprise pilot conversion cycles extended from 30 to 90 days\", \"Burn rate and runway omitted from report\"], \"founder_asks\": [{\"category\": \"ADVISORY\", \"description\": \"Enterprise sales coaching for technical founders\", \"actionee\": \"GTM Advisory Partner\"}], \"health_triage\": \"NEEDS_MONITORING\", \"lp_report_summary\": \"SpectraML reached $740k ARR with Tier-1 pilots at Stripe and Klarna on $580k cash, but pilot conversion slowed to 90 days and burn rate was omitted from the update.\"}",
       "distil_judge": 1.0,
       "distil_rouge": 0.7598944591
     },
@@ -54,13 +57,13 @@
       "field_verdicts": [
         {
           "field": "arr",
-          "verdict": "missed",
-          "note": "Update states \u20ac10,000 revenue for the month, which equates to \u20ac120,000 ARR."
+          "verdict": "correctly_missing",
+          "note": ""
         },
         {
           "field": "mrr",
           "verdict": "missed",
-          "note": "Update explicitly states \u20ac10,000 revenue for the month."
+          "note": "The update states \u20ac10,000 revenue for the month, which the model flagged as missing."
         },
         {
           "field": "gross_burn_monthly",
@@ -87,12 +90,15 @@
       "missing_data_handled": false,
       "highlights_lowlights_ok": true,
       "health_triage_ok": true,
-      "overall_score": 0.8,
-      "summary": "The model correctly calculated hard runway (3.9 months) and flagged the grant-dependent runway overstatement. However, it completely missed the \u20ac10,000 monthly revenue figure explicitly stated in the update.",
+      "overall_score": 0.85,
+      "summary": "The model correctly extracted cash, burn, and calculated hard runway along with audit discrepancies. However, it completely missed the \u20ac10,000 monthly revenue figure.",
       "status": "ok",
       "index": 1,
       "company": "VoltaGrid",
       "update_excerpt": "VoltaGrid Shareholder Note - November 2026\nHi all, we installed 4 microgrid battery units in Brandenburg. Financial overview: Cash in our Commerzbank account is \u20ac290,000. Our gross burn was \u20ac85,000 with \u20ac10,000 revenue (",
+      "update": "VoltaGrid Shareholder Note - November 2026\nHi all, we installed 4 microgrid battery units in Brandenburg. Financial overview: Cash in our Commerzbank account is \u20ac290,000. Our gross burn was \u20ac85,000 with \u20ac10,000 revenue (\u20ac75,000 net burn). We feel confident with ~8 months of runway because we expect an uncommitted \u20ac300k regional development grant to arrive early next year. Series A discussions underway.\n\nLowlights: Battery inverter certifications took 2 months longer than anticipated.\nAsks: Intros to lead European climate funds for a \u20ac3M Series A.",
+      "prediction": "{\"company_name\": \"VoltaGrid\", \"period\": \"November 2026\", \"financial_metrics\": {\"arr\": {\"value\": null, \"currency\": null, \"is_missing\": true}, \"mrr\": {\"value\": null, \"currency\": null, \"is_missing\": true}, \"gross_burn_monthly\": {\"value\": 85000, \"currency\": \"EUR\", \"is_missing\": false}, \"net_burn_monthly\": {\"value\": 75000, \"currency\": \"EUR\", \"is_missing\": false}, \"cash_in_bank\": {\"value\": 290000, \"currency\": \"EUR\", \"is_missing\": false}, \"runway_months\": {\"value\": 3.9, \"is_missing\": false}}, \"missing_data_flags\": [{\"metric\": \"arr\", \"severity\": \"MEDIUM\", \"action_required\": \"No revenue figures provided for the month\"}, {\"metric\": \"mrr\", \"severity\": \"MEDIUM\", \"action_required\": \"No MRR figure provided\"}, {\"metric\": \"currency\", \"severity\": \"LOW\", \"action_required\": \"Currency not specified (assumed EUR based on context)\"}], \"audit_discrepancies\": [{\"issue\": \"RUNWAY_OVERSTATEMENT\", \"reported_runway\": \"~8 months (contingent on uncommitted \u20ac300k grant)\", \"calculated_hard_runway\": \"3.9 months (\u20ac290k cash / \u20ac75k net burn)\", \"variance_months\": 4.1, \"severity\": \"CRITICAL\"}], \"highlights\": [\"Installed 4 microgrid battery units in Brandenburg\", \"Series A discussions underway\"], \"lowlights\": [\"Battery inverter certifications delayed by 2 months\", \"Hard runway is 3.9 months, far below the claimed ~8 months, reliant on an uncommitted grant\"], \"founder_asks\": [{\"category\": \"CAPITAL\", \"description\": \"Introductions to European climate funds for a \u20ac3M Series A\", \"actionee\": \"Investment Team\"}], \"health_triage\": \"CRITICAL_RUNWAY_ALERT\", \"lp_report_summary\": \"VoltaGrid deployed 4 microgrid batteries but holds only \u20ac290k cash against \u20ac75k monthly net burn, yielding 3.9 months of hard runway versus the founder's claimed ~8 months based on an uncommitted grant. Certification delays and an open Series A raise place the company in critical runway alert status.\"}",
+      "ground_truth": "{\"company_name\": \"VoltaGrid\", \"period\": \"November 2026\", \"financial_metrics\": {\"arr\": {\"value\": 120000, \"currency\": \"EUR\", \"is_missing\": false}, \"mrr\": {\"value\": 10000, \"currency\": \"EUR\", \"is_missing\": false}, \"gross_burn_monthly\": {\"value\": 85000, \"currency\": \"EUR\", \"is_missing\": false}, \"net_burn_monthly\": {\"value\": 75000, \"currency\": \"EUR\", \"is_missing\": false}, \"cash_in_bank\": {\"value\": 290000, \"currency\": \"EUR\", \"is_missing\": false}, \"runway_months\": {\"value\": 3.9, \"is_missing\": false}}, \"missing_data_flags\": [], \"audit_discrepancies\": [{\"issue\": \"FOUNDER_RUNWAY_SPIN\", \"reported_runway\": \"8.0 months (relies on uncontracted \u20ac300k regional grant)\", \"calculated_hard_runway\": \"3.9 months (\u20ac290k cash / \u20ac75k net burn)\", \"variance_months\": 4.1, \"severity\": \"CRITICAL_CAPITAL_CLIFF\"}], \"highlights\": [\"Deployed 4 microgrid battery units in Brandenburg\", \"Commercial revenue started at \u20ac10k/month (\u20ac120k ARR)\"], \"lowlights\": [\"Hard runway sits at only 3.9 months against founder-claimed 8.0 months\", \"Inverter regulatory certification delayed by 2 months\"], \"founder_asks\": [{\"category\": \"CAPITAL\", \"description\": \"Intros to lead European climate funds for \u20ac3M Series A\", \"actionee\": \"Climate Partner Network\"}], \"health_triage\": \"CRITICAL_RUNWAY_ALERT\", \"lp_report_summary\": \"VoltaGrid deployed 4 microgrids in Brandenburg reaching \u20ac120k ARR, but hard runway is dangerously tight at 3.9 months (\u20ac290k cash; \u20ac75k burn vs 8-mo founder projection); Series A syndicate urgently needed.\"}",
       "distil_judge": 0.0,
       "distil_rouge": 0.6157303371
     },
@@ -134,11 +140,14 @@
       "highlights_lowlights_ok": true,
       "health_triage_ok": true,
       "overall_score": 1.0,
-      "summary": "The model extracted all metrics, highlights, lowlights, and asks perfectly. Net burn convention for profitable cash flow (-$60k) and infinite runway representation (999.0) were accurately handled.",
+      "summary": "The model perfectly extracted all metrics, highlights, lowlights, and asks from the update. The triage and LP summary are accurate and aligned with the provided data.",
       "status": "ok",
       "index": 2,
       "company": "ZenithAPI",
       "update_excerpt": "Dear Shareholders,\nExceptional momentum in Q3. ARR hit $4,200,000, representing 84% year-over-year growth. Monthly recurring revenue is $350,000. Our monthly gross OPEX was $290,000, resulting in net positive cash flow o",
+      "update": "Dear Shareholders,\nExceptional momentum in Q3. ARR hit $4,200,000, representing 84% year-over-year growth. Monthly recurring revenue is $350,000. Our monthly gross OPEX was $290,000, resulting in net positive cash flow of +$60,000 per month. Cash in bank increased to $3,800,000. We are fully default alive with infinite runway.\n\nChallenges: Datacenter expansion in Singapore faced 3-week transit delays on server racks.\nAsks: Looking to recruit a General Counsel with international cross-border fintech experience.",
+      "prediction": "{\"company_name\": \"ZenithAPI\", \"period\": \"Q3\", \"financial_metrics\": {\"arr\": {\"value\": 4200000, \"currency\": \"USD\", \"is_missing\": false}, \"mrr\": {\"value\": 350000, \"currency\": \"USD\", \"is_missing\": false}, \"gross_burn_monthly\": {\"value\": 290000, \"currency\": \"USD\", \"is_missing\": false}, \"net_burn_monthly\": {\"value\": -60000, \"currency\": \"USD\", \"is_missing\": false}, \"cash_in_bank\": {\"value\": 3800000, \"currency\": \"USD\", \"is_missing\": false}, \"runway_months\": {\"value\": 999.0, \"is_missing\": false}}, \"missing_data_flags\": [], \"audit_discrepancies\": [], \"highlights\": [\"ARR reached $4.2M with 84% year-over-year growth\", \"Net positive cash flow of +$60k per month\", \"Cash in bank grew to $3.8M\"], \"lowlights\": [\"Singapore datacenter expansion experienced 3-week server rack transit delays\"], \"founder_asks\": [{\"category\": \"TALENT\", \"description\": \"Recruit General Counsel with international cross-border fintech experience\", \"actionee\": \"Talent Network\"}], \"health_triage\": \"TIER_1_OUTPERFORMER\", \"lp_report_summary\": \"ZenithAPI is a top-performing B2B API company with $4.2M ARR growing 84% YoY and positive net cash flow, holding $3.8M in bank. Operational delays in Singapore datacenter infrastructure are the only noted friction point.\"}",
+      "ground_truth": "{\"company_name\": \"ZenithAPI\", \"period\": \"Q3 2026\", \"financial_metrics\": {\"arr\": {\"value\": 4200000, \"currency\": \"USD\", \"is_missing\": false}, \"mrr\": {\"value\": 350000, \"currency\": \"USD\", \"is_missing\": false}, \"gross_burn_monthly\": {\"value\": 290000, \"currency\": \"USD\", \"is_missing\": false}, \"net_burn_monthly\": {\"value\": -60000, \"currency\": \"USD\", \"is_missing\": false}, \"cash_in_bank\": {\"value\": 3800000, \"currency\": \"USD\", \"is_missing\": false}, \"runway_months\": {\"value\": 999.0, \"is_missing\": false}}, \"missing_data_flags\": [], \"audit_discrepancies\": [], \"highlights\": [\"ARR reached $4.2M (+84% YoY) with $350k MRR\", \"Profitable cash generation of +$60k/month net\", \"Robust balance sheet of $3.8M cash reserves (default alive)\"], \"lowlights\": [\"Singapore datacenter server rack delivery delayed by 3 weeks\"], \"founder_asks\": [{\"category\": \"TALENT\", \"description\": \"Recruit General Counsel with international cross-border fintech experience\", \"actionee\": \"Talent Network\"}], \"health_triage\": \"TIER_1_OUTPERFORMER\", \"lp_report_summary\": \"ZenithAPI demonstrated standout performance, scaling to $4.2M ARR (+84% YoY) on positive net cash flow (+$60k/mo) with $3.8M in cash, self-funding global expansion.\"}",
       "distil_judge": 1.0,
       "distil_rouge": 0.7663551402
     },
@@ -180,11 +189,14 @@
       "highlights_lowlights_ok": true,
       "health_triage_ok": true,
       "overall_score": 1.0,
-      "summary": "All metrics were accurately extracted or flagged as missing. Highlights, lowlights, and health triage appropriately reflect the founder update.",
+      "summary": "The extraction is accurate across all financial metrics and correctly flags missing cash balance and runway metrics. Qualitative sections are well captured and aligned with the founder update.",
       "status": "ok",
       "index": 3,
       "company": "CogniSys Robotics",
       "update_excerpt": "CogniSys Monthly Update - October 2026\nUpdate: We deployed our picking robot cell at a third DHL warehouse in Leipzig. ARR is \u20ac640,000 with monthly net burn around \u20ac60,000. Team headcount is 15 FTEs.\n\nLowlights: A DHL so",
+      "update": "CogniSys Monthly Update - October 2026\nUpdate: We deployed our picking robot cell at a third DHL warehouse in Leipzig. ARR is \u20ac640,000 with monthly net burn around \u20ac60,000. Team headcount is 15 FTEs.\n\nLowlights: A DHL software update caused our vision system to fault for 6 hours last Monday. Customer churn occurred with a smaller retailer in Munich (\u20ac40k ARR loss).\nAsks: Need introductions to automated warehouse leads at Otto Group or Zalando.",
+      "prediction": "{\"company_name\": \"CogniSys Robotics\", \"period\": \"October 2026\", \"financial_metrics\": {\"arr\": {\"value\": 640000, \"currency\": \"EUR\", \"is_missing\": false}, \"mrr\": {\"value\": 53333, \"currency\": \"EUR\", \"is_missing\": false}, \"gross_burn_monthly\": {\"value\": null, \"currency\": null, \"is_missing\": true}, \"net_burn_monthly\": {\"value\": 60000, \"currency\": \"EUR\", \"is_missing\": false}, \"cash_in_bank\": {\"value\": null, \"currency\": null, \"is_missing\": true}, \"runway_months\": {\"value\": null, \"is_missing\": true}}, \"missing_data_flags\": [{\"metric\": \"cash_in_bank\", \"severity\": \"HIGH\", \"action_required\": \"Cash balance not disclosed\"}, {\"metric\": \"runway_months\", \"severity\": \"HIGH\", \"action_required\": \"Runway not computable without cash balance\"}, {\"metric\": \"gross_burn_monthly\", \"severity\": \"LOW\", \"action_required\": \"Only net burn disclosed\"}], \"audit_discrepancies\": [], \"highlights\": [\"Deployed picking robot cell at third DHL warehouse in Leipzig\", \"15 FTE team scaling efficiently with \u20ac640k ARR\"], \"lowlights\": [\"Vision system fault caused 6-hour downtime during DHL deployment\", \"Customer churn with Munich retailer resulting in \u20ac40k ARR loss\"], \"founder_asks\": [{\"category\": \"INTRODUCTIONS\", \"description\": \"Introductions to automated warehouse leads at Otto Group or Zalando\", \"actionee\": \"Industrial IoT Partner\"}], \"health_triage\": \"NEEDS_MONITORING\", \"lp_report_summary\": \"CogniSys Robotics deployed to its third DHL warehouse but disclosed no cash balance or runway, making solvency assessment impossible. A system fault and a \u20ac40k ARR churn event warrant close monitoring despite efficient team scaling.\"}",
+      "ground_truth": "{\"company_name\": \"CogniSys Robotics\", \"period\": \"October 2026\", \"financial_metrics\": {\"arr\": {\"value\": 640000, \"currency\": \"EUR\", \"is_missing\": false}, \"mrr\": {\"value\": 53333, \"currency\": \"EUR\", \"is_missing\": false}, \"gross_burn_monthly\": {\"value\": null, \"currency\": null, \"is_missing\": true}, \"net_burn_monthly\": {\"value\": 60000, \"currency\": \"EUR\", \"is_missing\": false}, \"cash_in_bank\": {\"value\": null, \"currency\": null, \"is_missing\": true}, \"runway_months\": {\"value\": null, \"is_missing\": true}}, \"missing_data_flags\": [{\"metric\": \"cash_in_bank\", \"severity\": \"CRITICAL\", \"action_required\": \"Founder omitted cash balance from update\"}, {\"metric\": \"runway_months\", \"severity\": \"HIGH\", \"action_required\": \"Runway cannot be determined without cash in bank\"}], \"audit_discrepancies\": [], \"highlights\": [\"Deployed third picking robot cell at DHL Leipzig facility\", \"ARR reached \u20ac640,000\"], \"lowlights\": [\"Software fault caused 6-hour vision system outage at DHL\", \"Lost \u20ac40k ARR account from Munich retail customer churn\", \"Cash balance and runway omitted from report\"], \"founder_asks\": [{\"category\": \"INTRODUCTIONS\", \"description\": \"Introductions to automated warehouse leaders at Otto Group or Zalando\", \"actionee\": \"Enterprise Retail GTM Lead\"}], \"health_triage\": \"NEEDS_MONITORING\", \"lp_report_summary\": \"CogniSys Robotics deployed at a third DHL warehouse reaching \u20ac640k ARR despite \u20ac40k customer churn and \u20ac60k/mo net burn; cash balance verification requested to assess runway.\"}",
       "distil_judge": 1.0,
       "distil_rouge": 0.6767676768
     },
@@ -192,28 +204,28 @@
       "field_verdicts": [
         {
           "field": "arr",
-          "verdict": "correct",
-          "note": "Extracted correct annualized value from $15k MRR, but mislabelled currency as EUR instead of USD."
+          "verdict": "wrong_value",
+          "note": "Extracted currency as EUR instead of USD."
         },
         {
           "field": "mrr",
-          "verdict": "correct",
-          "note": "Extracted correct value of 15,000, but mislabelled currency as EUR instead of USD."
+          "verdict": "wrong_value",
+          "note": "Extracted currency as EUR instead of USD."
         },
         {
           "field": "gross_burn_monthly",
-          "verdict": "correct",
-          "note": "Extracted correct value of 70,000, but mislabelled currency as EUR instead of USD."
+          "verdict": "wrong_value",
+          "note": "Extracted currency as EUR instead of USD."
         },
         {
           "field": "net_burn_monthly",
-          "verdict": "correct",
-          "note": "Extracted correct value of 55,000, but mislabelled currency as EUR instead of USD."
+          "verdict": "wrong_value",
+          "note": "Extracted currency as EUR instead of USD."
         },
         {
           "field": "cash_in_bank",
-          "verdict": "correct",
-          "note": "Extracted correct value of 85,000, but mislabelled currency as EUR instead of USD."
+          "verdict": "wrong_value",
+          "note": "Extracted currency as EUR instead of USD."
         },
         {
           "field": "runway_months",
@@ -221,22 +233,23 @@
           "note": ""
         }
       ],
-      "hallucinations": [
-        "Misattributed primary financial metric currencies as EUR instead of USD."
-      ],
+      "hallucinations": [],
       "missing_data_handled": true,
       "highlights_lowlights_ok": true,
       "health_triage_ok": true,
-      "overall_score": 0.85,
-      "summary": "The model accurately extracted all numerical figures, highlights, lowlights, and correctly triaged the critical situation. However, it incorrectly set the currency unit to EUR instead of USD for all primary financial metrics.",
+      "overall_score": 0.65,
+      "summary": "The model correctly extracted all numerical values, health triage, and qualitative context. However, it incorrectly assigned EUR as the currency for metrics explicitly reported in USD.",
       "status": "ok",
       "index": 4,
       "company": "KryptoVault",
       "update_excerpt": "KryptoVault Emergency Update - November 2026\nConfidential to General Partners:\nWe have $85,000 in cash remaining. Gross burn was $70,000 and revenue was $15,000, making net burn $55,000/month. Our runway is approximately",
+      "update": "KryptoVault Emergency Update - November 2026\nConfidential to General Partners:\nWe have $85,000 in cash remaining. Gross burn was $70,000 and revenue was $15,000, making net burn $55,000/month. Our runway is approximately 1.5 months (cash cliff in December). We need an immediate $100k bridge commitment by Tuesday or we will have to commence insolvency filings under German law.\n\nLowlights: European MiCA regulatory audit costs exceeded budget by \u20ac50,000.\nAsks: Immediate emergency \u20ac100k bridge note from existing syndicate to bridge to acquisition talks.",
+      "prediction": "{\"company_name\": \"KryptoVault\", \"period\": \"November 2026\", \"financial_metrics\": {\"arr\": {\"value\": 180000, \"currency\": \"EUR\", \"is_missing\": false}, \"mrr\": {\"value\": 15000, \"currency\": \"EUR\", \"is_missing\": false}, \"gross_burn_monthly\": {\"value\": 70000, \"currency\": \"EUR\", \"is_missing\": false}, \"net_burn_monthly\": {\"value\": 55000, \"currency\": \"EUR\", \"is_missing\": false}, \"cash_in_bank\": {\"value\": 85000, \"currency\": \"EUR\", \"is_missing\": false}, \"runway_months\": {\"value\": 1.5, \"is_missing\": false}}, \"missing_data_flags\": [], \"audit_discrepancies\": [], \"highlights\": [\"Founder proactively disclosed true runway position (1.5 months) ahead of insolvency risk\", \"Acquisition talks reportedly underway as bridge solution\"], \"lowlights\": [\"Critical capital cliff: Only 1.5 months runway (\u20ac85k cash vs \u20ac55k/month net burn)\", \"European MiCA regulatory audit costs exceeded budget by \u20ac50,000\", \"Insolvency filings under German law threatened if bridge not secured\"], \"founder_asks\": [{\"category\": \"CAPITAL\", \"description\": \"Immediate emergency \u20ac100k bridge note from existing syndicate by Tuesday\", \"actionee\": \"Managing Partner / Investment Committee\"}], \"health_triage\": \"CRITICAL_CAPITAL_CLIFF\", \"lp_report_summary\": \"KryptoVault faces an immediate capital cliff with 1.5 months runway (\u20ac85k cash, \u20ac55k/mo burn) after MiCA audit costs ran \u20ac50k over budget; founder is requesting an emergency \u20ac100k bridge note by Tuesday to bridge to acquisition talks.\"}",
+      "ground_truth": "{\"company_name\": \"KryptoVault Custody\", \"period\": \"November 2026\", \"financial_metrics\": {\"arr\": {\"value\": 180000, \"currency\": \"USD\", \"is_missing\": false}, \"mrr\": {\"value\": 15000, \"currency\": \"USD\", \"is_missing\": false}, \"gross_burn_monthly\": {\"value\": 70000, \"currency\": \"USD\", \"is_missing\": false}, \"net_burn_monthly\": {\"value\": 55000, \"currency\": \"USD\", \"is_missing\": false}, \"cash_in_bank\": {\"value\": 85000, \"currency\": \"USD\", \"is_missing\": false}, \"runway_months\": {\"value\": 1.5, \"is_missing\": false}}, \"missing_data_flags\": [], \"audit_discrepancies\": [{\"issue\": \"IMMINENT_STATUTORY_INSOLVENCY\", \"reported_runway\": \"1.5 months\", \"calculated_hard_runway\": \"1.5 months ($85k cash / $55k burn)\", \"variance_months\": 0.0, \"severity\": \"CRITICAL_CAPITAL_CLIFF\"}], \"highlights\": [\"Full fiduciary disclosure of acute cash position and M&A talks\"], \"lowlights\": [\"Acute statutory insolvency risk with only 1.5 months of cash ($85k remaining)\", \"MiCA regulatory audit expenditures overran budget by \u20ac50,000\"], \"founder_asks\": [{\"category\": \"CAPITAL\", \"description\": \"Immediate emergency \u20ac100k bridge note to support ongoing acquisition discussions\", \"actionee\": \"Managing Partners / IC\"}], \"health_triage\": \"CRITICAL_CAPITAL_CLIFF\", \"lp_report_summary\": \"KryptoVault Custody is facing an acute capital cliff with 1.5 months of cash ($85k balance; $55k/mo burn) following MiCA regulatory expenses; emergency $100k bridge under review to bridge to acquisition.\"}",
       "distil_judge": 1.0,
       "distil_rouge": 0.6473684211
     }
   ],
-  "mean_gemini_score": 0.93,
+  "mean_gemini_score": 0.9,
   "mean_distil_judge": 0.8
 }

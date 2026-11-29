@@ -58,11 +58,13 @@ months and flags the mismatch.
 - Notified us of a vulnerability in our document operations (using `document.write`-style methods can lead to XSS attacks) — fixed and confirmed solved on rescan.
 - A leaked API key was identified during dev setup; we revoked the key and moved credentials to environment variables.
 
-![Aikido dashboard showing the XSS finding marked Solved](docs/images/aikido-xss-solved.png)
+![Aikido dashboard showing the XSS and leaked-key findings both marked Solved](docs/images/aikido-xss-solved.png)
 
 ### Model audit (Gemini)
 
-Gemini reviews the fine-tuned model's output case by case against the source update. On VoltaGrid, it caught the model missing €10,000 of monthly revenue because the founder never called it "MRR" — and wrote a targeted training example for the next fine-tuning run.
+Gemini reviews the fine-tuned model's output case by case against the source update. The dashboard shows input, output and Gemini's verdict side by side for each case. On VoltaGrid, it caught the model missing €10,000 of monthly revenue because the founder never called it "MRR" — and wrote a targeted training example for the next fine-tuning run.
+
+![Per-case Gemini judge: founder update and model extraction side by side, with Gemini's verdict underneath](docs/images/gemini-percase-judge.png)
 
 ## Model: base vs. fine-tuned
 
