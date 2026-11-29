@@ -51,7 +51,18 @@ months and flags the mismatch.
 | **Distil Labs** | Fine-tuning small models to extract the report fields |
 | **ClickHouse** | Stores company figures and powers the graph comparing total ARR with the previous quarter. Runs locally or in ClickHouse Cloud |
 | **Aikido** | Security scanning of this repository, followed by fixes |
-| **Google Gemini** | Used in a separate model evaluation script (`gemini_evaluator.py`), not in the main app |
+| **Google Gemini** | Audits the fine-tuned model's extractions case by case in the dashboard and writes new training examples for weak points it finds |
+
+### Security scan (Aikido)
+
+- Notified us of a vulnerability in our document operations (using `document.write`-style methods can lead to XSS attacks) — fixed and confirmed solved on rescan.
+- A leaked API key was identified during dev setup; we revoked the key and moved credentials to environment variables.
+
+![Aikido dashboard showing the XSS finding marked Solved](docs/images/aikido-xss-solved.png)
+
+### Model audit (Gemini)
+
+Gemini reviews the fine-tuned model's output case by case against the source update. On VoltaGrid, it caught the model missing €10,000 of monthly revenue because the founder never called it "MRR" — and wrote a targeted training example for the next fine-tuning run.
 
 ## Model: base vs. fine-tuned
 
