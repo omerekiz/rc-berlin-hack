@@ -1,6 +1,8 @@
 import argparse
 import json
 import logging
+import os
+import sys
 
 from openai import OpenAI
 
@@ -49,21 +51,49 @@ def to_openai_arguments(tool_call, i):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    # --conversation takes a JSON conversation (list of role/content messages, the system
-    # message first); defaults to the bundled example conversation when omitted.
-    parser.add_argument("--conversation", type=str, default=None, required=False)
-    parser.add_argument("--api-key", type=str, default="EMPTY", required=False)
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    # --conversation-file reads a JSON conversation (list of role/content messages, the system
+    # message first) from a file, or from standard input when "-" is given; defaults to the
+    # bundled example conversation when omitted. Conversation content and credentials are
+    # deliberately not accepted as command-line values, because process arguments are
+    # visible to other local users, process monitors, CI logs and shell history.
+    parser.add_argument("--conversation-file", type=str, default=None, required=False)
+    parser.add_argument("--api-key-file", type=str, default=None, required=False,
+                        help="File containing the API key. Alternatively set the DISTILLABS_API_KEY "
+                             "or OPENAI_API_KEY environment variable.")
     parser.add_argument("--model", type=str, default="model", required=False)
     parser.add_argument("--base-url", type=str, default="http://127.0.0.1:8000/v1", required=False)
+    # Legacy options are retained only to fail with a clear message instead of accepting secrets in argv.
+    parser.add_argument("--api-key", dest="legacy_api_key", default=None, help=argparse.SUPPRESS)
+    parser.add_argument("--conversation", dest="legacy_conversation", default=None, help=argparse.SUPPRESS)
     args = parser.parse_args()
 
-    conversation = json.loads(args.conversation) if args.conversation else DEFAULT_CONVERSATION
+    if args.legacy_api_key is not None:
+        parser.error("--api-key is no longer supported because command-line values are exposed to other "
+                     "processes; use --api-key-file or the DISTILLABS_API_KEY / OPENAI_API_KEY environment variable")
+    if args.legacy_conversation is not None:
+        parser.error("--conversation is no longer supported because command-line values are exposed to other "
+                     "processes; use --conversation-file <path> (or '-' to read from standard input)")
+
+    api_key = "EMPTY"
+    if args.api_key_file:
+        with open(args.api_key_file, "r", encoding="utf-8") as f:
+            api_key = f.read().strip() or api_key
+    else:
+        api_key = os.environ.get("DISTILLABS_API_KEY") or os.environ.get("OPENAI_API_KEY") or api_key
+
+    if args.conversation_file == "-":
+        conversation = json.load(sys.stdin)
+    elif args.conversation_file:
+        with open(args.conversation_file, "r", encoding="utf-8") as f:
+            conversation = json.load(f)
+    else:
+        conversation = DEFAULT_CONVERSATION
     for msg in conversation:
         if "tool_calls" in msg:
             msg["tool_calls"] = [to_openai_arguments(t, i) for i, t in enumerate(msg["tool_calls"])]
 
-    client = DistilLabsLLM(model_name=args.model, base_url=args.base_url, api_key=args.api_key)
+    client = DistilLabsLLM(model_name=args.model, base_url=args.base_url, api_key=api_key)
 
     answer = client.invoke(conversation)
     print(answer.model_dump_json(exclude_none=True))
