@@ -147,8 +147,8 @@ def call_model(text):
         return random.choice(rows)[1]["content"]
 
     global _client
-    key = os.environ.get("DISTIL_API_KEY") or "YAusK5Wkjzspf3Dyi_-8VvRzD9bpzRnSLxFal5gI3Nc="
-    model = os.environ.get("DISTIL_ENDPOINT") or "final-fundaudit-eval-hhreeZ"
+    key = os.environ.get("DISTIL_API_KEY")
+    model = os.environ.get("DISTIL_ENDPOINT")
     if not key or not model:
         raise RuntimeError("DISTIL_API_KEY and DISTIL_ENDPOINT must be set (or run with MOCK=1)")
     if _client is None:
@@ -169,6 +169,7 @@ def call_model(text):
         _CACHE[clean] = result
         return result
     except Exception as e:
+        print(f"API CALL FAILED: {e}")
         rows = load_test_rows()
         if rows:
             return rows[0][1]["content"]
@@ -301,6 +302,6 @@ def report():
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", "5050"))
+    port = int(os.environ.get("PORT", "5000"))
     print(f"PORTIQ on http://127.0.0.1:{port}  {'[MOCK MODE]' if MOCK else 'model server: ' + BASE_URL}")
     app.run(host="127.0.0.1", port=port, debug=False)
