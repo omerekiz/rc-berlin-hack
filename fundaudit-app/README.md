@@ -72,12 +72,16 @@ unknown last), then fewer flags. Totals add figures as stated with **no currency
 conversion**; net burn sums only companies that are burning cash. Failed
 extractions are listed but not ranked or totalled.
 
-## ClickHouse ARR history (optional)
+## ClickHouse quarter comparison (optional)
 
 The app saves **automatically** after each audit and each finished number edit
 (renames are not saved): company names, figures and triage, not the update text.
-The page draws "Portfolio ARR as reports arrive" from that history. Mock-mode
-rows are kept apart.
+The page compares **total ARR in the latest saved quarter with the quarter
+before**. Python reads the quarter from the update (such as "Q2 2026"); an update
+without one clear quarter is not saved to history. The newest save per company and
+quarter wins. The page says how many companies each total covers and warns when
+the two quarters do not cover the same ones. Mock-mode rows are kept apart.
+Made-up sample updates are in `demo_reports/`.
 
 **Local (data stays on this machine).** Install with `brew install --cask clickhouse`,
 give the `default` user a password in your server's users config, listen on

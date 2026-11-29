@@ -157,6 +157,23 @@ def parse_model_output(raw):
     return None, "invalid model output"
 
 
+# "Q2 2026", "Q2/2026", "Q2-2026", "Q3 / November 2026"
+_QUARTER = re.compile(r"\bQ([1-4])(?:\s*/\s*[A-Za-z]+)?[\s/\-]*(20\d\d)\b", re.IGNORECASE)
+
+
+def report_quarter(text):
+    """Which quarter an update covers, as "2026-Q3", or "" if unclear.
+
+    A single quarter in the first line wins; otherwise the whole text must name
+    exactly one quarter."""
+    lines = (text or "").strip().splitlines()
+    for part in (lines[0] if lines else "", text or ""):
+        found = {f"{year}-Q{q}" for q, year in _QUARTER.findall(part)}
+        if len(found) == 1:
+            return found.pop()
+    return ""
+
+
 # ---------------------------------------------------------------- analysis
 
 def _flag(code, severity, message, field=None):

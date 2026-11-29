@@ -190,6 +190,7 @@ def extract_batch():
                 "raw": raw,
                 "original": copy.deepcopy(record),
                 "record": copy.deepcopy(record),
+                "quarter": logic.report_quarter(t),
             }
         except Exception as e:
             return {"ok": False, "n": i + 1, "text": t, "title": model_error(e)}
@@ -215,6 +216,7 @@ def aggregate():
 
 @app.get("/history/arr")
 def history_arr():
+    """Previous quarter versus the latest saved quarter."""
     try:
         return jsonify(history.arr_history("mock" if MOCK else "app"))
     except Exception as e:
@@ -227,10 +229,10 @@ def history_add():
     if not isinstance(records, list) or not records:
         return jsonify({"error": "Extract at least one company first."}), 400
     try:
-        saved, skipped = history.save(records, "mock" if MOCK else "app")
+        saved, skipped, no_quarter = history.save(records, "mock" if MOCK else "app")
     except Exception as e:  # the rest of the app keeps working without ClickHouse
         return jsonify({"error": "Could not add to ClickHouse. " + history.safe_error(e)}), 502
-    return jsonify({"saved": saved, "skipped": skipped})
+    return jsonify({"saved": saved, "skipped": skipped, "no_quarter": no_quarter})
 
 
 @app.post("/email")

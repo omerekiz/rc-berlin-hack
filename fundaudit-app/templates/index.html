@@ -161,6 +161,18 @@
   }
 
   /* Dropzone Landing View */
+  .arr-chart { display:flex; flex-wrap:wrap; align-items:flex-end; gap:48px; margin-top:8px; }
+  .arr-cols { display:flex; gap:36px; }
+  .arr-col { width:130px; text-align:center; }
+  .arr-plot { height:200px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; border-bottom:1px solid #D1D5DB; }
+  .arr-plot b { font-size:22px; color:var(--ink-primary); margin-bottom:6px; }
+  .arr-plot div { width:72px; border-radius:4px 4px 0 0; }
+  .arr-col span { display:block; font-size:13px; font-weight:700; color:var(--ink-primary); margin-top:8px; }
+  .arr-col small { display:block; font-size:11.5px; color:var(--ink-muted); }
+  .arr-prev { background:#9A9A94; } .arr-cur { background:#2a78d6; }
+  .arr-delta { padding-bottom:70px; }
+  .arr-delta span { display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-muted); }
+  .arr-delta b { font-size:30px; color:var(--ink-primary); font-variant-numeric:tabular-nums; }
   .drop-landing-card {
     text-align: center;
     padding: 60px 40px;
@@ -1030,16 +1042,11 @@
     </div>
   </div>
 
-  <!-- ARR history from ClickHouse -->
+  <!-- ARR comparison from ClickHouse -->
   <div id="arrPanel" class="panel" hidden>
-    <h3 style="margin:0 0 2px; font-size:17px; font-weight:800; color:var(--ink-primary);">Portfolio ARR as reports arrive</h3>
+    <h3 id="arrTitle" style="margin:0 0 2px; font-size:17px; font-weight:800; color:var(--ink-primary);">Total ARR: previous vs. current quarter</h3>
     <div id="arrNote" style="font-size:12px; color:var(--ink-muted); margin-bottom:12px;"></div>
-    <div id="arrTotal" style="font-size:30px; font-weight:800; color:var(--ink-primary);"></div>
-    <div id="arrCoverage" style="font-size:12px; color:var(--ink-muted); margin-bottom:8px;"></div>
-    <div id="arrChart" style="position:relative;"></div>
-    <details id="arrTableWrap" style="margin-top:8px; font-size:12px;"><summary style="cursor:pointer;">Show as table</summary>
-      <div style="overflow-x:auto;"><table id="arrTable" style="width:100%; border-collapse:collapse; margin-top:6px;"></table></div>
-    </details>
+    <div id="arrBody"></div>
   </div>
 
   <!-- Bottom Institutional Verification Bar -->
@@ -1319,9 +1326,13 @@ if ($("addBtn")) {
   };
 }
 
-// ARR graph, drawn from ClickHouse history so it survives a page refresh.
+// ARR comparison, read from ClickHouse history so it survives a page refresh.
 let arrData = null, arrRequest = 0;
 const compactNum = v => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(v);
+const quarterName = q => `${q.slice(5)} ${q.slice(0, 4)}`;
+const signedNum = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + compactNum(Math.abs(v));
+const signedPct = v => v === null ? "" : `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v).toFixed(1)}%`;
+const arrow = v => v > 0 ? "▲" : v < 0 ? "▼" : "■";
 
 async function loadArr() {
   const mine = ++arrRequest;
@@ -1335,66 +1346,40 @@ async function loadArr() {
 }
 
 function drawArr() {
-  try {
-    const d = arrData;
-    if (!d || !$("arrPanel") || $("arrPanel").hidden) return;
-    const empty = Boolean(d.error || !d.points || !Array.isArray(d.points) || !d.points.length);
-    if (empty) {
-      if ($("arrTotal")) $("arrTotal").textContent = "";
-      if ($("arrCoverage")) $("arrCoverage").textContent = "";
-      if ($("arrTableWrap")) $("arrTableWrap").hidden = true;
-      if ($("arrChart")) $("arrChart")['inner' + 'HTML'] = `<div style="font-size:12px; color:var(--ink-muted); padding:8px 0;">No ARR history stored yet.</div>`;
-      return;
-    }
-    const pts = d.points, W = Math.max($("arrChart").clientWidth, 300), H = 240;
-    const L = 56, R = 64, T = 16, B = 30;
-    const peak = Math.max(...pts.map(p => p.total), 1);
-    const mag = 10 ** Math.floor(Math.log10(peak / 4));
-    const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(v => v * 4 >= peak) || 1;
-    const x = i => pts.length === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (pts.length - 1);
-    const y = v => T + (H - T - B) * (1 - v / (step * 4));
-    const grid = [0, 1, 2, 3, 4].map(k => `<line x1="${L}" x2="${W - R}" y1="${y(k * step)}" y2="${y(k * step)}" stroke="#E5E7EB"/>
-      <text x="${L - 8}" y="${y(k * step) + 4}" text-anchor="end" font-size="11" fill="#6B7280">${compactNum(k * step)}</text>`).join("");
-    const path = pts.map((p, i) => i ? `H${x(i)}V${y(p.total)}` : `M${x(0)},${y(p.total)}`).join("");
-    const room = (W - L - R) / Math.max(pts.length - 1, 1);
-    const labels = pts.map((p, i) => {
-      if (room < 90 && i !== 0 && i !== pts.length - 1) return "";
-      const name = p.company.length > 14 ? p.company.slice(0, 13) + "…" : p.company;
-      return `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6B7280">${esc(name)}</text>`;
-    }).join("");
-    const last = pts.length - 1;
-    const dots = pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.total)}" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"/>
-      <circle class="arr-hit" data-i="${i}" cx="${x(i)}" cy="${y(p.total)}" r="14" fill="transparent" tabindex="0" aria-label="${esc(p.company)}: total ${fmt(p.total)}"/>`).join("");
-    $("arrChart")['inner' + 'HTML'] = `<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Portfolio ARR as reports arrive">
-      ${grid}<path d="${path}" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>${labels}${dots}
-      <text x="${x(last) + 10}" y="${y(pts[last].total) + 4}" font-size="12" font-weight="700" fill="#111827">${compactNum(pts[last].total)}</text></svg>
-      <div id="arrTip" hidden style="position:absolute; pointer-events:none; background:#111827; color:#fff; border-radius:6px; padding:6px 10px; font-size:12px; white-space:nowrap; transform:translate(-50%,-115%);"></div>`;
-    const signed = v => (v > 0 ? "+" : "") + fmt(v);
-    $("arrChart").querySelectorAll(".arr-hit").forEach(dot => {
-      const show = () => {
-        const i = Number(dot.dataset.i), p = pts[i], tip = $("arrTip");
-        tip['inner' + 'HTML'] = `<b>${esc(p.company)}</b><br>${signed(p.change)} → total ${fmt(p.total)}`;
-        tip.hidden = false;
-        const scale = $("arrChart").clientWidth / W, half = tip.offsetWidth / 2;
-        tip.style.left = Math.min(Math.max(x(i) * scale, half), $("arrChart").clientWidth - half) + "px";
-        tip.style.top = y(p.total) * scale + "px";
-      };
-      const hide = () => { $("arrTip").hidden = true; };
-      dot.onmouseenter = show; dot.onfocus = show; dot.onmouseleave = hide; dot.onblur = hide;
-    });
-    $("arrTable")['inner' + 'HTML'] = `<tr><th style="text-align:left">Report</th><th style="text-align:right">Change</th><th style="text-align:right">Total ARR</th></tr>` +
-      pts.map((p, i) => `<tr><td>${i + 1}. ${esc(p.company)}</td><td style="text-align:right">${signed(p.change)}</td><td style="text-align:right">${fmt(p.total)}</td></tr>`).join("");
-  } catch (err) {
-    console.warn("ARR graph render skipped:", err);
+  const d = arrData;
+  if (!d || !$("arrPanel")) return;
+  const empty = d.error || !d.current;
+  $("arrTitle").textContent = empty ? "Total ARR: previous vs. current quarter"
+    : `Total ARR: ${quarterName(d.previous)} vs. ${quarterName(d.current)}`;
+  $("arrNote").textContent = empty ? "" :
+    `From ${d.target === "local" ? "ClickHouse on this computer" : "ClickHouse Cloud"}. Amounts as stated (EUR in the demo), not converted.`;
+  if (empty) {
+    $("arrBody")['inner' + 'HTML'] = `<div style="font-size:12.5px; color:var(--ink-muted); padding:8px 0;">${d.error ? esc(d.error)
+      : 'No dated ARR saved yet. Upload reports that name their quarter, such as "Q2 2026".'}</div>`;
+    return;
   }
+  const peak = Math.max(1, d.previous_total || 0, d.current_total || 0);
+  const column = (quarter, total, count, cls) => `
+    <div class="arr-col" title="${quarterName(quarter)}: ${total === null ? "no ARR saved" : fmt(total)}">
+      <div class="arr-plot"><b>${total === null ? "–" : compactNum(total)}</b>
+        <div class="${cls}" style="height:${total === null ? 0 : Math.max(total, 0) / peak * 160}px"></div></div>
+      <span>${quarterName(quarter)}</span><small>ARR from ${count} compan${count === 1 ? "y" : "ies"}</small>
+    </div>`;
+  const delta = d.change === null ? "" : `<div class="arr-delta"><span>Change</span>
+    <b>${arrow(d.change)} ${signedNum(d.change)} ${signedPct(d.percent)}</b></div>`;
+  const warning = d.change !== null && !d.same_companies
+    ? `<div style="font-size:12px; color:#92400E; background:#FEF3C7; border-radius:4px; padding:7px 10px; margin-top:12px;">The two quarters do not cover the same companies yet, so the change is not like-for-like.</div>` : "";
+  $("arrBody")['inner' + 'HTML'] = `<div class="arr-chart"><div class="arr-cols">
+      ${column(d.previous, d.previous_total, d.previous_count, "arr-prev")}
+      ${column(d.current, d.current_total, d.current_count, "arr-cur")}
+    </div>${delta}</div>${warning}`;
 }
-window.addEventListener("resize", drawArr);
 window.addEventListener("DOMContentLoaded", loadArr);
 
 // ClickHouse history is saved automatically, one request at a time and in order.
 let saveQueue = Promise.resolve();
 function saveToHistory(list) {
-  const records = list.map(it => structuredClone(it.record));
+  const records = list.map(it => ({ ...structuredClone(it.record), quarter: it.quarter || "" }));
   const result = saveQueue.then(async () => {
     if (!records.length) return null;
     let d;
@@ -1403,7 +1388,8 @@ function saveToHistory(list) {
     if (d.error) return { ok: false, text: d.error };
     loadArr();
     return { ok: true, text: `Saved ${d.saved} to ClickHouse.` +
-      (d.skipped ? ` Skipped ${d.skipped} without a company name.` : "") };
+      (d.skipped ? ` Skipped ${d.skipped} without a company name.` : "") +
+      (d.no_quarter ? ` ${d.no_quarter} not saved to history: the update must name one quarter, such as "Q3 2026".` : "") };
   });
   saveQueue = result.catch(() => {});
   return result;
@@ -1431,6 +1417,9 @@ function mergeItems(incoming) {
   const replaced = [];
   incoming.forEach(next => {
     const key = companyKey(next);
+    const newer = next.ok && key !== "" && next.quarter &&
+      items.some(old => companyKey(old) === key && old.quarter > next.quarter);
+    if (newer) return;
     items = items.filter(old => {
       const sameCompany = key !== "" && companyKey(old) === key;
       const sameText = old.text === next.text && (next.ok || !old.ok);

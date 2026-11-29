@@ -13,7 +13,7 @@ runway matches the figures.
 
 ```
 Founder update → small language model → Python checks → portfolio dashboard
-                 (extracts)              (does the math)  + PDF report + ARR history
+                 (extracts)              (does the math)  + PDF report + quarter comparison
 ```
 
 1. **Upload** founder updates as text files, one company per file.
@@ -49,7 +49,7 @@ months and flags the mismatch.
 | Partner | How we use it |
 |---|---|
 | **Distil Labs** | Fine-tuning small models to extract the report fields |
-| **ClickHouse** | Stores company figures and powers the "Portfolio ARR as reports arrive" graph. Runs locally or in ClickHouse Cloud |
+| **ClickHouse** | Stores company figures and powers the graph comparing total ARR with the previous quarter. Runs locally or in ClickHouse Cloud |
 | **Aikido** | Security scanning of this repository, followed by fixes |
 | **Google Gemini** | Used in a separate model evaluation script (`gemini_evaluator.py`), not in the main app |
 
@@ -61,13 +61,13 @@ better.
 
 | Distil metric | Base model | Fine-tuned model |
 |---|---|---|
-| ROUGE (text overlap with expected answer) | 0.57 | **0.64** |
+| ROUGE (text overlap with expected answer) | 0.45 | **0.71** |
 | Exact match (binary) | 0.00 | 0.00 |
-| LLM judge | 0.00 | **0.34** |
-| LLM judge, reference-free | 0.00 | **0.39** |
+| LLM judge | 0.00 | **0.83** |
+| LLM judge, reference-free | 0.00 | **0.83** |
 
-Fine-tuning improved ROUGE and both judge scores. There is still clear room to
-improve, so a person should check the figures.
+Fine-tuning improved ROUGE and both judge scores. The exact-match score stayed at
+zero, and the model still makes mistakes, so a person should check the figures.
 
 Model settings and licenses are in [`Models/`](Models). An earlier, smaller
 LFM2.5-350M version is there too. Adapter weight files are not included in that

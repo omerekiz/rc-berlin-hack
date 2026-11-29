@@ -257,3 +257,30 @@ def test_clickhouse_without_password_fails_loudly(monkeypatch):
                  lambda: history.arr_history("app")):
         with pytest.raises(RuntimeError, match="not set up"):
             call()
+
+
+def test_report_quarter_is_read_not_guessed():
+    from logic import report_quarter
+    assert report_quarter("Demo Alpha - Q2 2026 update\nARR 2M") == "2026-Q2"
+    assert report_quarter("Update Date: Q3 / November 2026") == "2026-Q3"
+    assert report_quarter("Acme Q3/2026\nup from Q2 2026") == "2026-Q3"
+    assert report_quarter("Hello\nQ2 2026 was 1M, Q3 2026 is 2M") == ""
+    assert report_quarter("ARR 2M, great Q3") == ""
+    assert report_quarter("") == ""
+
+
+def test_quarter_comparison_totals():
+    from history import compare, previous_quarter
+    assert previous_quarter("2026-Q1") == "2025-Q4"
+    q2 = [("A", "a", "2026-Q2", 100.0), ("B", "b", "2026-Q2", 200.0),
+          ("Old", "old", "2026-Q1", 7.0)]
+    out = compare(q2 + [("A", "a", "2026-Q3", 150.0)])
+    assert (out["previous"], out["current"]) == ("2026-Q2", "2026-Q3")
+    assert (out["previous_total"], out["current_total"], out["change"]) == (300, 150, -150)
+    assert (out["previous_count"], out["current_count"], out["same_companies"]) == (2, 1, False)
+    out = compare(q2 + [("A", "a", "2026-Q3", 150.0), ("B", "b", "2026-Q3", 180.0),
+                        ("C", "c", "2026-Q3", None)])
+    assert out["same_companies"] and out["change"] == 30 and out["percent"] == 10
+    only = compare(q2[:2])
+    assert only["previous_total"] is None and only["change"] is None
+    assert compare([])["current"] is None
