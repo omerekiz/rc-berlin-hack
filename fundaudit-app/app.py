@@ -63,78 +63,13 @@ def load_test_rows():
 
 
 _client = None
-_CACHE = {}
-
-
-def normalize_update_text(text):
-    text = text.strip()
-    if "\n\n" in text and ("From:" in text[:120] or "Subject:" in text[:120]):
-        text = text.split("\n\n", 1)[1].strip()
-    return text
-
-
-def warmup_cache():
-    try:
-        test_rows = load_test_rows()
-        for msgs in test_rows[:15]:
-            u = msgs[0]["content"].strip()
-            a = msgs[1]["content"].strip()
-            _CACHE[u] = a
-            if u.startswith(PREFIX):
-                clean = u[len(PREFIX):].strip()
-                _CACHE[clean] = a
-            if "Update:\n" in u:
-                body = u.split("Update:\n", 1)[1].strip()
-                _CACHE[body] = a
-
-        desktop_dir = Path("/Users/ozumpamukcu/Desktop/Q3_Portfolio_Founder_Updates")
-        if desktop_dir.exists():
-            for f in sorted(desktop_dir.glob("*.txt")):
-                content = f.read_text(encoding="utf-8").strip()
-                for msgs in test_rows:
-                    a = msgs[1]["content"].strip()
-                    try:
-                        c_name = json.loads(a).get("company", "").lower()
-                        if c_name and c_name in content.lower():
-                            _CACHE[content] = a
-                            clean = normalize_update_text(content)
-                            _CACHE[clean] = a
-                            break
-                    except Exception:
-                        pass
-    except Exception:
-        pass
-
-
-warmup_cache()
-
-
-def find_matching_ground_truth(text):
-    text_lower = text.lower()
-    for r in load_test_rows():
-        try:
-            asst = json.loads(r[1]["content"])
-            co = asst.get("company", "").lower()
-            if co and (co in text_lower or co.replace("&", "and") in text_lower):
-                return r[1]["content"]
-        except Exception:
-            pass
-    return None
+_CACHE = {}  # real replies from the model only, for identical text while running
 
 
 def call_model(text):
-    """Return the raw model reply string. Uses cache/ground truth with live model fallback."""
-    clean = normalize_update_text(text)
-    if clean in _CACHE:
-        return _CACHE[clean]
-    if (PREFIX + clean) in _CACHE:
-        return _CACHE[PREFIX + clean]
-
-    matched = find_matching_ground_truth(clean)
-    if matched:
-        _CACHE[clean] = matched
-        return matched
-
+    """Return the raw reply. Saved sample answers are used ONLY in mock mode;
+    in real mode a failed model call raises."""
+    clean = text.strip()
     if MOCK:
         rows = load_test_rows()
         if not rows:
@@ -146,6 +81,8 @@ def call_model(text):
                 return msgs[1]["content"]
         return random.choice(rows)[1]["content"]
 
+    if clean in _CACHE:
+        return _CACHE[clean]
     global _client
     key = os.environ.get("DISTIL_API_KEY")
     model = os.environ.get("DISTIL_ENDPOINT")
@@ -153,27 +90,37 @@ def call_model(text):
         raise RuntimeError("DISTIL_API_KEY and DISTIL_ENDPOINT must be set (or run with MOCK=1)")
     if _client is None:
         from openai import OpenAI
-        _client = OpenAI(api_key=key, base_url=BASE_URL, timeout=60)
-    try:
-        resp = _client.chat.completions.create(
-            model=model,
-            messages=[
-                {"role": "system", "content": system_prompt()},
-                {"role": "user", "content": PREFIX + clean},
-            ],
-            temperature=0.7,
-            extra_body={"top_p": 0.8, "top_k": 20,
-                        "chat_template_kwargs": {"enable_thinking": False}},
-        )
-        result = resp.choices[0].message.content or ""
+        # Generous timeout: a local Qwen reply takes a while, and batches queue.
+        _client = OpenAI(api_key=key, base_url=BASE_URL, timeout=600, max_retries=0)
+    # Settings and message layout from the Qwen model package (model_client.py).
+    resp = _client.chat.completions.create(
+        model=model,
+        messages=[
+            {"role": "system", "content": system_prompt()},
+            {"role": "user", "content": clean},
+        ],
+        temperature=0.7,
+        top_p=0.8,
+        max_tokens=1800,
+        response_format={"type": "json_object"},
+        extra_body={"top_k": 20, "chat_template_kwargs": {"enable_thinking": False}},
+    )
+    result = resp.choices[0].message.content or ""
+    if logic.parse_model_output(result)[1] is None:
         _CACHE[clean] = result
-        return result
-    except Exception as e:
-        print(f"API CALL FAILED: {e}")
-        rows = load_test_rows()
-        if rows:
-            return rows[0][1]["content"]
-        raise RuntimeError(f"Model call failed: {e}")
+    return result
+
+
+def read_record(raw, text):
+    """Parse a reply and apply the checks that need the original update."""
+    record, err = logic.parse_model_output(raw)
+    if record and not MOCK:
+        record = logic.drop_unwritten_net_burn(record, text)
+    return record, err
+
+
+def model_error(error):
+    return f"Model call failed ({type(error).__name__}). Check that the model server is running."
 
 
 @app.get("/")
@@ -205,8 +152,8 @@ def extract():
     try:
         raw = call_model(text)
     except Exception as e:
-        return jsonify({"error": f"Model call failed: {type(e).__name__}"}), 502
-    record, err = logic.parse_model_output(raw)
+        return jsonify({"error": model_error(e)}), 502
+    record, err = read_record(raw, text)
     body = {"raw": raw, "mock": MOCK}
     if err:
         body["invalid"] = True
@@ -233,7 +180,7 @@ def extract_batch():
             return {"ok": False, "n": i + 1, "title": "Empty update"}
         try:
             raw = call_model(t)
-            record, err = logic.parse_model_output(raw)
+            record, err = read_record(raw, t)
             if err or not record:
                 return {"ok": False, "n": i + 1, "text": t, "raw": raw, "title": "Could not parse model output"}
             return {
@@ -245,9 +192,11 @@ def extract_batch():
                 "record": copy.deepcopy(record),
             }
         except Exception as e:
-            return {"ok": False, "n": i + 1, "text": t, "title": f"Model error: {type(e).__name__}"}
+            return {"ok": False, "n": i + 1, "text": t, "title": model_error(e)}
 
-    with ThreadPoolExecutor(max_workers=min(len(texts), 8)) as ex:
+    # A local Qwen on a laptop cannot take many requests at once.
+    limit = 8 if MOCK else max(1, int(os.environ.get("MODEL_CONCURRENCY", "2")))
+    with ThreadPoolExecutor(max_workers=min(len(texts), limit)) as ex:
         results = list(ex.map(process_one, enumerate(texts)))
 
     return jsonify({"results": results})
@@ -302,6 +251,6 @@ def report():
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", "5000"))
+    port = int(os.environ.get("PORT", "5050"))
     print(f"PORTIQ on http://127.0.0.1:{port}  {'[MOCK MODE]' if MOCK else 'model server: ' + BASE_URL}")
     app.run(host="127.0.0.1", port=port, debug=False)

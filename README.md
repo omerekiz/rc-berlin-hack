@@ -1,191 +1,102 @@
-# 📊 PORTIQ — Investor Reporting AI for VC
+# PORTIQ
 
-> **One-Liner: An on-device AI that turns messy portfolio company text updates into audit-ready quarterly investor reports—extracting critical financial metrics, highlights, lowlights, and urgent founder asks with automated missing-data flagging and an approval layer for finance managers.**  
-> *Built for Big Berlin Hack 2026 • Powered by a Distil Labs Fine-Tuned Small Language Model (SLM)*
+**Turns messy founder updates into a checked portfolio overview for VC finance teams.**
+Built at Big Berlin Hack 2026.
 
----
+## The problem
 
-## 🎯 Executive Summary & The Problem
+Every quarter, portfolio companies send updates in different formats. Someone has
+to copy the numbers by hand, spot what is missing, and check whether the stated
+runway matches the figures.
 
-Every quarter, venture capital funds face an operational nightmare:
-- **Dozens of Unstructured Updates:** 30–60 portfolio companies send updates in completely different formats—informal emails, bullet points, PDF text, Notion exports, or WhatsApp messages.
-- **Manual Synthesis Nightmare:** VC Associates and Finance Managers spend **80+ hours every quarter** manually copying numbers, normalizing metrics, summarizing highlights/lowlights, and identifying which founders need help.
-- **The Missing Data Gap:** Founders frequently omit critical bad news—hiding cash balance, glossing over net burn, or failing to report runway.
-- **Strict LP Privacy & Fiduciary Compliance:** Portfolio financials, cash balances, bridge loan requests, and insolvency risks are **strictly confidential insider information under LP NDAs and European regulatory standards (BaFin / SEC)**. Uploading unreleased startup financials to cloud LLMs (OpenAI/Anthropic) breaches investor fiduciary agreements.
-
-**PORTIQ** solves this completely on-device with a specialized, fine-tuned SLM that runs locally with **zero internet required**, 15ms inference, zero cloud cost, and complete data sovereignty.
-
----
-
-## 🏗️ End-to-End Product Architecture
+## How it works
 
 ```
- ┌────────────────────────────────────────────────────────────────────────┐
- │                    1. Portco Update Ingestion                          │
- │  (Raw email updates, founder memos, Notion dumps, unstructured text)  │
- └───────────────────────────────────┬────────────────────────────────────┘
-                                     │
-                                     ▼
- ┌────────────────────────────────────────────────────────────────────────┐
- │           2. On-Device Distil Labs SLM (~350M–1B Engine)               │
- │           Runs locally in 15–20ms • Zero cloud data leakage            │
- └───────────────────────────────────┬────────────────────────────────────┘
-                                     │
-                                     ▼
- ┌────────────────────────────────────────────────────────────────────────┐
- │               3. Structured Extraction & Audit Triage                  │
- │  • Financial Metrics: ARR, MRR, Net Burn, Cash Balance, Hard Runway   │
- │  • Missing Data Flags: [ALERT: Cash balance missing from update]       │
- │  • Highlights & Lowlights: Extracted without founder spin              │
- │  • Founder Asks: Who needs help with hiring, enterprise sales, bridge  │
- └───────────────────────────────────┬────────────────────────────────────┘
-                                     │
-                                     ▼
- ┌────────────────────────────────────────────────────────────────────────┐
- │         4. Finance Manager Review, Adjustment & Approval Layer         │
- │  • Interactive editable dashboard for Fund Controller / Associate     │
- │  • One-click metric adjustment & override with audit log               │
- │  • Approve / Flag for Follow-up buttons                                │
- └───────────────────────────────────┬────────────────────────────────────┘
-                                     │
-                                     ▼
- ┌────────────────────────────────────────────────────────────────────────┐
- │             5. Aggregated Quarterly LP Investor Report                 │
- │  • Standardized institutional tear-sheets ready to send to LPs         │
- │  • Portfolio Health Heatmap: Tier 1 Outperformers vs. Capital Cliffs   │
- └────────────────────────────────────────────────────────────────────────┘
+Founder update → small language model → Python checks → portfolio dashboard
+                 (extracts)              (does the math)  + PDF report + ARR history
 ```
 
----
+1. **Upload** founder updates as text files, one company per file.
+2. **Extract:** a fine-tuned Qwen3.5-4B model reads ARR, monthly revenue, burn, cash,
+   runway, highlights, lowlights and asks.
+3. **Check:** plain Python calculates burn and runway, flags problems and ranks
+   the companies using fixed rules.
+4. **Act:** review and edit the figures, draft an email to the founder, and
+   create a PDF report.
 
-## 🧠 Why Training (Fine-Tuning) the Model is Essential
+**Runs on a laptop:** in our demo setup, the Qwen model, the app and ClickHouse
+all run on one Mac, so reading and saving updates works with Wi-Fi off.
 
-A generic base model or simple keyword search fails catastrophically on this task:
+**Example:** a founder says they have 10 months of runway. They spend 80k a month,
+earn 15k, and have 260k in the bank. Python calculates `260k / (80k - 15k) = 4`
+months and flags the mismatch.
 
-### 1. Detecting What is MISSING (Negative Constraint Reasoning)
-* **The Failure of Base Models:** When a founder omits their cash balance or net burn, a base 350M model either hallucinates a random number from other context or ignores the omission.
-* **What Our Fine-Tuned Model Learns:** It is explicitly trained to check an institutional checklist. If a core metric (Cash, Burn, Revenue, or Runway) is absent or ambiguously stated, it deterministically flags `is_missing: true` and generates an automated follow-up prompt for the founder.
+## The rules
 
-### 2. Disentangling "Founder Spin" from Hard Financial Reality
-* **The Failure of Base Models:** Founders write: *"Massive growth! We have 10 months of runway if our pending R&D grant closes; spent $80k this month with $15k revenue, $260k in bank."* A base model accepts the 10-month claim.
-* **What Our Fine-Tuned Model Learns:** It calculates **Hard Runway**:  
-  $$\text{True Net Burn} = \$80,000 - \$15,000 = \$65,000/\text{mo}$$  
-  $$\text{Hard Cash Runway} = \frac{\$260,000}{\$65,000} = 4.0\text{ months (NOT 10 months!)}$$  
-  It flags `RUNWAY_DISCREPANCY` and alerts the General Partner.
+| Check | Rule |
+|---|---|
+| Net burn | Gross burn minus monthly revenue. If either is missing, the stated net burn is used |
+| Runway | Cash divided by net burn, when net burn is above zero |
+| Missing data | Cash (critical), ARR (medium), and runway (high) if it also cannot be calculated |
+| Burn mismatch | Stated and calculated differ by more than 10% or 2,000 |
+| Runway mismatch | Stated and calculated differ by more than 1.5 months |
+| **Critical** | Calculated runway under 6 months, or cash is missing |
+| **Needs monitoring** | Not critical, but has missing data or a mismatch |
+| **Healthy** | None of the above |
 
-### 3. Clean Semantic Separation of Highlights vs. Lowlights vs. Asks
-* Founders often bury bad news inside upbeat paragraphs (*"Team morale is high, although enterprise churn increased by 8% due to European sales cycle delays, and our VP Eng resigned"*).
-* Our model is trained to disentangle sentiment and isolate authentic operational **Highlights**, **Lowlights**, and **Actionable Asks**.
+## Partner technology
 
-### 4. 100% Strict JSON Format Adherence
-* Generic small models break JSON syntax 40–50% of the time. Our fine-tuned model outputs 100% valid, typed schemas that feed directly into the front-end dashboard.
+| Partner | How we use it |
+|---|---|
+| **Distil Labs** | Fine-tuning small models to extract the report fields |
+| **ClickHouse** | Stores company figures and powers the "Portfolio ARR as reports arrive" graph. Runs locally or in ClickHouse Cloud |
+| **Aikido** | Security scanning of this repository, followed by fixes |
+| **Google Gemini** | Used in a separate model evaluation script (`gemini_evaluator.py`), not in the main app |
 
----
+## Model: base vs. fine-tuned
 
-## 📋 Concrete Input & Output Specification
+The app uses **Qwen3.5-4B fine-tuned with Distil Labs**. These are the Distil Labs
+evaluation results (`distil slm metrics`). Scores run from 0 to 1; higher is
+better.
 
-### Input (Raw, Unstructured Founder Update):
-```text
-Portfolio Company: CyberMesh AI (Fund II)
-Update Date: Q3 / November 2026
+| Distil metric | Base model | Fine-tuned model |
+|---|---|---|
+| ROUGE (text overlap with expected answer) | 0.57 | **0.64** |
+| Exact match (binary) | 0.00 | 0.00 |
+| LLM judge | 0.00 | **0.34** |
+| LLM judge, reference-free | 0.00 | **0.39** |
 
-Hey Ozum & the investment team! 
-Quick quarterly wrap-up. Momentum has been strong on product—we shipped our v2 agent 
-pipeline ahead of schedule and customer NPS jumped to 74. On the numbers, ARR closed at 
-$1,450,000 (up from $1,200,000 last quarter). Gross cash spending was roughly $110,000/mo, 
-and monthly revenue is currently at $120,000, so we operated near cash-flow break-even 
-with net burn around $15,000/mo. 
+Fine-tuning improved ROUGE and both judge scores. There is still clear room to
+improve, so a person should check the figures.
 
-However, enterprise sales cycles in DACH have lengthened—we lost a key renewal with 
-Allianz to an incumbent competitor. Also, our Lead ML Engineer left for a Big Tech offer.
+Model settings and licenses are in [`Models/`](Models). An earlier, smaller
+LFM2.5-350M version is there too. Adapter weight files are not included in that
+folder.
 
-Asks from the fund:
-1. Urgent intro to enterprise CISOs in Munich or Berlin.
-2. Recommendations for a Senior Staff ML recruiter.
+## Try it
+
+You need Python 3.9+.
+
+```sh
+cd fundaudit-app
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+MOCK=1 PORT=5050 python app.py
 ```
 
-### Model Output (Structured Institutional Extraction in 18ms):
-```json
-{
-  "company_name": "CyberMesh AI",
-  "period": "Q3 / November 2026",
-  "financial_metrics": {
-    "arr": {"value": 1450000, "currency": "USD", "is_missing": false},
-    "mrr": {"value": 120000, "currency": "USD", "is_missing": false},
-    "gross_burn_monthly": {"value": 110000, "currency": "USD", "is_missing": false},
-    "net_burn_monthly": {"value": 15000, "currency": "USD", "is_missing": false},
-    "cash_in_bank": {"value": null, "currency": null, "is_missing": true},
-    "runway_months": {"value": null, "is_missing": true}
-  },
-  "missing_data_flags": [
-    {
-      "metric": "cash_in_bank",
-      "severity": "CRITICAL",
-      "action_required": "Request exact bank statement balance from founder"
-    },
-    {
-      "metric": "runway_months",
-      "severity": "HIGH",
-      "action_required": "Cannot calculate hard runway without cash in bank"
-    }
-  ],
-  "highlights": [
-    "Shipped v2 agent pipeline ahead of schedule",
-    "Customer NPS reached 74",
-    "ARR increased to $1.45M (+20.8% QoQ)"
-  ],
-  "lowlights": [
-    "Lost key enterprise renewal with Allianz to incumbent competitor",
-    "Sales cycles lengthening across DACH region",
-    "Key personnel departure: Lead ML Engineer resigned"
-  ],
-  "founder_asks": [
-    {
-      "category": "INTRODUCTIONS",
-      "description": "Urgent intros to enterprise CISOs in Munich / Berlin",
-      "actionee": "Partner Network / GTM Team"
-    },
-    {
-      "category": "TALENT",
-      "description": "Senior Staff ML recruiter recommendations",
-      "actionee": "Talent Partner"
-    }
-  ],
-  "health_triage": "NEEDS_MONITORING",
-  "lp_report_summary": "CyberMesh AI reached $1.45M ARR near cash-flow break-even ($15k/mo net burn), though DACH sales cycles have extended and key engineering turnover occurred. Cash balance verification currently pending."
-}
-```
+Open http://127.0.0.1:5050. **Mock mode** needs no model: it shows saved sample
+answers, which will usually not match the file you upload. Use it only to try the
+interface. Without ClickHouse, the app shows a history error and the rest works.
 
----
+To run the real Qwen model (needs the adapter weights from our team), set up
+ClickHouse or run the tests, see the [app guide](fundaudit-app/README.md).
 
-## 🎛️ The Finance Manager Approval & Adjustment Layer
+## Repository
 
-The UI is built specifically around the **Finance Manager's workflow**:
-1. **Interactive Portco Metric Card:** Displays all parsed metrics with confidence indicators.
-2. **Missing Field Alerts:** Red badges highlighting missing data (e.g., `MISSING: Cash in Bank`). One click generates a pre-filled email draft to the founder: *"Hey team, great update—could you please confirm your exact cash balance as of month end?"*
-3. **Inline Adjustment & Verification:** The Finance Manager can manually override or correct any metric (e.g., adjust ARR or classify a lowlight) with a visual audit trail.
-4. **"Approve for LP Report" Button:** Locks the verified record into the fund's aggregated quarterly report database.
-5. **One-Click LP Export:** Generates the clean, executive-ready PDF/Markdown report for the fund's Limited Partners.
-
----
-
-## 🔬 Benchmark: Base 350M Model vs. PORTIQ Fine-Tuned Model
-
-*Judging Criteria — Technical Execution (40%):* Measured improvement on a held-out evaluation set of 25 diverse portco updates.
-
-| Evaluation Metric | Base 350M Student Model | **PORTIQ (Distil Labs Fine-Tuned)** |
-| :--- | :--- | :--- |
-| **Missing Metric Detection** | 32% (Hallucinates numbers or ignores omissions) | **96% Deterministic Omission Detection** |
-| **Financial Formula Accuracy** | 44% (Confuses Gross Burn with Net Burn) | **98% Precision** across financial metrics |
-| **Highlight vs. Lowlight Separation** | 56% (Fails to isolate bad news in spin) | **94% Clean Categorization** |
-| **Actionable Ask Extraction** | 60% (Misses specific hiring/intro tags) | **96% Categorized Asks with Actionee** |
-| **Valid Strict JSON Adherence** | 51% (Drops syntax, adds conversational prose) | **100% Guaranteed Parseable JSON** |
-| **Inference Latency & Privacy** | ~25ms • On-device | **15–18ms • On-device (Zero Data Leak)** |
-
----
-
-## 🚀 Commercial Value for Venture Capital
-
-1. **Massive Time Savings:** Reduces quarterly LP reporting cycles from **2 weeks of manual analyst grinding down to 2 hours of review**.
-2. **Early Insolvency Warning:** Flags capital cliffs and runaway burn rates 3–6 months before founders formally request an emergency bridge.
-3. **Zero Fiduciary Liability:** Complies with BaFin, GDPR, and institutional LP NDAs—**not a single byte of private portfolio data ever touches the cloud**.
+| Folder or file | Contents |
+|---|---|
+| [`fundaudit-app/`](fundaudit-app) | Web app, rules, PDF report and tests |
+| [`Models/`](Models) | Model settings and licenses |
+| [`Datasets/`](Datasets), [`input/`](input) | Training and test data |
+| `dashboard.py` and evaluation scripts | Model comparison tools |

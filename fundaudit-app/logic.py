@@ -74,6 +74,66 @@ def normalize(obj):
     return rec
 
 
+# Qwen's nested "financial_metrics" names, mapped to the app's flat fields.
+QWEN_METRICS = {"arr": "arr", "mrr": "mrr", "gross_burn": "gross_burn_monthly",
+                "net_burn_stated": "net_burn_monthly", "cash": "cash_in_bank",
+                "runway_stated": "runway_months"}
+
+
+def _phrase(item):
+    """Founder asks may be plain strings or objects with a description."""
+    if isinstance(item, dict):
+        return item.get("description") or item.get("ask") or item.get("text")
+    return item
+
+
+def from_qwen(obj):
+    """Keep only extracted facts. The model's own flags, health label and
+    summary are ignored: Python decides those."""
+    metrics = obj["financial_metrics"]
+    flat = {"company": obj.get("company_name") or obj.get("company")}
+    for field, source in QWEN_METRICS.items():
+        value = metrics.get(source)
+        if isinstance(value, dict):
+            value = None if value.get("is_missing") is True else value.get("value")
+        flat[field] = value
+    for field, source in (("highlights", "highlights"), ("lowlights", "lowlights"),
+                          ("asks", "founder_asks")):
+        items = obj.get(source)
+        flat[field] = [_phrase(x) for x in items] if isinstance(items, list) else []
+    return flat
+
+
+_NUMBER = re.compile(r"(\d(?:[\d.,']*\d)?)\s*(k|tsd|thousand|mio|mn|million|m|bn|billion)?(?![a-z])",
+                     re.IGNORECASE)
+_SCALE = {"k": 1e3, "tsd": 1e3, "thousand": 1e3, "m": 1e6, "mn": 1e6, "mio": 1e6,
+          "million": 1e6, "bn": 1e9, "billion": 1e9}
+
+
+def numbers_in_text(text):
+    """Every value a number written in the text could mean (1.9 Mio, 15.000, 40k)."""
+    found = set()
+    for digits, suffix in _NUMBER.findall(text or ""):
+        digits = digits.replace("'", "")
+        readings = [digits.replace(",", "").replace(".", "")]  # separators as thousands
+        cut_at = max(digits.rfind("."), digits.rfind(","))
+        if cut_at >= 0:  # last separator as the decimal point
+            readings.append(digits[:cut_at].replace(",", "").replace(".", "")
+                            + "." + digits[cut_at + 1:])
+        for reading in readings:
+            found.add(round(float(reading) * _SCALE.get(suffix.lower(), 1), 2))
+    return found
+
+
+def drop_unwritten_net_burn(record, text):
+    """A 'stated' net burn must be written in the update. Otherwise the model
+    calculated it, so it is removed."""
+    value = record.get("net_burn_stated")
+    if value is not None and round(float(abs(value)), 2) not in numbers_in_text(text):
+        record = {**record, "net_burn_stated": None}
+    return record
+
+
 def parse_model_output(raw):
     """Parse the model reply. Returns (record or None, error or None)."""
     if not isinstance(raw, str) or not raw.strip():
@@ -88,7 +148,11 @@ def parse_model_output(raw):
             obj = json.loads(c)
         except (ValueError, TypeError):
             continue
-        if isinstance(obj, dict):
+        if not isinstance(obj, dict):
+            continue
+        if isinstance(obj.get("financial_metrics"), dict):
+            return normalize(from_qwen(obj)), None
+        if any(key in obj for key in FIELDS):
             return normalize(obj), None
     return None, "invalid model output"
 

@@ -918,8 +918,7 @@
 
   <span class="spacer"></span>
 
-  <button id="newAuditBtn" hidden>New Audit Batch</button>
-  <button id="ingestBtn">Input New Updates</button>
+  <button id="addBtn" hidden>Add Updates</button>
   <button id="reportBtn" class="btn-primary" title="Open institutional quarterly report in a new tab" disabled>
     Generate Quarterly Report
   </button>
@@ -1464,7 +1463,7 @@ async function runExtraction(texts) {
   if (busy) { banner("Please wait for the current audit to finish."); return; }
   banner("");
   setBusy(true);
-  $("loadingMsg").textContent = `Auditing ${texts.length} portfolio companies with on-premise SLM...`;
+  $("loadingMsg").textContent = `Reading ${texts.length} update${texts.length === 1 ? "" : "s"} with the model. A local model can take 30 seconds or more per update.`;
 
   let results = null;
   try {
@@ -1489,7 +1488,9 @@ async function runExtraction(texts) {
   const fresh = results.filter(it => it.ok);
   fresh.forEach(it => { it.savedName = companyKey(it); });
   if (replaced.length) banner(`Replaced earlier update for: ${replaced.map(esc).join(", ")}`, "ok");
-  saveToHistory(fresh).catch(() => {});
+  saveToHistory(fresh).then(saved => {
+    if (saved) banner(esc(saved.text), saved.ok ? "ok" : "err");
+  }).catch(() => banner("Could not save to ClickHouse."));
 }
 
 // Order of priority: Critical first, Needs Monitoring, Healthy last
@@ -1557,7 +1558,7 @@ async function showPortfolio() {
     const verb = failed.length === 1 ? "was" : "were";
     html += `<div style="background:#F8FAFC; border:1px solid #E2E8F0; color:#475569; padding:10px 16px; border-radius:6px; margin-bottom:18px; font-size:12.5px; display:flex; align-items:center; gap:8px;">
       <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#94A3B8;"></span>
-      <span>${textNoun} could not be extracted and ${verb} excluded from totals.</span>
+      <span>${textNoun} could not be extracted and ${verb} excluded from totals. ${[...new Set(failed.map(x => esc(x.title || "Unknown error")))].join(" ")}</span>
     </div>`;
   }
 

@@ -1,7 +1,7 @@
 # PORTIQ — Investor Reporting AI for VC
 
-Paste a founder's quarterly update, get an audited metric card. A hosted small
-language model only **extracts** fields; all arithmetic, flags and triage are
+Upload founder updates, get a checked metric card for each. From the small
+language model the app uses only **extracted** fields; all arithmetic, flags and triage are
 deterministic Python (`logic.py`).
 
 ## Run
@@ -18,36 +18,43 @@ pytest -q                      # tests
 MOCK=1 python app.py           # no network; open http://127.0.0.1:5050
 ```
 
-Against the real model:
+### Run with the fine-tuned Qwen model
+
+The app is built for the fine-tuned **Qwen3.5-4B** adapter. The adapter weights
+(`adapter_model.safetensors`) are **not in this repository**: get the model
+package from the team and unpack it outside the repository. Then start vLLM (on a
+Mac this needs vllm-metal; the first run downloads the base model):
 
 ```sh
-cp .env.example .env           # set DISTIL_API_KEY and DISTIL_ENDPOINT (model name)
-python app.py
+vllm serve Qwen/Qwen3.5-4B --revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a \
+  --served-model-name base --enable-lora \
+  --lora-modules model=/path/to/model-adapter --max-lora-rank 64 \
+  --max-model-len 8192 --api-key EMPTY --host 127.0.0.1 --port 8001 \
+  --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3
 ```
 
-### Against a local model
-
-Serve the base model plus the LoRA adapter with vLLM (run from the folder that
-contains `model-adapter/`; on a Mac this needs vllm-metal):
+In `.env` (copy it from `.env.example`):
 
 ```sh
-vllm serve Qwen/Qwen3.5-4B --revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a --served-model-name base --enable-lora \
-  --lora-modules model=../Models/latest-model --max-lora-rank 64 \
-  --api-key EMPTY --host 127.0.0.1 --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3
-```
-
-Then set in `.env`:
-
-```sh
-DISTIL_BASE_URL=http://127.0.0.1:8000/v1
+DISTIL_BASE_URL=http://127.0.0.1:8001/v1
 DISTIL_API_KEY=EMPTY
 DISTIL_ENDPOINT=model
 MOCK=0
 ```
 
-`PORT` changes the port. The only model call goes to
-`DISTIL_BASE_URL` (default `https://inference.distillabs.ai/v1`). The system prompt is read from
-`job_description.json` on each call.
+Then run `python app.py`.
+
+- The instructions sent to the model are read from `job_description.json` and
+  must match what the adapter was trained with.
+- From Qwen's reply the app keeps the company, figures, highlights, lowlights and
+  asks. It ignores the model's flags, health label and summary: Python decides.
+- A "stated" net burn is dropped if that number is not written in the update,
+  because the model sometimes calculates it. This check covers net burn only, so
+  review the other figures.
+- If a model call fails, the report is listed as failed. No substitute is shown.
+- `MODEL_CONCURRENCY` (default 2) limits simultaneous requests. A reply took
+  roughly 25 to 40 seconds on an Apple Silicon laptop in testing.
+- `PORT` changes the app port (default 5050).
 
 **Mock mode** returns the matching answer when the text is exactly a `test.jsonl`
 sample, and the answer from a *random* row for any other text. It is for UI work
@@ -55,10 +62,9 @@ only.
 
 ## Several updates at once
 
-Separate updates with a line containing `===`. The app makes one model call per
-update, then shows a portfolio view: totals, triage split, flag counts, founder
-asks and a ranking. Click a company to open and edit its card; **Expand** makes
-the right panel full screen.
+Drop in several text files. The app makes one model call per file and shows a
+portfolio view. **Add Updates** reopens the upload area; new companies are added,
+and a newer upload for the same company replaces the earlier one.
 
 Ranking, best to worst: triage (Healthy, Needs monitoring, Critical), then
 cash-flow positive first, then longest runway (computed, else stated, else

@@ -164,3 +164,96 @@ def test_clickhouse_rows():
     assert first["company_key"] == second["company_key"] == "acme gmbh"
     assert first["net_burn"] == 2 and second["arr"] is None
     assert first["saved_at"] < second["saved_at"] and first["source"] == "mock"
+
+
+def qwen_reply(**metrics):
+    import json
+    def m(v):
+        return {"value": v, "currency": "EUR", "is_missing": v is None}
+    return json.dumps({
+        "company_name": "Acme", "financial_metrics": {k: m(v) for k, v in metrics.items()},
+        "highlights": ["a"], "founder_asks": [{"category": "X", "description": "intro"}],
+        "health_triage": "TIER_1_OUTPERFORMER", "lp_report_summary": "ignored"})
+
+
+def test_qwen_reply_is_flattened_and_python_decides_triage():
+    r, err = parse_model_output(qwen_reply(
+        arr=1, mrr=15000, gross_burn_monthly=80000, net_burn_monthly=None,
+        cash_in_bank=260000, runway_months=10))
+    assert err is None and r["company"] == "Acme" and r["asks"] == ["intro"]
+    assert r["gross_burn"] == 80000 and r["net_burn_stated"] is None
+    assert analyze(r)["triage"] == "CRITICAL"  # not the model's label
+
+
+def test_unrelated_json_is_invalid():
+    for bad in ['{}', '{"answer": 42}', '{"financial_metrics": "none"}']:
+        assert parse_model_output(bad)[0] is None
+
+
+def test_calculated_net_burn_is_not_treated_as_stated():
+    from logic import drop_unwritten_net_burn
+    def kept(value, text):
+        return drop_unwritten_net_burn(rec(net_burn_stated=value), text)["net_burn_stated"]
+    assert kept(50000, "revenue EUR 200k, spending EUR 250k") is None
+    assert kept(-60000, "net positive cash flow of +$60,000... spend 290k") == -60000
+    assert kept(40000, "we burn 40k a month") == 40000
+    assert kept(15000, "Netto-Burn 15.000 EUR pro Monat") == 15000
+    assert kept(1900000, "Burn 1,9 Mio.") == 1900000
+    assert kept(65000, "net burn: $65,000/mo") == 65000
+
+
+class FakeModel:
+    def __init__(self, reply=None):
+        self.reply, self.calls = reply, []
+        self.chat = self.completions = self
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        if self.reply is None:
+            raise ConnectionError("down")
+        from types import SimpleNamespace as N
+        return N(choices=[N(message=N(content=self.reply))])
+
+
+def real_mode(monkeypatch, fake):
+    import app
+    monkeypatch.setattr(app, "MOCK", False)
+    monkeypatch.setattr(app, "_client", fake)
+    app._CACHE.clear()
+    monkeypatch.setenv("DISTIL_API_KEY", "x")
+    monkeypatch.setenv("DISTIL_ENDPOINT", "model")
+    return app
+
+
+def test_model_failure_is_an_error_never_a_sample(monkeypatch):
+    app = real_mode(monkeypatch, FakeModel(None))
+    client = app.app.test_client()
+    text = "Daylight Mobility: ARR $1k, cash $2k."  # a company in the sample data
+    response = client.post("/extract", json={"text": text})
+    assert response.status_code == 502 and "record" not in response.get_json()
+    item = client.post("/extract_batch", json={"texts": [text]}).get_json()["results"][0]
+    assert item["ok"] is False and "record" not in item and "raw" not in item
+
+
+def test_real_mode_calls_model_for_known_company(monkeypatch):
+    fake = FakeModel(qwen_reply(arr=1000, cash_in_bank=2000))
+    app = real_mode(monkeypatch, fake)
+    samples = app.load_test_rows()
+    text = samples[0][0]["content"].removeprefix(app.PREFIX)  # an exact sample
+    record = app.app.test_client().post("/extract", json={"text": text}).get_json()["record"]
+    assert record["arr"] == 1000 and len(fake.calls) == 1
+    call = fake.calls[0]
+    assert call["messages"][0]["content"] == app.system_prompt()
+    assert call["messages"][1]["content"] == text.strip()
+    assert (call["temperature"], call["top_p"], call["extra_body"]["top_k"]) == (0.7, 0.8, 20)
+
+
+def test_clickhouse_without_password_fails_loudly(monkeypatch):
+    import pytest
+    import history
+    monkeypatch.setenv("CLICKHOUSE_TARGET", "local")
+    monkeypatch.delenv("CLICKHOUSE_LOCAL_PASSWORD", raising=False)
+    for call in (lambda: history.save([rec(company="A")], "app"),
+                 lambda: history.arr_history("app")):
+        with pytest.raises(RuntimeError, match="not set up"):
+            call()
