@@ -1,0 +1,66 @@
+import argparse
+import json
+
+from openai import OpenAI
+
+DEFAULT_CONVERSATION = [{"role": "system", "content": "Extract institutional VC reporting data from an unstructured portfolio company update. Output must be valid JSON containing 'financial_metrics' (arr, mrr, gross_burn_monthly, net_burn_monthly, cash_in_bank, runway_months with value, currency, and is_missing flag), 'audit_discrepancies' (identifying contradictory runway claims), 'missing_data_flags', exactly one objective 'highlights' array, exactly one un-spun 'lowlights' array (capturing churn, departures, or delays), 'founder_asks' array, 'health_triage' (TIER_1_OUTPERFORMER, EFFICIENT_GROWTH, NEEDS_MONITORING, CRITICAL_RUNWAY_ALERT, or CRITICAL_CAPITAL_CLIFF), and a 2-sentence 'lp_report_summary'."}, {"role": "user", "content": "Portfolio Company: CyberMesh AI (Fund II)\nUpdate Date: Q3 / November 2026\n\nHey Ozum & the investment team! \nQuick quarterly wrap-up. Momentum has been strong on product—we shipped our v2 agent pipeline ahead of schedule and customer NPS jumped to 74. On the numbers, ARR closed at $1,450,000 (up from $1,200,000 last quarter). Gross cash spending was roughly $110,000/mo, and monthly revenue is currently at $120,000, so we operated near cash-flow break-even with net burn around $15,000/mo. \n\nHowever, enterprise sales cycles in DACH have lengthened—we lost a key renewal with Allianz to an incumbent competitor. Also, our Lead ML Engineer left for a Big Tech offer.\n\nAsks from the fund:\n1. Urgent intro to enterprise CISOs in Munich or Berlin.\n2. Recommendations for a Senior Staff ML recruiter."}]
+
+TOOLS = None
+
+SAMPLING = {'temperature': 0.7, 'top_p': 0.8}
+
+EXTRA_SAMPLING = {'top_k': 20}
+
+RESPONSE_FORMAT = {'type': 'json_object'}
+
+
+class DistilLabsLLM(object):
+    def __init__(self, model_name: str, base_url: str, api_key: str = "EMPTY"):
+        self.model_name = model_name
+        self.client = OpenAI(base_url=base_url, api_key=api_key)
+
+    def invoke(self, conversation_history: list[dict]):
+        if not conversation_history or conversation_history[0].get("role") != "system":
+            raise ValueError("The conversation must start with a system message")
+        messages = conversation_history
+
+        tool_kwargs = {"tools": TOOLS, "tool_choice": "auto"} if TOOLS else {}
+        response_kwargs = {"response_format": RESPONSE_FORMAT} if RESPONSE_FORMAT else {}
+        chat_response = self.client.chat.completions.create(
+            model=self.model_name,
+            messages=messages,
+            **SAMPLING,
+            **tool_kwargs,
+            **response_kwargs,
+            extra_body={"chat_template_kwargs": {"enable_thinking": False}, **EXTRA_SAMPLING},
+        )
+        return chat_response.choices[0].message
+
+
+def to_openai_arguments(tool_call, i):
+    if not isinstance(tool_call["function"]["arguments"], str):
+        tool_call["function"]["arguments"] = json.dumps(tool_call["function"]["arguments"], ensure_ascii=False)
+    if "id" not in tool_call:
+        tool_call["id"] = str(i)
+    return tool_call
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    # --conversation takes a JSON conversation (list of role/content messages, the system
+    # message first); defaults to the bundled example conversation when omitted.
+    parser.add_argument("--conversation", type=str, default=None, required=False)
+    parser.add_argument("--api-key", type=str, default="EMPTY", required=False)
+    parser.add_argument("--model", type=str, default="model", required=False)
+    parser.add_argument("--base-url", type=str, default="http://127.0.0.1:8000/v1", required=False)
+    args = parser.parse_args()
+
+    conversation = json.loads(args.conversation) if args.conversation else DEFAULT_CONVERSATION
+    for msg in conversation:
+        if "tool_calls" in msg:
+            msg["tool_calls"] = [to_openai_arguments(t, i) for i, t in enumerate(msg["tool_calls"])]
+
+    client = DistilLabsLLM(model_name=args.model, base_url=args.base_url, api_key=args.api_key)
+
+    answer = client.invoke(conversation)
+    print(answer.model_dump_json(exclude_none=True))
