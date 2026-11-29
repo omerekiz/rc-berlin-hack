@@ -34,7 +34,7 @@ pip install vllm openai
 
 To start the server, run:
 ```bash
-vllm serve LiquidAI/LFM2.5-350M --served-model-name base --enable-lora --lora-modules model=model-adapter --max-lora-rank 64 --dtype bfloat16 --enable-auto-tool-choice --tool-call-parser lfm2
+vllm serve LiquidAI/LFM2.5-350M --revision 6cf930b53d4c3f589dbbfba2840cfb67ff9b97b0 --served-model-name base --enable-lora --lora-modules model=model-adapter --max-lora-rank 64 --dtype bfloat16 --enable-auto-tool-choice --tool-call-parser lfm2
 ```
 
 The command serves the base model, downloaded from Hugging Face, under the name `base` and the fine-tuned LoRA adapter in `model-adapter/` under the name `model`. The client below talks to `model`.
