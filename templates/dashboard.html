@@ -289,9 +289,9 @@
                 const res = await fetch('/api/gemini-eval');
                 const data = await res.json();
                 if(data.report.includes("Error")) {
-                    reportDiv.innerHTML = `<p class="text-red-600">${data.report}</p>`;
+                    reportDiv.innerHTML = `<p class="text-red-600">${escHtml(data.report)}</p>`;
                 } else {
-                    reportDiv.innerHTML = marked.parse(data.report);
+                    reportDiv.innerHTML = marked.parse(escHtml(data.report));
                 }
             } catch (e) {
                 reportDiv.innerHTML = "<p class='text-red-600'>Error: Failed to connect to Gemini API route.</p>";
