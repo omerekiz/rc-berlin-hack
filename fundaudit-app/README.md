@@ -31,7 +31,7 @@ Serve the base model plus the LoRA adapter with vLLM (run from the folder that
 contains `model-adapter/`; on a Mac this needs vllm-metal):
 
 ```sh
-vllm serve LiquidAI/LFM2.5-350M --served-model-name base --enable-lora \
+vllm serve LiquidAI/LFM2.5-350M --revision 6cf930b53d4c3f589dbbfba2840cfb67ff9b97b0 --served-model-name base --enable-lora \
   --lora-modules model=./model-adapter --max-lora-rank 64 \
   --api-key EMPTY --host 127.0.0.1
 ```
